@@ -1,0 +1,33 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "rootDir": "..",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": [
+    "**/*.ts",
+    "./visual/docker-volumes.mts",
+    "../scripts/css-layer.mts",
+    "../scripts/recipes-json.mts"
+  ],
+  "references": [
+    {
+      "path": "../packages/tokens"
+    },
+    {
+      "path": "../packages/core"
+    },
+    {
+      "path": "../packages/ag-ui"
+    },
+    {
+      "path": "../packages/a2ui"
+    },
+    {
+      "path": "../packages/mcp-apps"
+    }
+  ]
+}

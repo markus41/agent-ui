@@ -1,0 +1,229 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* Loading and streaming preserve the resolved control's box. The known
+   control remains mounted but inert underneath an accessible status overlay,
+   so arrival never moves the fields below it and projected addons do not
+   remount while the host is mediating a turn. */
+.root[data-transient] {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.root[data-transient] > .leading,
+.root[data-transient] > .input,
+.root[data-transient] > .trailing {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   ONE object.
+
+   The box's edge, fill, radius and padding live HERE rather than on the input,
+   so anything projected into the leading or trailing slot sits INSIDE the
+   affordance rather than beside it. An icon parked outside the border is two
+   objects, and it is what every hand-rolled search field looks like.
+
+   Every state the input owns is therefore lifted to this element with `:has()`
+   — hover, focus, invalid, read-only and disabled all describe the whole
+   object, not just the text node inside it.
+   --------------------------------------------------------------------------- */
+.root {
+  box-sizing: border-box;
+  display: flex;
+  position: relative;
+  align-items: center;
+  inline-size: 100%;
+  /* A recess, not a lift. --aui-surface-raised put this field's interior on
+     the same rung as the card it sits in, so the control read as a panel.
+     --aui-surface-sunken is the rung U1 added for exactly this -- an input,
+     a search field's interior, a code block, a log pane. The EDGE still
+     identifies the control: tools/guards/non-text-contrast.test.ts measures
+     --aui-line-subtle on the sunken ground as well as on base and raised. */
+  background: var(--aui-surface-sunken, #03070d);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  cursor: var(--aui-cursor-text, text);
+  transition: border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+:host(:not([variant='filled'])) .root:hover:has(.input:enabled:read-write:not([aria-invalid='true'])) {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* The ring is drawn on the object, never on the input alone: a ring around the
+   text but not the addons beside it would re-cut the box in half the moment
+   somebody focused it. Scoped to :focus-visible, so a mouse click does not
+   paint it. */
+.root:has(.input:focus-visible) {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* ---------------------------------------------------------------------------
+   The addon ends.
+
+   Always rendered, empty slot and all, so a consumer's `::part(leading)`
+   selector does not start matching only once somebody happens to project
+   something into it. They contribute no width and no spacing while empty — the
+   gap belongs to the slotted content rather than to the container, which is
+   what keeps a field with no addons identical to the one that shipped before
+   them.
+
+   Muted ink by default: an icon or a unit beside a value is context, and
+   hierarchy here is a matter of ink rather than size.
+   --------------------------------------------------------------------------- */
+.leading,
+.trailing {
+  display: flex;
+  align-items: center;
+  flex: none;
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+::slotted([slot='leading']) {
+  margin-inline-end: var(--aui-space-2, 8px);
+}
+
+::slotted([slot='trailing']) {
+  margin-inline-start: var(--aui-space-2, 8px);
+}
+
+/* ---------------------------------------------------------------------------
+   The text itself.
+
+   Borderless and transparent by design: every visible edge belongs to `.root`.
+   `min-inline-size: 0` is what lets it actually shrink beside an addon — a
+   flex item's automatic minimum is its content width, so without it a long
+   value would push the trailing addon out of the box.
+   --------------------------------------------------------------------------- */
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: var(--aui-cursor-text, text);
+}
+
+/* The input's own ring is suppressed because `.root` draws it instead. The
+   focus indicator is not removed here; it moved outwards to the object edge. */
+.input:focus-visible {
+  outline: none;
+}
+
+/* The placeholder is an example, never the label: it is muted precisely so it
+   cannot be mistaken for a typed answer. What the box is FOR is the Field's
+   label, and the control's own accessible name. */
+.input::placeholder {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+/* Invalid is drawn as a border colour AND announced as aria-invalid — the
+   colour is the fast signal for a reader who sees it, never the only one. */
+.root:has(.input[aria-invalid='true']) {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.root:has(.input:disabled) {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.root:has(.input:disabled) > .leading,
+.root:has(.input:disabled) > .input,
+.root:has(.input:disabled) > .trailing {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.input:disabled {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+/* Read-only still takes focus and still copies, so it keeps a normal cursor
+   and only drops back to the recessed surface a non-editable value sits on. */
+.root:has(.input:read-only:enabled) {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  cursor: var(--aui-cursor-text, text);
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis — variant.
+
+   `filled` has no edge at all: the fill IS the affordance. It is the treatment
+   every search field in the sidebar and navbar teardown used, and drawing a
+   hairline round it as well would say "form control you must complete" on a
+   surface that is already full of chrome. Chrome subtraction, not addition.
+
+   Declared after the state rules above so it wins over the hover border. The
+   focus ring still lands, because that one is an outline rather than an edge,
+   and so does the invalid border, which is restated here for the same reason
+   the hover one is dropped.
+   --------------------------------------------------------------------------- */
+:host([variant='filled']) .root {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  border-color: transparent;
+}
+
+:host([variant='filled']) .root:hover {
+  border-color: transparent;
+}
+
+:host([variant='filled']) .root:has(.input[aria-invalid='true']) {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+/* Forced colors maps both the normal and danger edges to the same system
+   colour. Keep invalid visibly distinct by weight as well as aria-invalid. */
+@media (forced-colors: active) {
+  .root:has(.input[aria-invalid='true']) {
+    border-width: var(--aui-border-width-thin, 2px);
+  }
+}
+
+.state[data-kind='loading'],
+.state[data-kind='streaming'] {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  justify-content: center;
+  gap: 0;
+  padding: var(--aui-space-1, 4px) var(--aui-space-4, 16px);
+  pointer-events: none;
+}
+
+/* The block sits INSIDE the box it stands for, which is one control tall, so
+   the shared loading column is turned back into a row: a short shimmering bar
+   beside the copy rather than a silhouette stacked above it, which would spill
+   out of a 40px control. */
+.state[data-kind='loading'] {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+}
+
+.state[data-kind='loading'] .state-skeleton {
+  flex: none;
+  inline-size: var(--aui-space-5, 24px);
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+}

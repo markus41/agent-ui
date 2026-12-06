@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+/* The arrival states lay the silhouette and the live indicator OVER the box
+   the children will occupy (`.state-keep` in state-styles.css), so neither
+   adds height. Absolute positioning needs a containing block, and the host is
+   it -- scoped to the two states so nothing else about this element's
+   positioning changes. */
+:host([state='loading']),
+:host([state='streaming']) {
+  position: relative;
+}
+
+/* Center arranges but never paints; keep the loading silhouette from
+   overshooting a wrapper that reserves no height of its own. This loads
+   after `stateStyles` in `static styles`, so it wins the tie on cascade
+   order (both are a single class selector). */
+.sk-block {
+  block-size: var(--aui-space-6, 32px);
+}
+
+:host([inline]) {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 0;
+  box-sizing: border-box;
+}
+
+.state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aui-space-2, 8px);
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: var(--aui-space-4, 16px);
+  text-align: center;
+}
+
+:host([inline]) .root {
+  inline-size: auto;
+}
+
+/* Without display:contents the slot is the only flex item, so several
+   projected children collapse into one uncentered layout box. */
+slot {
+  display: contents;
+}
+
+.root ::slotted(*) {
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-inline-size: 100%;
+}
+
+:host([min-height='none']) :is(.root, .state) {
+  min-block-size: 0;
+}
+
+:host([min-height='control']) :is(.root, .state) {
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px));
+}
+
+:host([min-height='panel']) :is(.root, .state) {
+  min-block-size: calc(var(--aui-space-6, 32px) * 8);
+}
+
+:host([min-height='viewport']) :is(.root, .state) {
+  min-block-size: 100dvh;
+}

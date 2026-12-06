@@ -1,0 +1,131 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+}
+
+/* Avatars sit in a row; lines and blocks stack. */
+:host([shape='circle']) .root {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+}
+
+/* The resting fill reads against the page GROUND, not against a card, so it
+   cannot use --aui-surface-sunken: that rung is defined relative to a
+   raised surface (packages/tokens/src/contract.ts:23-31) and in truedark it
+   equals the ground itself (#000000 on #000000, 1.000:1) — the placeholder
+   painted nothing. --aui-surface-soft is a wash ON the ground, so it stays
+   a visible step above it in every theme (1.056 light / 1.067 dark / 1.055
+   truedark against the ground it is painted on) and stays below the
+   shimmer highlight it sits under.
+
+   A --aui-line-subtle border here was tried first: it clears 1.4.11's 3:1
+   on the sunken ground but made `Skeleton ... mode=fullscreen` fail
+   visual.spec.ts's determinism check — two renders of the same cell
+   differing in 23 pixels, all at x=1278..1279, the antialiasing of the bar's
+   rounded end where a full-width bar meets the viewport edge. So the
+   placeholder stays fill-only. */
+.line {
+  display: block;
+  inline-size: 100%;
+  background-color: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  /* The sweep is an IMAGE over the resting fill, not a replacement for it, so
+     a browser that refuses the animation still shows a solid placeholder
+     rather than a transparent gap where content will be. */
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--aui-surface-strong, rgba(255, 255, 255, 0.10)) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer calc(var(--aui-dur-slow, 360ms) * 4) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1))
+    infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis — shape.
+
+   Three geometries, one element. A placeholder only earns its place if it is
+   the size of the thing it stands in for; a generic grey box that the real
+   content then displaces is a layout jump with extra steps.
+   --------------------------------------------------------------------------- */
+:host([shape='text']) .line {
+  block-size: var(--aui-space-3, 12px);
+  border-radius: var(--aui-radius-sm, 4px);
+}
+
+/* A paragraph's last line stops short of the margin. Drawing every line full
+   width is the tell that turns a placeholder into an obvious loading graphic. */
+:host([shape='text']) .line:last-child:not(:only-child) {
+  inline-size: 62%;
+}
+
+:host([shape='block']) .line {
+  block-size: calc(var(--aui-space-6, 32px) * 2);
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+:host([shape='circle']) .line {
+  flex: none;
+  inline-size: var(--aui-space-6, 32px);
+  block-size: var(--aui-space-6, 32px);
+  /* --aui-radius-full, not a raw 50%: 50% draws an ELLIPSE the moment the
+     box stops being square, where the pill rung stays a capsule. */
+  border-radius: var(--aui-radius-full, 9999px);
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* Reduced motion drops the sweep AND the gradient it swept: `animation: none`
+   alone would leave the highlight frozen mid-bar, which reads as a rendering
+   fault. A flat fill at the highlight's own weight is what a skeleton is for
+   in the first place — the shimmer was only ever the decoration on top, and
+   this is the only frame every recorded baseline captures
+   (playwright.config.ts:112 forces reducedMotion globally), so its contrast
+   is load-bearing: --aui-surface-strong reads 1.202 / 1.289 / 1.219
+   against the ground in light / dark / truedark. Painting this branch with
+   the same --aui-surface-soft the resting fill uses would erase the
+   sweep's own highlight into an indistinguishable flat wash instead of
+   restoring it. */
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+    background-image: none;
+    background-color: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  }
+}
+
+/* Forced-colors suppresses author gradients and background fills, which used
+   to erase the placeholder completely. A system-colour outline preserves the
+   reserved shape without opting the surrounding text or surface out of the
+   user's palette. */
+@media (forced-colors: active) {
+  .line {
+    box-sizing: border-box;
+    forced-color-adjust: none;
+    background: Canvas;
+    border: var(--aui-border-width-hairline, 1px) solid CanvasText;
+  }
+}

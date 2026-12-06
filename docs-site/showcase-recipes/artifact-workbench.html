@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artifact workbench · Agent UI Kit</title>
+  <script src="../assets/example-theme.js"></script>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./recipes.css">
+  <script type="module" src="./recipe.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="chrome"><nav class="shell" aria-label="Example navigation">
+    <a href="../../index.html">Agent UI Kit</a><a href="../recipes/">Working examples</a>
+  </nav></header>
+  <main class="shell" id="content" tabindex="-1">
+    <h1>Artifact workbench</h1>
+    <p class="lead">Review a workbook or document edit, reorder a presentation, inspect rendered pages, or read the process outline.</p>
+    <nav class="workday-links" aria-label="Artifact editors">
+      <a href="#workbook">Workbook</a>
+      <a href="#document">Document</a>
+      <a href="#deck">Presentation</a>
+      <a href="#rendered">Rendered report</a>
+      <a href="#process">Process diagram</a>
+    </nav>
+    <section class="artifact-editor" id="workbook" aria-labelledby="workbench-workbook-title">
+      <h2 id="workbench-workbook-title">Harbor operations workbook</h2>
+      <div id="workbench-workbook"></div>
+    </section>
+    <section class="artifact-editor" id="document" aria-labelledby="workbench-document-title">
+      <h2 id="workbench-document-title">West Dock shift report</h2>
+      <div id="workbench-document"></div>
+    </section>
+    <section class="artifact-editor" id="deck" aria-labelledby="workbench-deck-title">
+      <h2 id="workbench-deck-title">Shift handoff presentation</h2>
+      <div id="workbench-deck"></div>
+    </section>
+    <section class="artifact-editor" id="rendered" aria-labelledby="workbench-rendered-title">
+      <h2 id="workbench-rendered-title">Rendered shift report</h2>
+      <div id="workbench-render"></div>
+    </section>
+    <section class="artifact-editor" id="process" aria-labelledby="workbench-process-title">
+      <h2 id="workbench-process-title">Returns approval diagram</h2>
+      <div id="workbench-process"></div>
+    </section>
+  </main>
+</body>
+</html>

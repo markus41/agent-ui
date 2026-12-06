@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review an agent handoff · Agent UI Kit</title>
+  <script src="../assets/example-theme.js"></script>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./recipes.css">
+  <script type="module" src="./recipe.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="chrome"><nav class="shell" aria-label="Example navigation"><a href="../../index.html">Agent UI Kit</a><a href="../recipes/">Working examples</a></nav></header>
+  <main class="shell" id="content" tabindex="-1">
+    <h1>Review an agent handoff</h1>
+    <p class="lead">Compare replies for a fictional dock inspection, then open the evidence the next agent received.</p>
+    <div class="handoff-layout">
+      <section class="handoff-main" aria-labelledby="answer-heading">
+        <aui-breadcrumb></aui-breadcrumb>
+        <h2 id="answer-heading">Can the west dock reopen?</h2>
+        <div id="review-revisions"></div>
+        <p id="review-status" class="muted" role="status"></p>
+        <div id="review-copy" hidden>
+          <label for="review-manual-copy">Copy this text</label>
+          <textarea readonly id="review-manual-copy" rows="4"></textarea>
+        </div>
+      </section>
+      <aside class="handoff-support" aria-label="Handoff context">
+        <section aria-labelledby="review-flow-title">
+          <h2 id="review-flow-title">Conversation</h2>
+          <aui-conversation-map label="Dock inspection turns"></aui-conversation-map>
+        </section>
+        <section class="review-handoff" aria-labelledby="review-handoff-title">
+          <h2 id="review-handoff-title" tabindex="-1">Safety review handoff</h2>
+          <div id="review-agent-details"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,161 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* Three fixed columns — mark, body, cancel — none of which grows or shrinks
+   with the outcome. That is the whole of the reserved-size contract this
+   surface has to keep for itself: geometry-stability.spec.ts only samples the
+   six SurfaceElement states against `ready`, never the four outcomes, so the
+   promise that a search finishing does not resize the wait is enforced here,
+   by always mounting all three columns, rather than by a gate. */
+.root {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--aui-space-3, 12px);
+}
+
+.indicator {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+  margin-block-start: var(--aui-space-1, 4px);
+  color: var(--aui-palette-fg, #b9c5d2);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+}
+
+.status {
+  margin: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Always in the DOM, even empty (`renderReady`'s comment) — `min-block-size`
+   is the belt to that suspender for a renderer that would otherwise collapse
+   a genuinely empty paragraph, e.g. the rare host that supplies neither a
+   custom detail nor gets one of the built-in fallbacks (only `running` and
+   `completed` can land here, since every other outcome always has one). */
+.detail {
+  margin: 0;
+  min-block-size: 1lh;
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+/* Held by `visibility`, never `display` or `[hidden]`: the column's width is
+   part of the box this surface promises stays put across outcomes. Disabled
+   in the same breath, so a control nobody can act on cannot be reached by
+   keyboard or announced as a control at all. */
+.cancel-slot {
+  flex: none;
+}
+
+.cancel {
+  font: inherit;
+  color: var(--aui-palette-fg, #b9c5d2);
+  background: var(--aui-palette-subtle, rgba(255, 255, 255, 0.04));
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+  border-radius: var(--aui-radius-md, 10px);
+  padding-inline: var(--aui-space-3, 12px);
+  padding-block: var(--aui-space-1, 4px);
+  cursor: pointer;
+}
+
+.cancel:disabled {
+  visibility: hidden;
+  cursor: default;
+}
+
+.cancel:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.indicator svg {
+  display: block;
+}
+
+/* ---------------------------------------------------------------------------
+   `running` — three dots that breathe out of phase, the same motion
+   `aui-spinner` and `aui-activity-line` already use and for the same
+   reason: the token contract ships three cubic-beziers and no linear easing,
+   so an eased continuous rotation would stutter once per turn.
+   --------------------------------------------------------------------------- */
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+}
+
+.dot {
+  display: block;
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-color-primary, #3dd6d0);
+  opacity: var(--aui-opacity-muted, 0.64);
+  animation: search-progress-pulse calc(var(--aui-dur-slow, 360ms) * 2)
+    var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
+}
+
+.dot:nth-child(2) {
+  animation-delay: var(--aui-dur-base, 220ms);
+}
+
+.dot:nth-child(3) {
+  animation-delay: calc(var(--aui-dur-base, 220ms) * 2);
+}
+
+@keyframes search-progress-pulse {
+  from {
+    opacity: var(--aui-opacity-muted, 0.64);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+  .dot:nth-child(1) {
+    opacity: 1;
+  }
+  .dot:nth-child(2) {
+    opacity: var(--aui-opacity-muted, 0.64);
+  }
+  .dot:nth-child(3) {
+    opacity: var(--aui-opacity-disabled, 0.4);
+  }
+}
+
+@media (forced-colors: active) {
+  .indicator {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+  .dot {
+    forced-color-adjust: none;
+    background: Highlight;
+    opacity: 1;
+  }
+  .cancel {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}

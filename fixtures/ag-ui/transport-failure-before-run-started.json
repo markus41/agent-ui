@@ -1,0 +1,30 @@
+{
+  "$comment": "The bug #182/#191 fixed, recorded as a replayable stream. `recordAgUiTransportFailure` used to open with `if (model.status !== 'running') return model`, so a source that threw before any RUN_STARTED returned the snapshot untouched: no error, no transportError, status still `idle`. A backend that was DOWN was therefore indistinguishable from one that connected and sent nothing, and the thrown reason was swallowed rather than reaching the caller. The guard is now on the run's outcome, so an idle run records the failure and ends at `error` — which `toSurfaceState` renders as `offline` on every surface, because it reads `error.source === 'transport'` before any content check. `events` is empty by design: a transport failure is not an AG-UI event, it is an out-of-band call the consumer makes when its source throws, which is why the `transportFailure` field exists at all. `code` is omitted deliberately so this mirrors the real call site — `consumeAgUiEvents` invokes `store.failTransport(message)` with one argument on the throw path (store.ts), taking the `AG_UI_TRANSPORT_ERROR` default. The message is the text `readSseResponse` throws for a non-2xx response. Its sibling `transport-abort-before-run-started` covers the same guard reached through the abort path, and `transport-failure-while-interrupted` covers a terminal run refusing one. `expected` computed by scripts/snapshot-ag-ui.mts, not hand-typed.",
+  "name": "transport-failure-before-run-started",
+  "description": "The backend is unreachable, so the source throws before any RUN_STARTED; the failure is recorded on the idle run as a transport error rather than silently dropped.",
+  "events": [],
+  "transportFailure": {
+    "message": "AG-UI SSE response failed with 500 Internal Server Error."
+  },
+  "expected": {
+    "status": "error",
+    "messages": [],
+    "toolCalls": [],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 0,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "error": {
+      "message": "AG-UI SSE response failed with 500 Internal Server Error.",
+      "code": "AG_UI_TRANSPORT_ERROR",
+      "source": "transport"
+    }
+  }
+}

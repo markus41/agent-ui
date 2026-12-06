@@ -1,0 +1,84 @@
+{
+  "$comment": "Wave-1 scenario 'shared-state patch' (2026-09-02-agent-workbench-lanes.md, L5). A plain successful STATE_DELTA against a non-approval document, so the patch machinery is proven independently of the approvals convention the existing fixtures exercise. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "shared-state-patch",
+  "description": "A STATE_SNAPSHOT seeds a shared document; a single STATE_DELTA edits it successfully and bumps its revision.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-doc",
+      "runId": "run-state-patch",
+      "timestamp": 1
+    },
+    {
+      "type": "STATE_SNAPSHOT",
+      "snapshot": {
+        "revision": 1,
+        "document": {
+          "title": "Q3 Plan",
+          "wordCount": 120
+        }
+      }
+    },
+    {
+      "type": "STATE_DELTA",
+      "delta": [
+        {
+          "op": "replace",
+          "path": "/document/wordCount",
+          "value": 145
+        },
+        {
+          "op": "add",
+          "path": "/document/lastEditedBy",
+          "value": "agent-writer"
+        },
+        {
+          "op": "replace",
+          "path": "/revision",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-doc",
+      "runId": "run-state-patch",
+      "timestamp": 4,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "state": {
+      "revision": 2,
+      "document": {
+        "title": "Q3 Plan",
+        "wordCount": 145,
+        "lastEditedBy": "agent-writer"
+      }
+    },
+    "messages": [],
+    "toolCalls": [],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 4,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-doc",
+    "runId": "run-state-patch",
+    "startedAt": 1,
+    "finishedAt": 4
+  }
+}

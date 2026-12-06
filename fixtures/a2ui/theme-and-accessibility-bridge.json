@@ -1,0 +1,109 @@
+{
+  "name": "theme-and-accessibility-bridge",
+  "layer": "runtime",
+  "description": "The token and accessibility bridge #33 exists to prove: a host-supplied theme on createSurface and a component's declared accessibility block both round-trip into the runtime snapshot unchanged, so a renderer mapping them to --aui-* custom properties and ARIA attributes is working from the same values the host sent, not a reinterpretation.",
+  "messages": [
+    {
+      "version": "v0.9",
+      "createSurface": {
+        "surfaceId": "surface",
+        "catalogId": "aui://agent-ui/v1",
+        "theme": {
+          "density": "compact",
+          "colorScheme": "dark",
+          "accent": "#3B82F6"
+        }
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateDataModel": {
+        "surfaceId": "surface",
+        "path": "/tool",
+        "value": {
+          "name": "generate_release_notes",
+          "summary": "Generate content-safe release notes."
+        }
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "surface",
+        "components": [
+          {
+            "id": "root",
+            "component": "ToolCallCard",
+            "toolName": {
+              "path": "/tool/name"
+            },
+            "phase": "awaiting-approval",
+            "summary": {
+              "path": "/tool/summary"
+            },
+            "input": {},
+            "state": "ready",
+            "accessibility": {
+              "label": "Pending tool approval",
+              "description": "Review the content-safe operation before it runs.",
+              "hidden": false,
+              "live": "polite"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "revision": 3,
+    "surfaces": [
+      {
+        "id": "surface",
+        "version": "v0.9",
+        "catalog": "aui://agent-ui/v1",
+        "sendData": false,
+        "theme": {
+          "accent": "#3B82F6",
+          "colorScheme": "dark",
+          "density": "compact"
+        },
+        "data": {
+          "tool": {
+            "name": "generate_release_notes",
+            "summary": "Generate content-safe release notes."
+          }
+        },
+        "nodes": [
+          {
+            "id": "root",
+            "type": "ToolCallCard",
+            "props": {
+              "input": {},
+              "phase": "awaiting-approval",
+              "state": "ready",
+              "summary": {
+                "path": "/tool/summary"
+              },
+              "toolName": {
+                "path": "/tool/name"
+              }
+            },
+            "accessibility": {
+              "description": "Review the content-safe operation before it runs.",
+              "hidden": false,
+              "label": "Pending tool approval",
+              "live": "polite"
+            },
+            "slots": {}
+          }
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "expectedResults": [
+    true,
+    true,
+    true
+  ]
+}

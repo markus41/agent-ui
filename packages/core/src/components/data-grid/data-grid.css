@@ -1,0 +1,329 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.frame {
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  /* The resting rung of the elevation ladder: sm = a surface sitting ON the
+     page, md = a layer floating over it, lg = a top-layer overlay. Every rung
+     is two stops after U1 -- a contact shadow of 3px or less under a wide
+     ambient one -- so this reads as a lifted edge rather than as haze. */
+  box-shadow: var(--aui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  overflow: hidden;
+}
+
+.scroll {
+  overflow: auto;
+  max-block-size: 60vb;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+caption {
+  text-align: start;
+  padding: var(--aui-space-4, 16px) var(--aui-space-4, 16px) var(--aui-space-2, 8px);
+  /* A table's caption names a section of a page, so it takes -title-lg rather
+     than the card rung every title in the catalog used to share. */
+  font-size: var(--aui-fs-title-lg, 24px);
+  font-weight: var(--aui-weight-strong, 650);
+  color: var(--aui-text, #f7f9fc);
+}
+
+caption .caption-note {
+  display: block;
+  margin-block-start: var(--aui-space-1, 4px);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-regular, 400);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  text-align: start;
+  white-space: nowrap;
+  background: var(--aui-surface-raised, #0b1521);
+  border-block-end: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  padding: 0;
+}
+
+/* The header cell's label IS the sort control, so sorting costs no extra tab
+   stop; a non-sortable column renders a span instead, so there is never a
+   focus stop that does nothing when pressed. */
+th > .head {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+  letter-spacing: var(--aui-tracking-wide, 0.08em);
+  text-transform: uppercase;
+  color: var(--aui-text-muted, #7f91a5);
+  background: none;
+  border: 0;
+  transition: color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+th > button.head {
+  cursor: pointer;
+  text-align: start;
+}
+
+th > button.head:hover,
+th[aria-sort='ascending'] > .head,
+th[aria-sort='descending'] > .head {
+  color: var(--aui-text, #f7f9fc);
+}
+
+th.num > .head {
+  justify-content: flex-end;
+}
+
+.sort-mark {
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  opacity: 0;
+  transition: opacity var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+th[aria-sort='ascending'] .sort-mark,
+th[aria-sort='descending'] .sort-mark {
+  opacity: 1;
+}
+
+td {
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  border-block-end: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  vertical-align: middle;
+}
+
+tbody tr {
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+tbody tr:hover {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+tbody tr[aria-selected='true'] {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.row-limit-note {
+  margin: 0;
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  border-block-start: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+td.num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+td.select,
+th.select {
+  inline-size: var(--aui-space-6, 32px);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-sm, 4px);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  color: var(--aui-text-soft, #b9c5d2);
+  white-space: nowrap;
+}
+
+.badge[data-tone='success'] {
+  color: var(--aui-color-success, #48c78e);
+}
+.badge[data-tone='danger'] {
+  color: var(--aui-color-danger, #ea8270);
+}
+.badge[data-tone='warning'] {
+  color: var(--aui-color-warning-text, #f2b544);
+}
+.badge[data-tone='info'] {
+  color: var(--aui-color-info, #9c91ff);
+}
+
+/* ---------------------------------------------------------------------------
+   Declared formatting.
+
+   A rule paints a role, never a colour: the tone names a role token and the
+   tint is that token mixed toward transparency, so every theme and every
+   brand keeps its own reading of "danger". A row carries a solid edge as
+   well as the tint, because a 14% wash alone is the difference a reader with
+   low contrast sensitivity cannot see; the rule's own label, when declared,
+   is spoken with the row for a reader who cannot see either.
+   --------------------------------------------------------------------------- */
+tbody tr[data-tone='success'] { background: color-mix(in srgb, var(--aui-color-success, #48c78e) 14%, transparent); }
+tbody tr[data-tone='danger'] { background: color-mix(in srgb, var(--aui-color-danger, #ea8270) 14%, transparent); }
+tbody tr[data-tone='warning'] { background: color-mix(in srgb, var(--aui-color-warning, #f2b544) 14%, transparent); }
+tbody tr[data-tone='info'] { background: color-mix(in srgb, var(--aui-color-info, #9c91ff) 14%, transparent); }
+tbody tr[data-tone='neutral'] { background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); }
+
+tbody tr[data-tone] > td:first-child {
+  border-inline-start: var(--aui-border-width-thick, 4px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  padding-inline-start: calc(var(--aui-space-4, 16px) - var(--aui-border-width-thick, 4px));
+}
+tbody tr[data-tone='success'] > td:first-child { border-inline-start-color: var(--aui-color-success, #48c78e); }
+tbody tr[data-tone='danger'] > td:first-child { border-inline-start-color: var(--aui-color-danger, #ea8270); }
+tbody tr[data-tone='warning'] > td:first-child { border-inline-start-color: var(--aui-color-warning, #f2b544); }
+tbody tr[data-tone='info'] > td:first-child { border-inline-start-color: var(--aui-color-info, #9c91ff); }
+
+td[data-tone='success'] { background: color-mix(in srgb, var(--aui-color-success, #48c78e) 14%, transparent); }
+td[data-tone='danger'] { background: color-mix(in srgb, var(--aui-color-danger, #ea8270) 14%, transparent); }
+td[data-tone='warning'] { background: color-mix(in srgb, var(--aui-color-warning, #f2b544) 14%, transparent); }
+td[data-tone='info'] { background: color-mix(in srgb, var(--aui-color-info, #9c91ff) 14%, transparent); }
+td[data-tone='neutral'] { background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10)); }
+td[data-tone] { font-weight: var(--aui-weight-medium, 500); }
+/* A badge carries its own tone as text colour; over a tinted row or cell it
+   keeps the panel's ground so that colour still reads at full contrast. */
+[data-tone] .badge { background: var(--aui-surface-raised, #0b1521); }
+
+/* Activatable rows: one tab stop, a pointer that says the row does something. */
+tbody tr[data-activation] { cursor: var(--aui-cursor-button, pointer); }
+tbody tr[data-activation]:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: calc(var(--aui-focus-width, 2px) * -1);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-6, 32px) var(--aui-space-5, 24px);
+  text-align: center;
+}
+
+.state[hidden],
+.scroll[hidden] {
+  display: none;
+}
+
+:host([data-density='compact']) td,
+:host([data-density='compact']) th > .head {
+  padding-block: var(--aui-space-2, 8px);
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+th > button.head:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  th > button.head:active {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   On a canvas.
+
+   Inline, the scroller is capped at 60vb so a long table cannot push the page
+   it sits on out of shape. That cap is exactly what a person is escaping when
+   they ask for the canvas, so here it goes and the table takes the height it
+   has been given. `MAX_RENDERED_ROWS` does NOT move: it bounds what the
+   renderer materialises, and a surface that widened its own bound when the
+   room changed would make the bound untestable.
+
+   The caption keeps its place at the top of the scroller rather than becoming
+   a sticky header — a sticky caption over a table whose own `thead` is already
+   sticky is two layers competing for the same edge.
+   --------------------------------------------------------------------------- */
+:host([display-mode='fullscreen']) {
+  block-size: 100%;
+}
+
+:host([display-mode='fullscreen']) .scroll {
+  max-block-size: none;
+  block-size: 100%;
+}
+
+/* The control sits on the caption's own line rather than under the row count:
+   `caption` is a block, and the note above it already claims the second line. */
+caption .expand {
+  float: inline-end;
+  font-weight: var(--aui-weight-regular, 400);
+}
+
+.continuation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-3, 12px);
+  border-block-start: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.continuation .row-limit-note { margin: 0; padding: 0; }
+.page-actions { display: flex; gap: var(--aui-space-2, 8px); }

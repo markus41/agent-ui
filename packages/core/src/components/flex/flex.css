@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+/* The arrival states lay the silhouette and the live indicator OVER the box
+   the children will occupy (`.state-keep` in state-styles.css), so neither
+   adds height. Absolute positioning needs a containing block, and the host is
+   it -- scoped to the two states so nothing else about this element's
+   positioning changes. */
+:host([state='loading']),
+:host([state='streaming']) {
+  position: relative;
+}
+
+/* Flex arranges but never paints; keep the loading silhouette from
+   overshooting a wrapper that reserves no height of its own. This loads
+   after `stateStyles` in `static styles`, so it wins the tie on cascade
+   order (both are a single class selector). */
+.sk-block {
+  block-size: var(--aui-space-6, 32px);
+}
+
+.root {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--aui-space-3, 12px);
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+/* The slot must not become the sole flex item. Its assigned light-DOM nodes
+   need to participate directly in the flex formatting context. */
+slot {
+  display: contents;
+}
+
+/* Flex items otherwise keep an `auto` minimum and a long word can force a
+   narrow MCP Apps host wider than its viewport. */
+.root ::slotted(*) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+:host([direction='row']) .root {
+  flex-direction: row;
+}
+:host([direction='row-reverse']) .root {
+  flex-direction: row-reverse;
+}
+:host([direction='column']) .root {
+  flex-direction: column;
+}
+:host([direction='column-reverse']) .root {
+  flex-direction: column-reverse;
+}
+
+:host([gap='none']) .root {
+  gap: 0;
+}
+:host([gap='1']) .root {
+  gap: var(--aui-space-1, 4px);
+}
+:host([gap='2']) .root {
+  gap: var(--aui-space-2, 8px);
+}
+:host([gap='3']) .root {
+  gap: var(--aui-space-3, 12px);
+}
+:host([gap='4']) .root {
+  gap: var(--aui-space-4, 16px);
+}
+:host([gap='5']) .root {
+  gap: var(--aui-space-5, 24px);
+}
+:host([gap='6']) .root {
+  gap: var(--aui-space-6, 32px);
+}
+
+:host([align='start']) .root {
+  align-items: flex-start;
+}
+:host([align='center']) .root {
+  align-items: center;
+}
+:host([align='end']) .root {
+  align-items: flex-end;
+}
+:host([align='stretch']) .root {
+  align-items: stretch;
+}
+:host([align='baseline']) .root {
+  align-items: baseline;
+}
+
+:host([justify='start']) .root {
+  justify-content: flex-start;
+}
+:host([justify='center']) .root {
+  justify-content: center;
+}
+:host([justify='end']) .root {
+  justify-content: flex-end;
+}
+:host([justify='between']) .root {
+  justify-content: space-between;
+}
+:host([justify='around']) .root {
+  justify-content: space-around;
+}
+:host([justify='evenly']) .root {
+  justify-content: space-evenly;
+}
+
+:host([wrap='nowrap']) .root {
+  flex-wrap: nowrap;
+}
+:host([wrap='wrap']) .root {
+  flex-wrap: wrap;
+}
+:host([wrap='wrap-reverse']) .root {
+  flex-wrap: wrap-reverse;
+}

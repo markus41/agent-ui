@@ -1,0 +1,392 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* The row is a container, not a list item: the host places these inside its
+   own list, and a shadow root cannot know it has one. `position: relative` is
+   for the selected accent bar below, which is drawn rather than laid out so it
+   costs no node and never shifts the text beside it. */
+.root {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+  padding-inline-end: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-md, 10px);
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.root:hover {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+/* Selected is a ground change AND a bar, never a tint alone: a background
+   shifted by a few percent is the first thing lost to a dim screen, a cheap
+   panel, or anyone who cannot separate two close values. */
+:host([selected]) .root {
+  background: var(--aui-palette-muted, rgba(255, 255, 255, 0.08));
+}
+
+:host([selected]) .root::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--aui-space-1, 4px);
+  inset-inline-start: 0;
+  inline-size: var(--aui-border-width-thick, 4px);
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-palette-solid, #7f91a5);
+}
+
+/* The activating control, and the reason the row is one component rather than
+   a div of parts: everything a reader needs announced when the row is reached
+   sits INSIDE it, so the accessible name is the whole row and not just its
+   first line. */
+.select {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--aui-space-2, 8px);
+  padding-inline: var(--aui-space-3, 12px);
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  text-align: start;
+  background: transparent;
+  border: none;
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+.leading {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-6, 32px);
+  block-size: var(--aui-space-6, 32px);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-palette-fg, #b9c5d2);
+  background: var(--aui-palette-subtle, rgba(255, 255, 255, 0.04));
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+  border-radius: var(--aui-radius-sm, 4px);
+}
+
+/* The full kind name, announced in place of the abbreviation the tile can
+   hold. Off-screen rather than display:none, which would take it out of the
+   accessibility tree too and leave the code as the only thing said. */
+.leading-full {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+}
+
+/* TWO LINES, not one bar. The five installer rows converged on this after the
+   single-line version put five things in one line and the title was the one
+   that gave up its width and truncated mid-word. */
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+}
+
+/* The title takes the slack and truncates; nothing beside it does. A time or a
+   state word that shortens is unreadable, while a truncated title is still the
+   beginning of the right title — and the full one is on the element itself for
+   anyone who hovers. */
+.title {
+  flex: 1 1 auto;
+  /* A FLOOR, not zero. `min-inline-size: 0` let the title give up all of its
+     width to a time and a state word that never yield, and in a 340px row it
+     rendered as "N.." -- two characters and an ellipsis. A title truncated to
+     the first word is still the beginning of the right title; a title
+     truncated to two characters identifies nothing, which is the one job this
+     row has.
+
+     `min()` rather than a bare `12ch` for the reason grid.css gives: a hard
+     floor inside a container narrower than the floor overflows its parent
+     instead of yielding, so the row would push the page sideways on a phone.
+     With `min(..., 100%)` the title claims 12 characters wherever there is
+     room and gives way entirely where there is not. */
+  min-inline-size: min(12ch, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.time {
+  flex: none;
+  font-size: var(--aui-fs-caption, 14px);
+  /* Selected palette washes are stronger than the shell ground. The installer's
+     own small-label rule uses its soft text weight for the same reason. */
+  color: var(--aui-text-soft, #b9c5d2);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  /* Shrinkable, where the time is not. A state word losing its tail still
+     reads from the coloured dot beside it; a time losing its tail is a
+     different time. That is why this yields before the title is squeezed and
+     the time never yields at all. */
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-palette-fg, #b9c5d2);
+}
+
+.status-word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-palette-solid, #7f91a5);
+}
+
+.line-secondary {
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.snippet {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  flex: none;
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+/* RULE 1. Hidden until the row is reached for -- and reached for with a
+   keyboard counts. `opacity` rather than `display: none` or `visibility` is
+   what makes that possible: the buttons stay in the tab order and stay
+   focusable while transparent, so tabbing into one is what fires
+   :focus-within and reveals the set. Any technique that removed them from the
+   tree would need a second, separate keyboard path, which is how two of the
+   five installer rows ended up pointer-only. */
+.actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  opacity: 0;
+  transition: opacity var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.root:hover .actions,
+.root:focus-within .actions {
+  opacity: 1;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  margin: 0;
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-2, 8px);
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-palette-fg, #b9c5d2);
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  border-radius: var(--aui-radius-sm, 4px);
+  cursor: var(--aui-cursor-button, pointer);
+  white-space: nowrap;
+}
+
+.action:hover {
+  border-color: var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+  background: var(--aui-palette-subtle, rgba(255, 255, 255, 0.04));
+}
+
+.action-icon {
+  flex: none;
+}
+
+.action-description {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* RULE 4. Never hover-revealed. This is the only thing on a resting row that
+   says the row has actions at all, and on a touch screen -- where there is no
+   hover to discover anything with -- it is the only way in. */
+.menu {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-6, 32px);
+  block-size: var(--aui-space-6, 32px);
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--aui-text-muted, #7f91a5);
+  background: transparent;
+  border: none;
+  border-radius: var(--aui-radius-sm, 4px);
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+.menu:hover,
+.menu[aria-expanded='true'] {
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-palette-subtle, rgba(255, 255, 255, 0.04));
+}
+
+@container (max-width: 34rem) {
+  .root {
+    flex-wrap: wrap;
+    padding-inline: var(--aui-space-2, 8px);
+  }
+
+  .select,
+  .title,
+  .snippet {
+    flex-basis: 100%;
+  }
+
+  .line,
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .title,
+  .status-word,
+  .snippet,
+  .meta,
+  .action {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    opacity: 1;
+  }
+
+  .action,
+  .menu {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+/* The ring follows the palette, so a danger row is not ringed in the product
+   accent. :focus-visible, never :focus -- a ring painted on mouse click reads
+   as a bug and is what trains people to delete focus styling altogether. */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* Forced colors HONOURS opacity, so the reveal above would hide the actions
+   outright for a reader who is in forced-colors precisely because they need
+   things to be plainly visible. They stay shown instead.
+
+   The state dot's fill is replaced by the forced ground, so it is given a
+   border, which forced colors keeps. That the dot can be reduced to an outline
+   at all is the whole reason RULE 2 exists: the state word beside it is
+   untouched here, and it is the channel that always survives. */
+@media (forced-colors: active) {
+  .actions {
+    opacity: 1;
+  }
+
+  .dot {
+    border: var(--aui-border-width-hairline, 1px) solid currentColor;
+  }
+}
+
+/* The reveal is an affordance, not an animation: under reduced motion it still
+   happens, it just stops sliding into place. */
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .actions {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.action:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+.menu:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .action:active,
+  .menu:active {
+    transform: none;
+  }
+}

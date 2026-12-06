@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* The accent edge is the whole visual idea: a block of commentary that reads
+   as the agent's voice rather than as part of the answer. It is painted from
+   the palette roles, never from a status colour directly, so the host can
+   re-point the whole set with one [data-palette] on this element -- which is
+   exactly what `tone` does. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+  border-inline-start: var(--aui-border-width-thick, 4px) solid
+    var(--aui-palette-solid, #7f91a5);
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-palette-subtle, rgba(255, 255, 255, 0.04));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  flex-wrap: wrap;
+}
+
+/* The title takes the surface's own ink, NOT the palette accent.
+   Accent-coloured headings are the classic way a themed component drifts below
+   AA without anyone noticing: --aui-palette-fg is measured against the base
+   surface, and a brand-forward shell tints the ground underneath it. Measured
+   2026-08-18: #a84516 on the brand-forward light ground is 4.41:1 — a miss by
+   0.09 that only appears on one brand.
+   The tone is still fully legible without colouring the words: the accent
+   carries on the left border and the mark, which is where a callout's tone has
+   always been read from. Body text already used --aui-text-soft for the same
+   reason. */
+.title {
+  font-weight: var(--aui-weight-strong, 650);
+  color: var(--aui-text, #f7f9fc);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  color: var(--aui-text-soft, #b9c5d2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A retired message must not merely be a different colour.
+   Colour alone is invisible in greyscale, in forced-colors, and to a reader
+   with low colour vision -- and the measured defect (a fixed-then-stale
+   proposal still reading as current in a persisted transcript) is precisely
+   one of MEANING, not decoration. So `superseded` loses its palette entirely,
+   strikes its title, dims its body, dashes its edge, AND carries the words
+   "No longer current" as real text a screen reader announces. Four signals,
+   only one of which is colour. */
+.root[data-tone='superseded'] {
+  border-style: dashed;
+  border-inline-start-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  background: none;
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.root[data-tone='superseded'] .title {
+  color: var(--aui-text-muted, #7f91a5);
+  text-decoration: line-through;
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.root[data-tone='superseded'] .body {
+  color: var(--aui-text-muted, #7f91a5);
+  opacity: var(--aui-opacity-muted, 0.64);
+}
+
+/* Text, not an icon and not aria-hidden: this is the only signal that
+   survives a screen reader, and it is the one that matters most there. */
+.retired {
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-text-muted, #7f91a5);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-sm, 4px);
+  padding-inline: var(--aui-space-1, 4px);
+  white-space: nowrap;
+}
+
+.head[hidden],
+.title[hidden],
+.body[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .root,
+  .retired {
+    border-color: CanvasText;
+  }
+
+  .root[data-tone='superseded'] .body {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,3706 @@
+/*
+ * The docs' own chrome.
+ *
+ * Rule for this file: no literal colour, size, radius, duration or easing.
+ * Every value is a --aui-* token or derived from one with color-mix/calc.
+ * The docs are the largest consumer of this design system, so if the system
+ * cannot dress its own documentation the system has a gap -- and this file is
+ * where that shows up first. The handful of --doc-* properties below are
+ * compositions of tokens, never new values.
+ *
+ * Layout is a three-column grid (nav / content / table-of-contents), the
+ * shape the reader of a component library expects. It degrades by dropping
+ * the rail first and then folding the nav into a drawer, so the content
+ * column never has to narrow past its measure.
+ */
+
+:root {
+  --doc-shell-max: 1560px;
+  --doc-nav-w: 15rem;
+  --doc-rail-w: 12rem;
+  --doc-header-h: 3.5rem;
+  --doc-gutter: var(--aui-space-5);
+  /* Measured, not guessed: at 1440px `.prose p` renders 15.876px and 74ch
+     resolved to a 633px column running ~80 characters. Long-form reference
+     prose reads at 65-75; 68ch lands the same paragraph at ~73 characters. */
+  --doc-measure: 68ch;
+
+  /* Every native control the docs still own -- the playground's range slider
+     and colour swatch, the narrow-viewport theme select, checkboxes in
+     generated forms -- inherits the OS accent unless told otherwise, which
+     put Chrome's blue on a warm-orange page. One declaration repoints the lot;
+     it inherits, so it also reaches native controls inside shadow roots. */
+  accent-color: var(--aui-color-primary);
+
+  --doc-accent: var(--aui-color-primary-text);
+  --doc-accent-wash: color-mix(in srgb, var(--aui-color-primary) 12%, transparent);
+  --doc-accent-edge: color-mix(in srgb, var(--aui-color-primary) 45%, transparent);
+
+  /* A checkerboard so a translucent swatch reads as translucent instead of
+     silently borrowing whatever it happens to sit on. */
+  --doc-checker: repeating-conic-gradient(
+      var(--aui-surface-strong) 0% 25%,
+      transparent 0% 50%
+    )
+    0 0 / 12px 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * `hidden` must actually hide.
+ *
+ * The UA stylesheet's `[hidden] { display: none }` is an ordinary author-level
+ * loss: any rule here that gives an element a `display` beats it, and the
+ * attribute lands with no visible effect. That is not hypothetical — the
+ * search filter sets `hidden` on catalog cards (`client/runtime.js`), and
+ * `.card { display: grid }` below silently defeated it: typing into the filter
+ * dropped the sidebar from 82 rows to 7 while 30 cards kept painting and the
+ * status line read "14 of 164". The runtime was right; the cascade was wrong.
+ *
+ * `!important` is load-bearing rather than lazy: the whole point is to win
+ * against a `display` an author has not written yet. This is the one rule in
+ * the file that is allowed it.
+ */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  --doc-anchor-header-h: var(--doc-header-h);
+  scroll-padding-block-start: calc(var(--doc-rendered-header-h, var(--doc-anchor-header-h)) + var(--aui-space-5));
+}
+
+body {
+  margin: 0;
+  min-block-size: 100vb;
+  background: var(--aui-surface-base);
+  color: var(--aui-text);
+  font-family: var(--aui-font-sans);
+  font-size: var(--aui-fs-body);
+  font-weight: var(--aui-weight-regular);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------------------------------------------------------------- *
+ * Focus, links, skip nav
+ * ---------------------------------------------------------------- */
+
+:focus-visible {
+  outline: var(--aui-focus-width) solid var(--aui-focus-ring);
+  outline-offset: var(--aui-focus-offset);
+  border-radius: var(--aui-radius-sm);
+}
+
+a {
+  color: var(--doc-accent);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+.skip-nav {
+  position: absolute;
+  inset-inline-start: var(--aui-space-4);
+  inset-block-start: calc(-1 * var(--aui-space-6) * 2);
+  z-index: 90;
+  padding: var(--aui-space-2) var(--aui-space-4);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+  border: 1px solid var(--aui-line-strong);
+  color: var(--aui-text);
+  text-decoration: none;
+  transition: inset-block-start var(--aui-dur-fast) var(--aui-ease-standard);
+}
+
+.skip-nav:focus {
+  inset-block-start: var(--aui-space-3);
+}
+
+/* Present to a screen reader, absent to a sighted reader. Never
+   `display: none`, which removes it from the accessibility tree too and so
+   leaves the search inputs unlabelled. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- *
+ * Header
+ * ---------------------------------------------------------------- */
+
+.masthead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  block-size: var(--doc-header-h);
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-4);
+  padding-inline: max(var(--doc-gutter), calc((100% - var(--doc-shell-max)) / 2 + var(--doc-gutter)));
+  border-block-end: 1px solid var(--aui-line-hairline);
+  background: var(--aui-surface-base);
+}
+
+.masthead-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2);
+  font-weight: var(--aui-weight-strong);
+  letter-spacing: -0.015em;
+  color: var(--aui-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.masthead-brand .mark {
+  flex: none;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-color-primary);
+}
+
+.masthead-version {
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-regular);
+  color: var(--aui-text-muted);
+}
+
+.masthead-spacer {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* Segmented control, used for the theme switcher and the Preview/Code toggle. */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-soft);
+}
+
+.segmented button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: var(--aui-space-1) var(--aui-space-3);
+  border-radius: calc(var(--aui-radius-md) - 2px);
+  background: transparent;
+  color: var(--aui-text-muted);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-medium);
+  line-height: 1.8;
+  white-space: nowrap;
+  transition:
+    background var(--aui-dur-fast) var(--aui-ease-standard),
+    color var(--aui-dur-fast) var(--aui-ease-standard);
+}
+
+.segmented button:hover {
+  color: var(--aui-text);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  box-shadow: 0 0 0 1px var(--aui-line-subtle);
+}
+
+.icon-button,
+.palette-button button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aui-space-2);
+  cursor: pointer;
+  min-block-size: 2.25rem;
+  padding-inline: var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-soft);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+}
+
+.icon-button:hover,
+.palette-button button:hover {
+  background: var(--aui-surface-strong);
+}
+
+.icon-button {
+  display: none;
+}
+
+.compact-toc {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- *
+ * Shell grid
+ * ---------------------------------------------------------------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--doc-nav-w) minmax(0, 1fr) var(--doc-rail-w);
+  gap: var(--aui-space-6);
+  max-inline-size: var(--doc-shell-max);
+  margin-inline: auto;
+  padding-inline: var(--doc-gutter);
+  align-items: start;
+}
+
+.shell[data-section='home'] {
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 74rem;
+}
+
+.shell[data-section='home'] :is(.sidebar, .toc) {
+  display: none;
+}
+
+.sidebar,
+.toc {
+  position: sticky;
+  inset-block-start: calc(var(--doc-rendered-header-h, var(--doc-anchor-header-h)) + var(--aui-space-3));
+  max-block-size: calc(100dvb - var(--doc-rendered-header-h, var(--doc-anchor-header-h)) - var(--aui-space-5));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: var(--aui-space-5);
+  min-inline-size: 0;
+}
+
+main {
+  min-inline-size: 0;
+  padding-block: var(--aui-space-6) calc(var(--aui-space-6) * 3);
+}
+
+.prose {
+  max-inline-size: var(--doc-measure);
+}
+
+/* ---------------------------------------------------------------- *
+ * Sidebar
+ * ---------------------------------------------------------------- */
+
+.search-field {
+  position: relative;
+  margin-block-end: var(--aui-space-4);
+}
+
+.search-field input {
+  inline-size: 100%;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-soft);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+}
+
+.search-field input::placeholder {
+  color: var(--aui-text-muted);
+}
+
+.nav-group {
+  margin-block-end: var(--aui-space-2);
+}
+
+.nav-group > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2);
+  min-block-size: 2rem;
+  padding: var(--aui-space-1) var(--aui-space-2);
+  border-radius: var(--aui-radius-sm);
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-medium);
+  color: var(--aui-text-soft);
+}
+
+.nav-group > summary:hover {
+  background: var(--aui-surface-soft);
+  color: var(--aui-text);
+}
+
+.nav-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-group > summary::before {
+  content: '';
+  flex: none;
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--aui-dur-fast) var(--aui-ease-standard);
+}
+
+.nav-group:not([open]) > summary::before {
+  transform: rotate(-45deg);
+}
+
+.nav-list {
+  list-style: none;
+  margin: var(--aui-space-1) 0 0 var(--aui-space-2);
+  padding: 0;
+  border-inline-start: 1px solid var(--aui-line-hairline);
+}
+
+.nav-list a {
+  display: block;
+  padding: var(--aui-space-1) var(--aui-space-2);
+  margin-inline-start: var(--aui-space-2);
+  border-radius: var(--aui-radius-sm);
+  color: var(--aui-text-soft);
+  font-size: var(--aui-fs-caption);
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.nav-list a:hover {
+  color: var(--aui-text);
+  background: var(--aui-surface-soft);
+}
+
+.nav-list a[aria-current='page'] {
+  color: var(--doc-accent);
+  background: var(--doc-accent-wash);
+  font-weight: var(--aui-weight-strong);
+}
+
+.nav-group > summary:focus-visible,
+.nav-list a:focus-visible,
+.toc a:focus-visible {
+  outline-offset: calc(-1 * var(--aui-focus-width));
+}
+
+.nav-tag {
+  display: block;
+  font-family: var(--aui-font-mono);
+  font-size: calc(var(--aui-fs-caption) * 0.86);
+  color: var(--aui-text-muted);
+}
+
+/* ---------------------------------------------------------------- *
+ * Table of contents rail
+ * ---------------------------------------------------------------- */
+
+.toc h2 {
+  margin: 0 0 var(--aui-space-2);
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-strong);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--aui-text-muted);
+  border: 0;
+  padding: 0;
+}
+
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-inline-start: 1px solid var(--aui-line-hairline);
+}
+
+.toc a {
+  display: block;
+  padding: var(--aui-space-1) var(--aui-space-3);
+  margin-inline-start: -1px;
+  border-inline-start: 2px solid transparent;
+  color: var(--aui-text-muted);
+  font-size: var(--aui-fs-caption);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.toc a.is-active {
+  color: var(--doc-accent);
+  border-inline-start-color: var(--aui-color-primary);
+}
+
+.toc a:hover {
+  color: var(--aui-text);
+}
+
+.toc .toc-sub a {
+  padding-inline-start: calc(var(--aui-space-3) + var(--aui-space-3));
+}
+
+/* ---------------------------------------------------------------- *
+ * Typography
+ * ---------------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--aui-text);
+  font-weight: var(--aui-weight-strong);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 0 0 var(--aui-space-3);
+  font-size: var(--aui-fs-display);
+}
+
+.breadcrumbs ~ .prose > h1 {
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: calc(var(--aui-space-6) * 1.5) 0 var(--aui-space-3);
+  padding-block-start: var(--aui-space-5);
+  border-block-start: 1px solid var(--aui-line-hairline);
+  font-size: var(--aui-fs-title);
+}
+
+h3 {
+  margin: var(--aui-space-6) 0 var(--aui-space-2);
+  font-size: calc(var(--aui-fs-body) * 1.12);
+  letter-spacing: -0.01em;
+}
+
+h4 {
+  margin: var(--aui-space-5) 0 var(--aui-space-2);
+  font-size: var(--aui-fs-body);
+}
+
+p {
+  margin: 0 0 var(--aui-space-4);
+}
+
+.lede {
+  font-size: calc(var(--aui-fs-body) * 1.1);
+  color: var(--aui-text-soft);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.eyebrow {
+  margin: 0 0 var(--aui-space-2);
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aui-text-muted);
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2);
+  margin-block-end: var(--aui-space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1);
+  padding: 2px var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-soft);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+  white-space: nowrap;
+}
+
+.chip strong {
+  color: var(--aui-text-muted);
+  font-weight: var(--aui-weight-regular);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.86em;
+}
+
+.chip > span {
+  min-inline-size: 0;
+  white-space: normal;
+}
+
+/* An inline code pill declares its own colour instead of inheriting one.
+   It used to inherit, and inside anything muted -- a list item, a props or
+   state table's header cell -- that composited --aui-text-muted on the
+   --aui-surface-soft pill: 4.31:1 in truedark, under the 4.5:1 WCAG 1.4.3
+   AA floor for text this size (audit D-P1#4). The token itself is calibrated
+   against black and against the raised card, but never against a third,
+   tinted ground; raising it is packages/tokens' call (#174), not this
+   stylesheet's. What the pill can do is refuse to be the faint one:
+   --aui-text is the strongest colour it could have inherited, so declaring
+   it fixes every muted context and changes nothing in ordinary prose, which
+   inherited exactly that already. */
+code {
+  font-family: var(--aui-font-mono);
+  font-size: 0.92em;
+  padding: 0.1em 0.35em;
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-soft);
+  color: var(--aui-text);
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 0;
+  padding: var(--aui-space-4);
+  overflow-x: auto;
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+/* A code BLOCK is not a pill: it sits on the pre's own ground and takes the
+   pre's colour, so the declaration above is undone here rather than tinting
+   every snippet on the site a shade nothing else uses. */
+pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  overflow-wrap: normal;
+}
+
+.note {
+  margin: var(--aui-space-4) 0;
+  padding: var(--aui-space-3) var(--aui-space-4);
+  border-inline-start: 3px solid var(--aui-line-strong);
+  border-radius: 0 var(--aui-radius-md) var(--aui-radius-md) 0;
+  background: var(--aui-surface-soft);
+  color: var(--aui-text-soft);
+  font-size: var(--aui-fs-caption);
+  line-height: 1.7;
+}
+
+.note-gap {
+  border-inline-start-color: var(--aui-color-warning);
+}
+
+.note-info {
+  border-inline-start-color: var(--aui-color-info);
+}
+
+/* ---------------------------------------------------------------- *
+ * Tables
+ * ---------------------------------------------------------------- */
+
+/* A wide table scrolls inside its own container, which is the right
+   mechanism and used to be an invisible one: on a 375px viewport the Props
+   table's Description column was clipped at the right edge with no fade, no
+   shadow and -- on a platform with overlay scrollbars -- no scrollbar, so a
+   reader could reasonably conclude the column was missing rather than one
+   swipe away (audit A-P2).
+
+   The cue is the four-layer background sandwich, and it needs no script to
+   know whether it is needed. Two COVER layers are painted in the container's
+   own colour and attached `local`, so they scroll away from the edge as the
+   content scrolls; two SHADOW layers sit under them attached `scroll`, so
+   they stay pinned to the edges. At rest both covers hide both shadows;
+   scroll right and the left cover travels away, uncovering the left shadow.
+   When the content fits, nothing ever scrolls, both covers stay put, and no
+   shadow is ever seen -- which is exactly the "only when it overflows"
+   behaviour a JS scrollWidth check would have bought. */
+.scroll-x {
+  --doc-scroll-cue: var(--aui-space-5);
+  --doc-scroll-edge: color-mix(in srgb, var(--aui-text) 28%, transparent);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin-block: var(--aui-space-4);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background-color: var(--aui-surface-raised);
+  background-image:
+    linear-gradient(to right, var(--aui-surface-raised), transparent),
+    linear-gradient(to left, var(--aui-surface-raised), transparent),
+    linear-gradient(to right, var(--doc-scroll-edge), transparent),
+    linear-gradient(to left, var(--doc-scroll-edge), transparent);
+  background-position: left center, right center, left center, right center;
+  background-size:
+    var(--doc-scroll-cue) 100%,
+    var(--doc-scroll-cue) 100%,
+    calc(var(--doc-scroll-cue) / 2) 100%,
+    calc(var(--doc-scroll-cue) / 2) 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+  /* A thin, always-drawn scrollbar is the second half of the same answer:
+     the fade says "there is more", the track says how much and where. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--aui-line-strong) transparent;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--aui-fs-caption);
+}
+
+thead th {
+  position: sticky;
+  inset-block-start: 0;
+  padding: var(--aui-space-3) var(--aui-space-4);
+  background: var(--aui-surface-raised);
+  border-block-end: 1px solid var(--aui-line-strong);
+  text-align: start;
+  font-weight: var(--aui-weight-strong);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.86em;
+  color: var(--aui-text-muted);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: var(--aui-space-3) var(--aui-space-4);
+  border-block-start: 1px solid var(--aui-line-subtle);
+  vertical-align: top;
+  color: var(--aui-text-soft);
+  line-height: 1.6;
+}
+
+tbody tr:first-child td {
+  border-block-start: 0;
+}
+
+td .prop-name {
+  font-family: var(--aui-font-mono);
+  color: var(--aui-text);
+  font-weight: var(--aui-weight-medium);
+  white-space: nowrap;
+}
+
+td .prop-kind {
+  font-family: var(--aui-font-mono);
+  color: var(--doc-accent);
+  white-space: nowrap;
+}
+
+.req {
+  display: inline-block;
+  padding: 0 var(--aui-space-1);
+  border-radius: var(--aui-radius-sm);
+  font-size: 0.86em;
+  font-weight: var(--aui-weight-medium);
+  letter-spacing: 0.04em;
+}
+
+.req-yes {
+  color: var(--aui-color-danger);
+  background: color-mix(in srgb, var(--aui-color-danger) 12%, transparent);
+}
+
+.req-no {
+  color: var(--aui-text-muted);
+}
+
+/* ---------------------------------------------------------------- *
+ * Examples
+ * ---------------------------------------------------------------- */
+
+.example {
+  margin-block: var(--aui-space-5);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  overflow: hidden;
+}
+
+.example-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--aui-space-3);
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-soft);
+}
+
+.example-title {
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-medium);
+  color: var(--aui-text-soft);
+  margin-inline-end: auto;
+}
+
+.example-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-2);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.example-bar select {
+  padding: 2px var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+}
+
+.example-bar .example-variant {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin-inline-end: auto;
+}
+
+.example-variant select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 36px;
+}
+
+.example-variant-description {
+  margin: 0;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+  color: var(--aui-text-muted);
+  font-size: var(--aui-fs-caption);
+  overflow-wrap: anywhere;
+}
+
+.example-variant-description:empty {
+  display: none;
+}
+
+.example-stage {
+  padding: var(--aui-space-5);
+  background-color: var(--aui-surface-base);
+  background-image: radial-gradient(var(--aui-line-subtle) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: -8px -8px;
+  overflow-x: auto;
+}
+
+.example-slotted {
+  color: var(--aui-text-soft);
+  font-size: var(--aui-fs-caption);
+}
+
+.example:has(> .example-bar [data-example-variant]) > .example-stage {
+  background-image: none;
+}
+
+.example-code {
+  border-block-start: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-base);
+}
+
+.example[data-view='preview'] .example-code,
+.component-intro .lede { margin-block-end: var(--aui-space-2); }
+.component-intro + #example {
+  margin-block-start: var(--aui-space-4);
+  padding-block-start: 0;
+  border: 0;
+}
+
+.component-details { margin-block: var(--aui-space-3); }
+.component-details summary { min-block-size: 44px; align-content: center; cursor: pointer; }
+.component-details p { margin-block-end: var(--aui-space-2); }
+.example[data-preview-first] > .example-bar {
+  border-block-start: 1px solid var(--aui-line-subtle);
+  border-block-end: 0;
+}
+
+@media (max-width: 640px) {
+  main:has(> .component-intro) { padding-block-start: var(--aui-space-4); }
+  main > .example[data-preview-first] + .compact-toc { margin-block-start: var(--aui-space-3); }
+}
+
+.example[data-view='code'] .example-stage {
+  display: none;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--aui-space-3);
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+  font-family: var(--aui-font-mono);
+}
+
+.code-head [data-copy-status]:empty {
+  position: absolute;
+}
+
+.code-head button {
+  margin-inline-start: auto;
+  appearance: none;
+  cursor: pointer;
+  padding: 1px var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-soft);
+  color: var(--aui-text-soft);
+  font: inherit;
+  font-size: inherit;
+}
+
+.event-log {
+  list-style: none;
+  margin: 0;
+  padding: var(--aui-space-3);
+  border-block-start: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-base);
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+  display: grid;
+  gap: var(--aui-space-1);
+  max-block-size: 9rem;
+  overflow-y: auto;
+}
+
+.event-log li {
+  display: flex;
+  gap: var(--aui-space-2);
+  min-inline-size: 0;
+}
+
+.event-log li > span {
+  color: var(--aui-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.event-log li > code {
+  color: var(--doc-accent);
+  background: none;
+  padding: 0;
+  white-space: nowrap;
+}
+
+/* Grids of examples: the state gallery and the theme comparison. */
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: var(--aui-space-4);
+  margin-block: var(--aui-space-4);
+}
+
+.stage-card {
+  margin: 0;
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+.stage-card > figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: var(--aui-space-2);
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-soft);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.stage-card > figcaption b {
+  color: var(--aui-text);
+  font-family: var(--aui-font-mono);
+  font-weight: var(--aui-weight-medium);
+}
+
+.stage-card .example {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.stage-card .state-copy {
+  padding: var(--aui-space-3);
+  border-block-start: 1px solid var(--aui-line-subtle);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+  line-height: 1.6;
+}
+
+.stage-card .state-copy b {
+  display: block;
+  color: var(--aui-text-soft);
+  font-weight: var(--aui-weight-medium);
+}
+
+/* ---------------------------------------------------------------- *
+ * Anatomy (parts)
+ * ---------------------------------------------------------------- */
+
+.parts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2);
+  margin: var(--aui-space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts-list li {
+  padding: var(--aui-space-1) var(--aui-space-3);
+  border: 1px solid var(--doc-accent-edge);
+  border-radius: var(--aui-radius-md);
+  background: var(--doc-accent-wash);
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text);
+}
+
+/* ---------------------------------------------------------------- *
+ * Index page cards
+ * ---------------------------------------------------------------- */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--aui-space-4);
+  margin-block: var(--aui-space-5);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2);
+  padding: var(--aui-space-4);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  color: inherit;
+  text-decoration: none;
+  min-inline-size: 0;
+  transition:
+    border-color var(--aui-dur-fast) var(--aui-ease-standard),
+    transform var(--aui-dur-fast) var(--aui-ease-standard);
+}
+
+.card:hover {
+  border-color: var(--doc-accent-edge);
+  transform: translateY(-1px);
+}
+
+.card h3 {
+  margin: 0;
+  font-size: var(--aui-fs-body);
+}
+
+.card .card-tag {
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.card p {
+  margin: 0;
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+  line-height: 1.6;
+}
+
+.card-foot {
+  margin-block-start: auto;
+  padding-block-start: var(--aui-space-2);
+  display: flex;
+  gap: var(--aui-space-3);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.search-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2);
+  margin-block: var(--aui-space-5);
+}
+
+.search-hero input {
+  inline-size: 100%;
+  max-inline-size: var(--doc-measure);
+  padding: var(--aui-space-3) var(--aui-space-4);
+  border: 1px solid var(--aui-line-strong);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  font: inherit;
+}
+
+.search-status {
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+/* ---------------------------------------------------------------- *
+ * Tokens page
+ * ---------------------------------------------------------------- */
+
+.token-table td:first-child {
+  white-space: nowrap;
+}
+
+.token-name {
+  font-family: var(--aui-font-mono);
+  color: var(--aui-text);
+  overflow-wrap: anywhere;
+}
+
+.token-value,
+.token-resolved {
+  font-family: var(--aui-font-mono);
+  color: var(--aui-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.token-resolved {
+  color: var(--doc-accent);
+}
+
+.swatch {
+  display: block;
+  inline-size: 5.5rem;
+  block-size: 2.25rem;
+  border-radius: var(--aui-radius-md);
+  border: 1px solid var(--aui-line-subtle);
+  background-image: var(--doc-checker);
+}
+
+.swatch > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+}
+
+.spec-bar {
+  display: block;
+  block-size: 0.75rem;
+  min-inline-size: 2px;
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-color-primary);
+}
+
+.spec-radius {
+  display: block;
+  inline-size: 3rem;
+  block-size: 2.25rem;
+  border: 2px solid var(--aui-color-primary);
+  background: var(--doc-accent-wash);
+}
+
+.spec-type {
+  display: block;
+  line-height: 1.1;
+  color: var(--aui-text);
+  white-space: nowrap;
+}
+
+.spec-motion {
+  display: block;
+  inline-size: 5.5rem;
+  block-size: 0.75rem;
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-strong);
+  position: relative;
+  overflow: hidden;
+}
+
+.spec-motion::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: 0.75rem;
+  border-radius: inherit;
+  background: var(--aui-color-primary);
+  animation: doc-slide 1.8s infinite alternate;
+}
+
+@keyframes doc-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(4.75rem);
+  }
+}
+
+.palette-grid {
+  display: grid;
+  gap: var(--aui-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  margin-block: var(--aui-space-4);
+}
+
+.palette-col {
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+.palette-col > h3 {
+  margin: 0;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+  background: var(--aui-palette-subtle);
+  color: var(--aui-palette-fg);
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+}
+
+.palette-col dl {
+  margin: 0;
+  padding: var(--aui-space-3);
+  display: grid;
+  gap: var(--aui-space-2);
+}
+
+.palette-row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--aui-space-2);
+}
+
+.palette-row dt {
+  margin: 0;
+}
+
+.palette-row dd {
+  margin: 0;
+  min-inline-size: 0;
+  font-family: var(--aui-font-mono);
+  font-size: calc(var(--aui-fs-caption) * 0.88);
+  color: var(--aui-text-muted);
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.palette-row dd b {
+  display: block;
+  color: var(--aui-text-soft);
+  font-weight: var(--aui-weight-regular);
+}
+
+.palette-chip {
+  display: block;
+  inline-size: 2.25rem;
+  block-size: 1.5rem;
+  border-radius: var(--aui-radius-sm);
+  border: 1px solid var(--aui-line-subtle);
+  background-image: var(--doc-checker);
+}
+
+.palette-chip > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+}
+
+.theme-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: var(--aui-space-3);
+  margin-block: var(--aui-space-4);
+}
+
+.theme-strip-components {
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+
+.theme-strip-components .example {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.theme-strip-components .example-stage {
+  padding: var(--aui-space-3);
+  background-image: none;
+}
+
+.theme-card {
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-base);
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+.theme-card > h3 {
+  margin: 0;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+}
+
+.theme-card .theme-body {
+  padding: var(--aui-space-3);
+  display: grid;
+  gap: var(--aui-space-2);
+}
+
+/* ---------------------------------------------------------------- *
+ * Footer
+ * ---------------------------------------------------------------- */
+
+.page-foot {
+  margin-block-start: calc(var(--aui-space-6) * 2);
+  padding-block-start: var(--aui-space-5);
+  border-block-start: 1px solid var(--aui-line-subtle);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+  line-height: 1.7;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--aui-space-4);
+  margin-block-start: var(--aui-space-6);
+  flex-wrap: wrap;
+}
+
+.pager a {
+  flex: 1 1 12rem;
+  padding: var(--aui-space-3) var(--aui-space-4);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  text-decoration: none;
+  color: var(--aui-text);
+  min-inline-size: 0;
+}
+
+.pager a small {
+  display: block;
+  color: var(--aui-text-muted);
+  font-size: var(--aui-fs-caption);
+}
+
+.pager .pager-next {
+  text-align: end;
+}
+
+/* ---------------------------------------------------------------- *
+ * Responsive
+ * ---------------------------------------------------------------- */
+
+@media (max-width: 1180px) {
+  .shell {
+    grid-template-columns: var(--doc-nav-w) minmax(0, 1fr);
+  }
+
+  .toc {
+    display: none;
+  }
+
+  .shell[data-section='home'] {
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: 70rem;
+  }
+
+  .compact-toc {
+    display: block;
+    margin-block-end: var(--aui-space-4);
+    font-size: var(--aui-fs-caption);
+  }
+
+  .compact-toc summary {
+    cursor: pointer;
+    padding-block: var(--aui-space-2);
+  }
+
+  .compact-toc ol {
+    margin-block: 0;
+    padding-inline-start: var(--aui-space-5);
+  }
+
+  .compact-toc a {
+    display: inline-block;
+    padding-block: var(--aui-space-1);
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --doc-gutter: var(--aui-space-4);
+  }
+
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icon-button {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    display: none;
+    position: fixed;
+    z-index: 39;
+    inset: var(--doc-rendered-header-h, var(--doc-anchor-header-h)) 0 auto;
+    max-block-size: min(65dvb, calc(100dvb - var(--doc-rendered-header-h, var(--doc-anchor-header-h))));
+    padding: var(--aui-space-3) var(--doc-gutter) var(--aui-space-5);
+    border-block-end: 1px solid var(--aui-line-hairline);
+    background: var(--aui-surface-base);
+    box-shadow: var(--aui-shadow-md);
+  }
+
+  .sidebar.is-open,
+  .shell[data-section='home'] .sidebar.is-open {
+    display: block;
+  }
+
+  .sidebar:focus-visible {
+    outline-offset: calc(-1 * var(--aui-focus-width));
+  }
+
+  .masthead-version {
+    display: none;
+  }
+
+  .nav-group > summary,
+  .nav-list a,
+  .compact-toc a {
+    align-content: center;
+    min-block-size: 44px;
+  }
+
+  .nav-list-home {
+    margin-inline-start: 0;
+    border: 0;
+  }
+
+  .nav-list-home a {
+    margin-inline-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Play with the props
+ * ------------------------------------------------------------------ */
+
+.example-controls {
+  border-top: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-raised);
+}
+
+.example-controls > summary {
+  padding: var(--aui-space-2) var(--aui-space-3);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+  cursor: pointer;
+}
+
+.controls-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--doc-control-min, 15rem), 1fr));
+  gap: var(--aui-space-3);
+  padding: var(--aui-space-3);
+}
+
+.control {
+  display: grid;
+  gap: var(--aui-space-1);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+}
+
+.control-name {
+  color: var(--aui-text);
+  font-weight: 600;
+}
+
+.control input:not([type='checkbox']),
+.control select,
+.control textarea {
+  padding: var(--aui-space-1) var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-base);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+  min-width: 0;
+}
+
+.control textarea {
+  min-height: 5.5em;
+  font-family: var(--aui-font-mono);
+  resize: vertical;
+}
+
+.control [aria-invalid='true'] {
+  outline: 2px solid var(--aui-color-danger);
+}
+
+.control-help {
+  color: var(--aui-text-muted);
+}
+
+.control-error {
+  color: var(--aui-color-danger-text);
+}
+
+.control-error:empty {
+  position: absolute;
+}
+
+.example-notice {
+  margin: 0;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+}
+
+.example-notice:empty {
+  position: absolute;
+  padding: 0;
+}
+
+.controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2);
+  padding: 0 var(--aui-space-3) var(--aui-space-3);
+}
+
+.controls-actions button {
+  padding: var(--aui-space-1) var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-base);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+  cursor: pointer;
+}
+
+.controls-status {
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.playground-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-3);
+  margin-block: var(--aui-space-4);
+}
+
+.playground-bar select {
+  padding: var(--aui-space-1) var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  font: inherit;
+}
+
+.example[data-view='code'] .example-controls {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Stage deck and multi-cell stages
+ * ------------------------------------------------------------------ */
+
+.stage-deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2) var(--aui-space-4);
+  align-items: center;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border-top: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-raised);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.stage-deck label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-2);
+}
+
+.stage-deck select,
+.stage-deck input[type='range'],
+.stage-deck button {
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text);
+  background: var(--aui-surface-base);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  padding: 2px var(--aui-space-2);
+}
+
+.stage-deck input[type='range'] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  inline-size: 7rem;
+}
+
+.stage-deck input[type='color'] {
+  inline-size: 2.25rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: transparent;
+}
+
+.stage-deck input[type='color'][data-unset='true'] {
+  opacity: 0.45;
+}
+
+.stage-deck .stage-toggle {
+  color: var(--aui-text);
+}
+
+.example-stage[data-theme] {
+  color: var(--aui-text);
+}
+
+.stage-grid {
+  display: grid;
+  gap: var(--aui-space-3);
+}
+
+.stage-grid-themes {
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+}
+
+.stage-grid-states {
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+
+.stage-cell {
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-base);
+  color: var(--aui-text);
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+.stage-cell > h3 {
+  margin: 0;
+  padding: var(--aui-space-1) var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-raised);
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  font-weight: 500;
+}
+
+.stage-cell-body {
+  padding: var(--aui-space-3);
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+/* Any mount container: wide content (a table, a tab strip) scrolls inside
+   the stage rather than widening the page. */
+[data-example-stage] {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  /* A positioned descendant (a sticky table header, an anchored panel) whose
+     containing block sits outside the stage would still widen the page; the
+     stage is that containing block for everything it mounts. */
+  position: relative;
+  contain: layout;
+}
+
+/* ------------------------------------------------------------------ *
+ * Program site: hero, cards, sprint strip, directory, callouts
+ * ------------------------------------------------------------------ */
+
+.hero {
+  padding-block: var(--aui-space-5) var(--aui-space-4);
+  border-block-end: 1px solid var(--aui-line-subtle);
+  margin-block-end: var(--aui-space-5);
+}
+
+.hero h1 {
+  max-inline-size: 22ch;
+  font-size: calc(var(--aui-fs-display) * 1.15);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.hero .lede {
+  max-inline-size: var(--doc-measure);
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2) var(--aui-space-3);
+  margin: var(--aui-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.hero-stats li {
+  padding: var(--aui-space-1) var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+}
+
+.hero-stats strong {
+  color: var(--aui-text);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2);
+  margin-block-start: var(--aui-space-4);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--aui-space-2) var(--aui-space-4);
+  border: 1px solid var(--aui-line-strong);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--aui-dur-fast) var(--aui-ease-standard), border-color var(--aui-dur-fast) var(--aui-ease-standard);
+}
+
+.button:hover {
+  background: var(--aui-surface-soft);
+}
+
+.button-primary {
+  border-color: transparent;
+  background: var(--aui-color-primary);
+  color: var(--aui-color-on-primary);
+}
+
+.button-primary:hover {
+  background: color-mix(in srgb, var(--aui-color-primary) 96%, var(--aui-text));
+}
+
+.landing-section {
+  margin-block: var(--aui-space-6);
+}
+
+.landing-section > h2 {
+  margin-block-end: var(--aui-space-3);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: var(--aui-space-3);
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--aui-space-2);
+  padding: var(--aui-space-4);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  text-decoration: none;
+  transition: border-color var(--aui-dur-fast) var(--aui-ease-standard), transform var(--aui-dur-fast) var(--aui-ease-standard);
+}
+
+.card:hover {
+  border-color: var(--aui-line-strong);
+  background: var(--aui-surface-soft);
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: var(--aui-fs-body);
+}
+
+.card-text {
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+  line-height: 1.55;
+}
+
+.sprint-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--aui-space-3);
+  margin-block: var(--aui-space-3);
+}
+
+.sprint-card {
+  display: grid;
+  gap: var(--aui-space-2);
+  padding: var(--aui-space-3) var(--aui-space-4);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  text-decoration: none;
+  font-size: var(--aui-fs-caption);
+}
+
+.sprint-card:hover {
+  border-color: var(--doc-accent-edge);
+}
+
+.sprint-id {
+  font-family: var(--aui-font-mono);
+  color: var(--aui-text-muted);
+}
+
+.sprint-meta {
+  color: var(--aui-text-muted);
+}
+
+.progress-bar {
+  display: block;
+  block-size: 0.5rem;
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-line-subtle);
+  overflow: hidden;
+}
+
+.progress-bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--aui-color-primary);
+  border-radius: inherit;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0 var(--aui-space-2);
+  border-radius: var(--aui-radius-lg);
+  border: 1px solid var(--aui-line-subtle);
+  font-size: var(--aui-fs-caption);
+  font-weight: 600;
+  color: var(--aui-text-muted);
+  background: var(--aui-surface-base);
+  white-space: nowrap;
+}
+
+.status-badge.status-done {
+  color: var(--aui-color-success);
+  border-color: color-mix(in srgb, var(--aui-color-success) 40%, transparent);
+  background: color-mix(in srgb, var(--aui-color-success) 12%, transparent);
+}
+
+.status-badge.status-in-progress {
+  color: var(--aui-color-primary-text);
+  border-color: var(--doc-accent-edge);
+  background: var(--doc-accent-wash);
+}
+
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--aui-space-3);
+}
+
+.directory-two {
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+}
+
+.directory-group {
+  padding: var(--aui-space-3) var(--aui-space-4);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  min-inline-size: 0;
+}
+
+.directory-group h3 {
+  margin: 0 0 var(--aui-space-1);
+  font-size: var(--aui-fs-body);
+}
+
+.directory-group h3 a {
+  color: var(--aui-text);
+  text-decoration: none;
+}
+
+.directory-group p {
+  margin: 0 0 var(--aui-space-2);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.directory-group ul {
+  margin: 0;
+  padding-inline-start: 1.1em;
+  font-size: var(--aui-fs-caption);
+  line-height: 1.8;
+}
+
+.note-callout {
+  display: block;
+  margin-block: var(--aui-space-3);
+  padding: var(--aui-space-3) var(--aui-space-4);
+  border-inline-start: 4px solid var(--aui-color-info);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+}
+
+.note-callout p {
+  margin: 0;
+}
+
+.note-callout .note-kind {
+  color: var(--aui-color-info);
+  margin-inline-end: var(--aui-space-1);
+}
+
+.note-callout.note-warning,
+.note-callout.note-caution {
+  border-inline-start-color: var(--aui-color-warning);
+}
+
+.note-callout.note-warning .note-kind,
+.note-callout.note-caution .note-kind {
+  color: var(--aui-color-warning-text);
+}
+
+.note-callout.note-tip {
+  border-inline-start-color: var(--aui-color-success);
+}
+
+.note-callout.note-tip .note-kind {
+  color: var(--aui-color-success);
+}
+
+.note-callout.note-important {
+  border-inline-start-color: var(--aui-color-primary);
+}
+
+.note-callout.note-important .note-kind {
+  color: var(--aui-color-primary-text);
+}
+
+.prose-doc h1 {
+  margin-block-start: 0;
+}
+
+.prose-doc img {
+  max-inline-size: 100%;
+}
+
+.code-block {
+  position: relative;
+  margin-block: var(--aui-space-3);
+}
+
+.code-block .code-lang {
+  position: absolute;
+  inset-block-start: var(--aui-space-1);
+  inset-inline-end: var(--aui-space-2);
+  font-family: var(--aui-font-mono);
+  font-size: calc(var(--aui-fs-caption) * 0.9);
+  color: var(--aui-text-muted);
+}
+
+.code-block pre {
+  margin: 0;
+}
+
+/* Theme control: a segmented group when there is room, a native select when
+   there is not. Both drive the same choice and stay in sync. */
+.theme-select-wrap {
+  display: none;
+}
+
+.theme-select-wrap svg {
+  display: none;
+}
+
+.theme-select {
+  min-block-size: 2.25rem;
+  padding: var(--aui-space-1) var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+}
+
+@media (max-width: 1200px) {
+  .masthead .segmented {
+    display: none;
+  }
+
+  .theme-select-wrap {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero h1 {
+    font-size: var(--aui-fs-display);
+  }
+
+  .stage-deck {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--aui-space-2);
+  }
+
+  .stage-deck label {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .stage-deck label.stage-toggle {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  .stage-deck select,
+  .stage-deck input[type='range'] {
+    inline-size: 100%;
+  }
+
+  .playground-bar {
+    display: grid;
+    gap: var(--aui-space-2);
+  }
+
+  .playground-bar select {
+    inline-size: 100%;
+  }
+
+  .controls-actions {
+    display: grid;
+  }
+
+  .icon-button,
+  .palette-button button,
+  .example-bar select,
+  .example-bar .segmented button,
+  .code-head button {
+    min-block-size: 44px;
+  }
+}
+
+/* Masthead theme editor */
+.theme-editor-trigger,
+.theme-editor button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aui-space-2);
+  min-block-size: 2.25rem;
+  padding: var(--aui-space-1) var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-strong);
+  cursor: pointer;
+}
+
+.theme-editor-trigger {
+  flex: none;
+}
+
+.theme-editor-trigger:hover,
+.theme-editor button:hover {
+  background: color-mix(in srgb, var(--aui-text) 8%, var(--aui-surface-raised));
+}
+
+.theme-editor-trigger.has-preset,
+.theme-editor-trigger[aria-expanded='true'],
+.theme-editor .theme-editor-preset[aria-pressed='true'] {
+  border-color: var(--aui-color-primary-text);
+  color: var(--aui-color-primary-text);
+}
+
+.theme-editor {
+  --theme-editor-gap: var(--aui-space-2);
+  --theme-editor-edge: var(--aui-space-5);
+  --theme-editor-top: calc(var(--doc-rendered-header-h, var(--doc-header-h)) + var(--theme-editor-gap));
+  position: fixed;
+  inset: var(--theme-editor-top) var(--theme-editor-edge) auto auto;
+  inline-size: min(39rem, calc(100% - 2 * var(--theme-editor-edge)));
+  max-block-size: calc(100dvb - var(--theme-editor-top) - var(--theme-editor-gap));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  box-shadow: var(--aui-shadow-lg);
+  overflow: hidden;
+  accent-color: var(--aui-color-primary);
+}
+
+.theme-editor:popover-open {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.theme-editor-header,
+.theme-editor-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2);
+  padding: var(--aui-space-3) var(--aui-space-4);
+}
+
+.theme-editor-header {
+  align-items: start;
+  justify-content: space-between;
+  border-block-end: 1px solid var(--aui-line-hairline);
+}
+
+.theme-editor h2,
+.theme-editor h3,
+.theme-editor p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-editor h2 {
+  font-size: var(--aui-fs-title);
+}
+
+.theme-editor h3,
+.theme-editor legend {
+  font-size: var(--aui-fs-body);
+  font-weight: var(--aui-weight-strong);
+}
+
+.theme-editor p {
+  color: var(--aui-text-soft);
+  font-size: var(--aui-fs-caption);
+  line-height: var(--aui-leading-normal);
+}
+
+.theme-editor-header p,
+.theme-editor-token-list > p {
+  margin-block-start: var(--aui-space-1);
+}
+
+.theme-editor .theme-editor-close {
+  inline-size: 2.25rem;
+  min-inline-size: 2.25rem;
+  padding: 0;
+}
+
+.theme-editor-body {
+  padding: var(--aui-space-4);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.theme-editor-presets {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-editor-presets legend {
+  padding: 0;
+}
+
+.theme-editor-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--aui-space-2);
+  margin-block-start: var(--aui-space-2);
+}
+
+.theme-editor .theme-editor-preset {
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--aui-space-1);
+  padding: var(--aui-space-2) var(--aui-space-1);
+  border-radius: var(--aui-radius-sm);
+  line-height: var(--aui-leading-snug);
+}
+
+.theme-editor .theme-editor-preset[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--aui-color-primary) 12%, var(--aui-surface-raised));
+  box-shadow: inset 0 0 0 1px var(--aui-color-primary-text);
+}
+
+.theme-editor-chips {
+  display: flex;
+  inline-size: 2.5rem;
+  block-size: 0.75rem;
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-xs);
+  overflow: hidden;
+}
+
+.theme-editor-chips i { flex: 1; }
+.theme-editor-chips i:nth-child(1) { background: var(--preset-base); }
+.theme-editor-chips i:nth-child(2) { background: var(--preset-raised); }
+.theme-editor-chips i:nth-child(3) { background: var(--preset-accent); }
+
+.theme-editor-token-list {
+  margin-block-start: var(--aui-space-5);
+}
+
+.theme-editor-token-list details {
+  border-block-end: 1px solid var(--aui-line-hairline);
+}
+
+.theme-editor-token-list details:first-child {
+  margin-block-start: var(--aui-space-2);
+}
+
+.theme-editor-token-list summary {
+  min-block-size: 2.5rem;
+  padding: var(--aui-space-2) var(--aui-space-1);
+  color: var(--aui-text);
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-strong);
+  cursor: pointer;
+}
+
+.theme-editor-group-count {
+  float: inline-end;
+  color: var(--aui-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-editor-fields {
+  display: grid;
+  gap: var(--aui-space-2);
+  padding-block: var(--aui-space-1) var(--aui-space-3);
+}
+
+.theme-editor-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--aui-space-2);
+}
+
+.theme-editor-field code {
+  color: var(--aui-text-soft);
+  font-size: var(--aui-fs-caption);
+  overflow-wrap: anywhere;
+}
+
+.theme-editor-swatch {
+  position: relative;
+  display: block;
+  min-block-size: 2.5rem;
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background:
+    linear-gradient(var(--theme-editor-sample, transparent), var(--theme-editor-sample, transparent)),
+    repeating-conic-gradient(var(--aui-line-hairline) 0% 25%, var(--aui-surface-raised) 0% 50%) 0 0 / 10px 10px;
+}
+
+.theme-editor-swatch input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-editor input[type='text'],
+.theme-editor textarea {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.5rem;
+  padding: var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-sunken);
+  color: var(--aui-text);
+  font: var(--aui-fs-caption) / var(--aui-leading-normal) var(--aui-font-mono);
+}
+
+.theme-editor :focus-visible,
+.theme-editor-trigger:focus-visible,
+.theme-editor-swatch:has(:focus-visible) {
+  outline: var(--aui-focus-width) solid var(--aui-focus-ring);
+  outline-offset: var(--aui-focus-offset);
+}
+
+.theme-editor input[aria-invalid='true'] {
+  border-color: var(--aui-color-danger);
+}
+
+.theme-editor-error {
+  grid-column: 2 / -1;
+  color: var(--aui-color-danger);
+  font-size: var(--aui-fs-caption);
+}
+
+.theme-editor-export {
+  display: grid;
+  gap: var(--aui-space-2);
+  margin-block-start: var(--aui-space-4);
+}
+
+.theme-editor-export label {
+  font-weight: var(--aui-weight-strong);
+}
+
+.theme-editor-footer {
+  border-block-start: 1px solid var(--aui-line-hairline);
+}
+
+.theme-editor-footer p {
+  flex: 1;
+}
+
+.theme-editor .theme-editor-copy {
+  border-color: var(--aui-color-primary-text);
+}
+
+@media (max-width: 640px) {
+  .theme-editor {
+    --theme-editor-edge: var(--aui-space-2);
+  }
+
+  .theme-editor-trigger {
+    min-block-size: 44px;
+    padding-inline: var(--aui-space-2);
+  }
+
+  .theme-editor-header,
+  .theme-editor-footer,
+  .theme-editor-body {
+    padding-inline: var(--aui-space-3);
+  }
+
+  .theme-editor-preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .theme-editor .theme-editor-preset {
+    flex-direction: row;
+    justify-content: start;
+    gap: var(--aui-space-2);
+    padding-inline: var(--aui-space-2);
+  }
+
+  .theme-editor .theme-editor-close {
+    inline-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  .theme-editor button,
+  .theme-editor-swatch,
+  .theme-editor input[type='text'] {
+    min-block-size: 44px;
+  }
+
+  .theme-editor-field {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    row-gap: var(--aui-space-1);
+  }
+
+  .theme-editor-field code,
+  .theme-editor-error,
+  .theme-editor-footer p {
+    grid-column: 1 / -1;
+  }
+
+  .theme-editor-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px), (min-width: 861px) and (max-width: 1050px) {
+  .theme-editor-trigger span {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Primary section navigation in the masthead
+ * ------------------------------------------------------------------ */
+
+.primary-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-1);
+  margin-inline-start: var(--aui-space-3);
+  font-size: var(--aui-fs-caption);
+}
+
+.primary-nav a {
+  padding: var(--aui-space-1) var(--aui-space-3);
+  border-radius: var(--aui-radius-sm);
+  color: var(--aui-text-soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.primary-nav a:hover {
+  color: var(--aui-text);
+  background: var(--aui-surface-soft);
+}
+
+.primary-nav a[aria-current] {
+  color: var(--aui-color-primary-text);
+  background: var(--doc-accent-wash);
+  font-weight: 600;
+}
+
+.doc-list {
+  margin: 0;
+  padding-inline-start: 1.1em;
+  line-height: 1.9;
+}
+
+@media (max-width: 940px) {
+  html {
+    --doc-anchor-header-h: calc(2 * var(--doc-header-h));
+  }
+
+  .masthead {
+    flex-wrap: wrap;
+    reading-flow: flex-visual;
+    block-size: auto;
+    min-block-size: var(--doc-header-h);
+    gap: var(--aui-space-1) var(--aui-space-2);
+    padding-block: var(--aui-space-1);
+  }
+
+  .primary-nav {
+    order: 10;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    margin-inline-start: 0;
+  }
+
+  .primary-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: var(--aui-space-2);
+  }
+
+  .primary-nav a:focus-visible {
+    outline-offset: calc(-1 * var(--aui-focus-width));
+  }
+}
+
+@media (max-width: 640px) {
+  .masthead {
+    display: grid;
+    grid-template:
+      "menu brand search theme colors" auto
+      "sections sections sections sections sections" auto
+      / 44px minmax(0, 1fr) max-content 44px 44px;
+    column-gap: var(--aui-space-1);
+    reading-flow: grid-rows;
+  }
+
+  .masthead > .icon-button { grid-area: menu; }
+  .masthead > .palette-button { grid-area: search; }
+  .masthead > .theme-select-wrap { grid-area: theme; }
+  .masthead > .theme-editor-trigger { grid-area: colors; }
+  .masthead-spacer { display: none; }
+
+  .masthead-brand {
+    grid-area: brand;
+    min-inline-size: 0;
+    white-space: normal;
+    font-size: var(--aui-fs-caption);
+    line-height: 1.15;
+  }
+
+  .primary-nav {
+    grid-area: sections;
+    order: 0;
+    justify-content: space-between;
+  }
+
+  .primary-nav a {
+    justify-content: center;
+    min-inline-size: 44px;
+    padding-inline: var(--aui-space-1);
+  }
+
+  .masthead .icon-button,
+  .masthead .theme-editor-trigger,
+  .theme-select-wrap {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+  }
+
+  .masthead .palette-button button {
+    min-inline-size: 44px;
+  }
+
+  .theme-select-wrap {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    border-radius: var(--aui-radius-md);
+    background: var(--aui-surface-soft);
+    outline: 1px solid var(--aui-line-subtle);
+    outline-offset: -1px;
+  }
+
+  .theme-select-wrap svg {
+    display: block;
+    pointer-events: none;
+  }
+
+  .theme-select-wrap select {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .theme-select-wrap:has(select:focus-visible) {
+    outline: var(--aui-focus-width) solid var(--aui-focus-ring);
+    outline-offset: var(--aui-focus-offset);
+  }
+}
+
+@media (max-width: 360px) {
+  :root {
+    --doc-gutter: var(--aui-space-2);
+  }
+
+  .masthead-brand .mark {
+    display: none;
+  }
+
+  .masthead .palette-button button {
+    padding-inline: var(--aui-space-1);
+  }
+
+  .palette-button svg {
+    display: none;
+  }
+
+  .masthead .palette-button button {
+    padding-inline: var(--aui-space-1);
+  }
+
+  .palette-button svg {
+    display: none;
+  }
+
+  .primary-nav {
+    gap: 0;
+  }
+}
+
+/* Diagrams: a Mermaid fence becomes a figure the page script renders with
+   the site's own tokens. Before render (or off disk, where the module cannot
+   load) the source stays readable as text. */
+.diagram {
+  margin: var(--aui-space-3) 0;
+  padding: var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  overflow-x: auto;
+}
+
+.diagram pre.mermaid {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+  white-space: pre;
+}
+
+/* The box a diagram occupies is decided BEFORE it is drawn, not by the SVG
+   that replaces the source. `lib/diagram-loader.mjs` measures each figure's
+   own source block and publishes it as --doc-diagram-reserve; holding the
+   rendered block at that height, and fitting the SVG into it, is what stops
+   the swap from pushing the rest of the page down -- 141 px on the landing
+   page, the CLS 0.148 the audit measured (D-P1#5). Reserving from the
+   source is the only per-diagram dimension available before the renderer
+   has run, and a Mermaid SVG carries a viewBox, so fitting it scales it
+   rather than cropping it. Without the custom property -- no script, or a
+   figure that measured zero -- this is the old `auto`. */
+.diagram pre.mermaid[data-processed] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  block-size: var(--doc-diagram-reserve, auto);
+  white-space: normal;
+  font: inherit;
+  color: inherit;
+}
+
+.diagram pre.mermaid svg {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  inline-size: auto;
+  block-size: auto;
+}
+
+.diagram-readable pre.mermaid {
+  min-inline-size: 36rem;
+}
+
+.diagram[data-diagram='failed'] {
+  border-color: var(--aui-color-danger);
+}
+
+.form-lifecycle {
+  container-type: inline-size;
+  margin: var(--aui-space-3) 0;
+}
+
+.prose .form-lifecycle ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--aui-line-subtle);
+}
+
+.prose .form-lifecycle li {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--aui-space-3);
+  margin: 0;
+  padding-block: var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+}
+
+.form-lifecycle li > span:first-of-type {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--aui-space-3);
+  align-items: center;
+  gap: var(--aui-space-2);
+  color: var(--aui-text-soft);
+  overflow-wrap: anywhere;
+}
+
+.form-lifecycle li > span:first-of-type::after {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  rotate: 45deg;
+}
+
+.form-lifecycle:dir(rtl) li > span:first-of-type::after { rotate: 225deg; }
+.form-lifecycle code { white-space: normal; }
+
+@container (max-width: 32rem) {
+  .prose .form-lifecycle li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--aui-space-1);
+  }
+
+  .form-lifecycle li > span:first-of-type {
+    grid-template-columns: var(--aui-space-3) minmax(0, 1fr);
+  }
+
+  .form-lifecycle li > span:first-of-type::after, .form-lifecycle:dir(rtl) li > span:first-of-type::after {
+    grid-column: 1;
+    grid-row: 1;
+    rotate: 135deg;
+  }
+
+  .form-lifecycle li > span:last-of-type {
+    padding-inline-start: calc(var(--aui-space-3) + var(--aui-space-2));
+  }
+}
+
+@media (max-width: 640px) {
+  .diagram {
+    padding: var(--aui-space-2);
+    border-radius: var(--aui-radius-md);
+  }
+}
+
+.stage-note {
+  margin: var(--aui-space-1) 0 0;
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+/* A mount container holding a component that paints a fixed full-viewport
+   layer (Dialog, Drawer): containment scopes that layer to the stage. */
+.stage-contains-layer {
+  position: relative;
+  contain: paint;
+  overflow: hidden;
+  min-block-size: 22rem;
+  border-radius: var(--aui-radius-md);
+}
+
+/* A grid or flex item defaults to min-width: auto, so a wide table inside an
+   example widens the main column and the page. Zero the floor at every
+   level between the page and the stage, so the stage's own scroll takes it. */
+.shell > main,
+.example,
+.stage-card,
+.stage-cell,
+.example-stage {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* Catalog wayfinding: category strip, category sections, breadcrumbs, pager. */
+.nav-count {
+  display: inline-block;
+  margin-inline-start: var(--aui-space-1);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--aui-surface-soft);
+  /* --aui-text-muted here is the same 4.31:1 truedark pairing as the code
+     pill above (audit D-P1#4): muted text on a --aui-surface-soft ground.
+     --aui-text-soft is the next step up and measures 7.30:1 in truedark,
+     and this badge is a count beside a heading -- soft, not full strength,
+     is what it wants to read as. */
+  color: var(--aui-text-soft);
+  font-family: var(--aui-font-mono);
+  font-size: calc(var(--aui-fs-caption) * 0.9);
+  font-weight: var(--aui-weight-regular);
+  vertical-align: middle;
+}
+
+.category-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2);
+  margin-block: var(--aui-space-4) var(--aui-space-5);
+}
+
+.category-strip a {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: 999px;
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  text-decoration: none;
+  font-size: var(--aui-fs-caption);
+}
+
+.category-strip a:hover {
+  border-color: var(--aui-line-strong);
+}
+
+.category {
+  margin-block: var(--aui-space-6);
+  scroll-margin-block-start: var(--aui-space-6);
+}
+
+.category-title {
+  margin-block: 0 var(--aui-space-1);
+}
+
+.category-blurb {
+  margin-block: 0 var(--aui-space-3);
+  max-inline-size: var(--doc-measure);
+  color: var(--aui-text-soft);
+}
+
+.card-status {
+  color: var(--aui-color-warning-text);
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-1);
+  margin-block-end: var(--aui-space-3);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.breadcrumbs a {
+  color: var(--aui-text-soft);
+}
+
+.crumb-sep {
+  color: var(--aui-line-strong);
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--aui-space-3);
+  align-items: center;
+  margin-block: var(--aui-space-6) var(--aui-space-4);
+  padding-block-start: var(--aui-space-4);
+  border-block-start: 1px solid var(--aui-line-subtle);
+}
+
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+  text-decoration: none;
+  color: var(--aui-text);
+  min-inline-size: 0;
+}
+
+.pager-link:hover {
+  border-color: var(--aui-line-strong);
+}
+
+.pager-next {
+  text-align: end;
+  align-items: flex-end;
+}
+
+.pager-empty {
+  border: 0;
+  background: none;
+}
+
+.pager-label {
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.pager-up {
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .pager {
+    grid-template-columns: 1fr;
+  }
+  .pager-up {
+    order: 3;
+  }
+}
+
+/* The command palette trigger and its shortcut hint. */
+.palette-button {
+  display: inline-flex;
+}
+
+.palette-button kbd,
+.palette-hint kbd {
+  padding: 0 5px;
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-soft);
+  font-family: var(--aui-font-mono);
+  font-size: 0.85em;
+}
+
+@media (max-width: 640px) {
+  .palette-button kbd {
+    display: none;
+  }
+}
+
+.palette {
+  inline-size: min(40rem, calc(100vw - 2 * var(--aui-space-4)));
+  margin: 10vh auto 0;
+  padding: 0;
+  border: 1px solid var(--aui-line-strong);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  box-shadow: 0 24px 64px -24px rgb(0 0 0 / 0.5);
+}
+
+.palette::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.palette-form {
+  display: flex;
+  gap: var(--aui-space-2);
+  padding: var(--aui-space-3);
+  border-block-end: 1px solid var(--aui-line-subtle);
+}
+
+.palette-input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-base);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-body);
+}
+
+.palette-close {
+  padding: 0 var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-soft);
+  color: var(--aui-text-muted);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+  cursor: pointer;
+}
+
+.palette-results {
+  list-style: none;
+  margin: 0;
+  padding: var(--aui-space-2);
+  max-block-size: min(60vh, 32rem);
+  overflow-y: auto;
+}
+
+.palette-results a {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  grid-template-areas: 'kind title' 'kind subtitle';
+  column-gap: var(--aui-space-3);
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border-radius: var(--aui-radius-md);
+  color: var(--aui-text);
+  text-decoration: none;
+}
+
+.palette-results [aria-selected='true'] a {
+  background: var(--aui-surface-soft);
+  outline: 1px solid var(--aui-line-strong);
+}
+
+.palette-kind {
+  grid-area: kind;
+  align-self: start;
+  font-family: var(--aui-font-mono);
+  font-size: calc(var(--aui-fs-caption) * 0.9);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--aui-text-muted);
+  padding-block-start: 3px;
+}
+
+.palette-title {
+  grid-area: title;
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.palette-subtitle {
+  grid-area: subtitle;
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-empty,
+.palette-hint {
+  margin: 0;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+.palette-hint {
+  border-block-start: 1px solid var(--aui-line-subtle);
+}
+
+.palette-empty p {
+  margin: 0;
+}
+
+.palette-empty nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-3);
+}
+
+.palette-empty a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+@media (max-width: 640px) {
+  .palette-results a {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'title' 'subtitle';
+  }
+  .palette-kind {
+    display: none;
+  }
+}
+
+/* Playground panels: the deck, the controls and the description are
+   collapsible; on a phone they start closed so the preview comes first. */
+.stage-deck-details > summary,
+.about-component > summary,
+.example-controls > summary {
+  cursor: pointer;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+  border-block-start: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-raised);
+}
+
+.about-component {
+  margin-block: var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+}
+
+.about-component > summary {
+  border-block-start: 0;
+}
+
+.about-component > p {
+  margin: 0;
+  padding: var(--aui-space-2) var(--aui-space-3) var(--aui-space-3);
+}
+
+@media (max-width: 640px) {
+  .stage-deck {
+    grid-template-columns: 1fr;
+  }
+  .example-stage {
+    padding: var(--aui-space-3);
+  }
+  .playground-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--aui-surface-base);
+    padding-block: var(--aui-space-2);
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ * The shell's own aui-* controls
+ *
+ * These are the library's components used as controls, not specimens, so
+ * the only rules here are placement and the one thing a host legitimately
+ * owns: how much room the control takes. `aui-button` sizes to its
+ * container by default, which is right inside a card footer and wrong in a
+ * masthead row, and `inline-size: auto` on the HOST is the documented way a
+ * host says so -- it does not reach through the shadow boundary.
+ * ---------------------------------------------------------------- */
+
+/* Reserve the row before the definitions land, so the masthead does not
+   reflow when docs.js upgrades it.
+
+   Only the CONTROLS. `:not(:defined)` is also the state every one of these is
+   in with JavaScript off -- and a control that did nothing without JavaScript
+   loses nothing by being hidden, while a badge or an eyebrow carries text that
+   rendered fine as a `<span>` before. Hiding those would take a category count
+   and a section label off the page for a reader with scripting off, which is a
+   regression dressed as consistency. They are left visible: an unupgraded
+   custom element is an inline box around its own text content. */
+aui-button:not(:defined),
+aui-text-input:not(:defined) {
+  visibility: hidden;
+}
+
+/* The count and the eyebrow before they upgrade: their text, in the shape the
+   upgraded component will take, so nothing jumps and nothing disappears. */
+aui-badge:not(:defined) {
+  display: inline-block;
+  padding-inline: var(--aui-space-2);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+aui-eyebrow:not(:defined) {
+  display: block;
+  font-size: var(--aui-fs-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--aui-text-muted);
+}
+
+.search-field aui-text-input {
+  display: block;
+  inline-size: 100%;
+}
+
+.nav-group > summary aui-badge,
+.category-strip aui-badge {
+  flex: 0 0 auto;
+}
+
+/* ---------------------------------------------------------------- *
+ * Landing hero
+ *
+ * Two columns above the fold: the claim on the left, the claim RUNNING on
+ * the right. The catalog that used to open this page now sits under the
+ * "The catalog" heading below it.
+ * ---------------------------------------------------------------- */
+
+/* Copy first, then the surface at the full width of the content column. An
+   earlier two-column arrangement put the scene in half the column, which left
+   each component about 200px wide -- narrow enough that the tool call's own
+   name wrapped. The claim is that these compose; a composition squeezed until
+   it breaks argues the opposite. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--aui-space-5);
+  align-items: start;
+  margin-block: var(--aui-space-2) calc(var(--aui-space-6) * 1.5);
+}
+
+.hero-copy {
+  max-inline-size: var(--doc-measure);
+}
+
+.hero-copy h1 {
+  margin-block: var(--aui-space-2) var(--aui-space-3);
+}
+
+.hero-eyebrow {
+  display: block;
+  margin-block-end: var(--aui-space-2);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-3);
+  margin-block-start: var(--aui-space-5);
+}
+
+.hero-actions .button {
+  min-block-size: 44px;
+}
+
+.home-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--aui-space-6);
+  padding-block: var(--aui-space-6);
+}
+
+.home-intro .hero {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.home-intro .hero h1 {
+  margin-block-start: 0;
+  font-size: calc(var(--aui-fs-display) * 1.35);
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+
+.home-intro .lede {
+  margin: 0;
+}
+
+.home-browse {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--aui-text);
+  text-underline-offset: .2em;
+}
+
+.home-browse:hover { color: var(--doc-accent); }
+
+.review-example {
+  min-inline-size: 0;
+  padding: var(--aui-space-4);
+  border: 1px solid var(--aui-line-hairline);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+}
+
+.review-example h2 {
+  margin: 0 0 var(--aui-space-2);
+  padding: 0;
+  border: 0;
+}
+
+.review-example p {
+  margin: 0;
+  color: var(--aui-text-soft);
+  font-size: var(--aui-fs-caption);
+}
+
+.review-example-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--aui-space-4);
+  margin-block-start: var(--aui-space-3);
+  border-block: 1px solid var(--aui-line-hairline);
+}
+
+.review-example-label {
+  display: block;
+  margin-block-end: var(--aui-space-1);
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-strong);
+}
+
+.review-example aui-select:not(:defined) {
+  display: flex;
+  align-items: center;
+  min-block-size: 3rem;
+  padding-inline: var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+}
+
+.review-example aui-stat-tile {
+  display: block;
+  min-block-size: 6.5rem;
+}
+
+.review-example aui-stat-tile > p {
+  padding-block: var(--aui-space-4);
+}
+
+.review-example aui-stat-tile::part(root) {
+  padding: var(--aui-space-3) 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.review-example aui-stat-tile::part(value) {
+  font-size: var(--aui-fs-display);
+}
+
+.review-example-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--aui-space-4);
+}
+
+.review-example-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: var(--aui-fs-caption);
+}
+
+.review-example-links a:first-child {
+  font-weight: var(--aui-weight-strong);
+}
+
+.kit-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--aui-space-4);
+  margin: var(--aui-space-3) 0 0;
+}
+.kit-map > div {
+  position: relative;
+  min-inline-size: 0;
+  padding: var(--aui-space-4);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+}
+.kit-map > div + div::before {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--aui-space-5);
+  inset-inline-start: calc(-1 * var(--aui-space-3));
+  inline-size: 7px;
+  block-size: 7px;
+  border: solid var(--aui-text-soft);
+  border-width: 1px 1px 0 0;
+  rotate: 45deg;
+}
+.kit-map h3 { margin: 0 0 var(--aui-space-2); font-size: var(--aui-fs-title); }
+.kit-map p, .kit-map ul { margin: 0; color: var(--aui-text-soft); }
+.kit-map p + p, .kit-map li + li { margin-block-start: var(--aui-space-2); }
+.kit-map ul { padding: 0; list-style: none; }
+.kit-map strong { color: var(--aui-text); }
+@media (max-width: 720px) {
+  .kit-map { grid-template-columns: minmax(0, 1fr); }
+  .kit-map > div + div::before { inset-block-start: calc(-1 * var(--aui-space-3)); inset-inline-start: var(--aui-space-5); rotate: 135deg; }
+}
+.shell[data-section='home'] .diagram pre.mermaid:not([data-processed]) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.home-disclosure > summary {
+  align-content: center;
+  min-block-size: 44px;
+  color: var(--aui-text);
+  font-weight: var(--aui-weight-medium);
+  cursor: pointer;
+}
+
+.home-disclosure > summary:hover {
+  color: var(--doc-accent);
+}
+
+.shell[data-section='home'] .directory {
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .home-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--aui-space-5);
+    padding-block: 0 var(--aui-space-3);
+  }
+
+  .home-intro .hero h1 {
+    font-size: var(--aui-fs-display);
+  }
+
+  .home-intro .hero-actions {
+    gap: var(--aui-space-2);
+    margin-block-start: var(--aui-space-4);
+  }
+
+  .shell[data-section='catalog'] > main > .hero {
+    margin-block-start: 0;
+    padding-block-start: var(--aui-space-2);
+  }
+}
+
+.hero-stage {
+  min-inline-size: 0;
+}
+
+.hero-stage-caption {
+  margin: 0 0 var(--aui-space-2);
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-muted);
+}
+
+/* The composed surface itself. The shadow is the library's own `-md` stop,
+   not a new value: the hero is a raised plane, and this is the token that
+   says so. */
+.hero-surface .example-stage {
+  padding: var(--aui-space-4);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+  box-shadow: var(--aui-shadow-md);
+  overflow: hidden;
+  /* Nothing here clips or scales the scene. An earlier revision capped the
+     stage and faded the overflow, which looked right and left the approval's
+     Approve control focusable under an invisible region -- Tab landing on a
+     decision control nobody can see. The scene is laid out to FIT instead:
+     side by side, at each component's own size, whole. */
+}
+
+
+/* The scene, not a stack of specimens: the transcript runs down the left, and
+   the tool call the agent made plus the approval it is waiting on sit beside
+   it -- which is the shape of an actual agent surface, and the thing this page
+   is claiming the catalog can build. */
+.composed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--aui-space-3);
+}
+
+.composed-cell {
+  min-inline-size: 0;
+}
+
+.composed-grid > .composed-cell:first-child {
+  grid-row: 1 / span 2;
+}
+
+/* Two cells sit side by side -- the conversation and the decision it produced,
+   both whole and both above the fold. Only a single cell takes the full width;
+   the row span is for the three-cell scene, where the transcript runs beside a
+   stacked pair. */
+.composed-grid[data-composed-count='1'],
+.composed-grid[data-composed-count='2'] > .composed-cell:first-child {
+  grid-row: auto;
+}
+
+.composed-grid[data-composed-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1400px) {
+  .composed-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .composed-grid > .composed-cell:first-child {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 1100px) {
+  .hero-copy .lede {
+    max-inline-size: none;
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ * Layout-primitive demo payloads
+ *
+ * A layout component's entire behaviour is what it does to its children, so
+ * a page that projects one sentence into it draws a sentence. These are the
+ * cells the runtime projects instead: tinted, numbered, and deliberately
+ * plain, so what the reader sees IS the arrangement the component made.
+ *
+ * Measured before this existed: 26 of 82 component pages rendered the docs'
+ * placeholder prose, and 12 of those rendered nothing else.
+ * ---------------------------------------------------------------- */
+
+.demo-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 3rem;
+  min-block-size: 3rem;
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border: 1px solid var(--doc-accent-edge);
+  border-radius: var(--aui-radius-md);
+  background: var(--doc-accent-wash);
+  color: var(--aui-text);
+  font-family: var(--aui-font-mono);
+  font-size: var(--aui-fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Box, Center, Container and AspectRatio impose a SHAPE rather than a run, so
+   their single cell has to be big enough for the shape to be visible. */
+.demo-cell-wide {
+  inline-size: 100%;
+  min-block-size: 5rem;
+  font-family: var(--aui-font-sans);
+}
+
+.demo-pane,
+.demo-surface {
+  padding: var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+  block-size: 100%;
+}
+
+[data-split-demo]::part(primary),
+[data-split-demo]::part(secondary),
+[data-split-demo] > [slot] {
+  display: grid;
+}
+
+[data-split-demo] .demo-pane {
+  block-size: auto;
+  /* Keep a drag target above and below the seam's step buttons. */
+  min-block-size: calc(3 * var(--aui-space-6));
+  padding-inline: clamp(var(--aui-space-1), 8%, var(--aui-space-3));
+  overflow-wrap: anywhere;
+}
+
+.demo-pane-title {
+  margin: 0 0 var(--aui-space-1);
+  font-size: var(--aui-fs-caption);
+  font-weight: var(--aui-weight-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--aui-text-muted);
+}
+
+.demo-pane-body {
+  margin: 0;
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+}
+
+/* ResizeHandle is a grip that exists BETWEEN two things; with nothing either
+   side it painted no box at all. The rig is the two things. */
+/* Flex, not grid: the handle's own `:host` is `flex: 0 0 auto` with
+   `align-self: stretch`, so a flex row is the container it was designed for
+   and it takes its real 5px seam width and full pane height there. */
+.demo-resize-rig {
+  display: flex;
+  align-items: stretch;
+  inline-size: 100%;
+  min-block-size: 6rem;
+}
+
+/* The containers' own specimens. Fourteen component pages rendered the docs'
+   fallback sentence as their entire example, because a container with nothing
+   projected into it has nothing to show. These are host-owned content, styled
+   as the docs' own so nothing here can be mistaken for the library's. */
+.demo-artifact .demo-pane-body {
+  font-family: var(--aui-font-mono);
+}
+
+.demo-form-fields {
+  display: grid;
+  gap: var(--aui-space-3);
+}
+
+.demo-field {
+  display: grid;
+  gap: var(--aui-space-1);
+  min-inline-size: 0;
+}
+
+.demo-field-label {
+  font-size: var(--aui-fs-caption);
+  color: var(--aui-text-soft);
+}
+
+.demo-field input,
+.demo-field-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-base);
+  color: var(--aui-text);
+  font: inherit;
+  font-size: var(--aui-fs-body);
+}
+
+.demo-field-input {
+  min-block-size: 44px;
+}
+
+.demo-toolbar {
+  display: flex;
+  gap: var(--aui-space-2);
+}
+
+.demo-toolbar button,
+.demo-chip {
+  padding: var(--aui-space-1) var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text-soft);
+  font: inherit;
+  font-size: var(--aui-fs-caption);
+}
+
+.demo-chip {
+  display: inline-block;
+}
+
+.demo-affix {
+  color: var(--aui-text-muted);
+  font-size: var(--aui-fs-caption);
+}
+
+/* Tooltip's default slot is its trigger. A bordered inline anchor reads as
+   "point at this"; the sentence that used to sit here did not. */
+.demo-tooltip-anchor {
+  display: inline-block;
+  padding: var(--aui-space-1) var(--aui-space-2);
+  border-block-end: 1px dashed var(--doc-accent-edge);
+  color: var(--aui-text);
+  overflow-wrap: anywhere;
+  cursor: help;
+}
+
+/* ---------------------------------------------------------------- *
+ * Catalog miniatures
+ *
+ * The card used to be a name, a tag, one sentence and three counts. The
+ * index is where a reader decides WHICH component, and a name is the least
+ * useful thing to decide it on — so the card now shows the component.
+ *
+ * Lower zoom gives the component room to lay out before it is painted.
+ * Preview height follows the content. The enclosing link remains the only
+ * keyboard stop, and paint containment keeps floating UI inside its preview.
+ * ---------------------------------------------------------------- */
+
+.card-mini {
+  --doc-preview-zoom: 0.75;
+  display: grid;
+  align-content: center;
+  position: relative;
+  min-block-size: 7.5rem;
+  margin-block-end: var(--aui-space-1);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-base);
+  contain: paint;
+  overflow: clip;
+  /* The miniature is decoration inside a link: nothing in it should take a
+     pointer or a caret away from the card it sits on. */
+  pointer-events: none;
+  user-select: none;
+}
+
+.card-mini .example-stage {
+  display: block;
+  max-inline-size: none;
+  padding: var(--aui-space-2);
+  background: transparent;
+  zoom: var(--doc-preview-zoom);
+}
+
+.card-mini aui-popover::part(panel) {
+  position: static;
+  min-inline-size: 0;
+}
+
+.card-mini[data-entry='MembersTable'],
+.card-mini[data-entry='DestinationBatchPicker'] {
+  --doc-preview-zoom: 0.54;
+}
+
+.card-mini[data-entry='Avatar'] {
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--aui-space-2);
+  padding-inline: var(--aui-space-3);
+}
+
+.avatar-mini-name {
+  color: var(--aui-text);
+  font-size: var(--aui-fs-body);
+}
+
+.card-mini aui-app-host::part(disclosure),
+.card-mini aui-app-host::part(structured) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.card-mini aui-app-host .demo-pane {
+  margin: 0;
+  padding: var(--aui-space-2) 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--aui-line-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+
+.card-mini aui-approval-card::part(root) {
+  border-color: var(--aui-line-subtle);
+}
+
+/* Until it is scrolled to, the box is empty. Give it the surface's own soft
+   fill so a not-yet-mounted card reads as a frame waiting rather than a
+   rendering failure. */
+.card-mini:not(:has(.example-stage > *)) {
+  background:
+    linear-gradient(
+      110deg,
+      var(--aui-surface-base) 0%,
+      var(--aui-surface-soft) 40%,
+      var(--aui-surface-base) 80%
+    );
+}
+
+.card {
+  padding-block-start: var(--aui-space-3);
+}
+
+/* Two columns of cards at this size read better than three narrow ones: a
+   miniature under 260px stops being legible. */
+@media (min-width: 1200px) {
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  }
+}

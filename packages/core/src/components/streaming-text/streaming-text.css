@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+  min-block-size: var(--aui-space-5, 24px);
+}
+
+.label {
+  min-inline-size: 0;
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  overflow-wrap: anywhere;
+}
+
+.state-notice {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  max-inline-size: 50%;
+  min-inline-size: 0;
+  padding: 0;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.notice-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-detail {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.content {
+  position: relative;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  line-height: var(--aui-leading-relaxed, 1.6);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  white-space: pre-wrap;
+}
+
+.truncation {
+  display: block;
+  margin-block-end: var(--aui-space-2, 8px);
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+/* `display: block` above outranks the UA's `[hidden] { display: none }`
+   (author origin wins), so without this guard the hidden notice still
+   occupies its margin and shifts every non-truncated render down 8px.
+   Same reason `.caret[hidden]` exists below. */
+.truncation[hidden] {
+  display: none;
+}
+
+.caret {
+  position: absolute;
+  inline-size: var(--aui-border-width-thin, 2px);
+  block-size: 1em;
+  margin-inline-start: var(--aui-space-1, 4px);
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  animation: streaming-text-caret var(--aui-dur-slow, 360ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
+}
+
+.caret[hidden] {
+  display: none;
+}
+
+@keyframes streaming-text-caret {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

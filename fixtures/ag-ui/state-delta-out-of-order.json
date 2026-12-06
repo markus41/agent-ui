@@ -1,0 +1,117 @@
+{
+  "name": "state-delta-out-of-order",
+  "description": "An out-of-order delta guarded by a revision test is rejected whole: the state keeps its committed revision, the approval stays pending, and the run records one invalid-patch issue.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-approval",
+      "runId": "run-out-of-order",
+      "timestamp": 1
+    },
+    {
+      "type": "STATE_SNAPSHOT",
+      "snapshot": {
+        "revision": 2,
+        "approvals": {
+          "call-1": {
+            "status": "pending"
+          }
+        }
+      }
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "issue_refund"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "STATE_DELTA",
+      "delta": [
+        {
+          "op": "test",
+          "path": "/revision",
+          "value": 1
+        },
+        {
+          "op": "replace",
+          "path": "/approvals/call-1/status",
+          "value": "approved"
+        },
+        {
+          "op": "replace",
+          "path": "/revision",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-approval",
+      "runId": "run-out-of-order",
+      "timestamp": 5,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {
+      "call-1": "pending"
+    },
+    "pendingApprovals": [
+      {
+        "toolCallId": "call-1",
+        "toolName": "issue_refund"
+      }
+    ]
+  },
+  "expected": {
+    "status": "completed",
+    "state": {
+      "revision": 2,
+      "approvals": {
+        "call-1": {
+          "status": "pending"
+        }
+      }
+    },
+    "messages": [],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "issue_refund",
+        "argumentsText": "",
+        "status": "waiting"
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [
+      {
+        "code": "invalid-patch",
+        "message": "Test operation failed at \"/revision\".",
+        "path": [
+          0,
+          "/revision"
+        ],
+        "eventType": "STATE_DELTA"
+      }
+    ],
+    "usage": [],
+    "eventCount": 6,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-approval",
+    "runId": "run-out-of-order",
+    "startedAt": 1,
+    "finishedAt": 5
+  }
+}

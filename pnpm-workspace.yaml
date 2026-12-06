@@ -1,0 +1,8 @@
+packages:
+  - 'packages/*'
+  - 'tools'
+
+# Package manifests carry the exact version that will be published. Link the
+# matching workspace package during development without a workspace: protocol
+# leaking into npm tarballs.
+linkWorkspacePackages: true

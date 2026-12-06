@@ -1,0 +1,375 @@
+.state[data-kind] {
+  display: flex;
+  flex-direction: row;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-3, 12px) 0;
+  border-radius: var(--aui-radius-md, 10px);
+  color: var(--aui-text, #f7f9fc);
+  animation: aui-state-in var(--aui-dur-base, 220ms)
+    var(--aui-ease-entrance, cubic-bezier(0, 0, 0, 1)) both;
+}
+.state[data-kind][hidden] {
+  display: none;
+}
+.state-text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+}
+.state-title {
+  font-weight: var(--aui-weight-strong, 650);
+}
+.state-detail {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+.state-action {
+  align-self: flex-start;
+  margin: var(--aui-space-1, 4px) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  text-align: start;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  cursor: var(--aui-cursor-button, pointer);
+  transition: opacity var(--aui-dur-fast, 140ms)
+    var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+.state-action:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+.state-glyph {
+  flex: none;
+  display: inline-flex;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+}
+.state[data-kind='loading'] {
+  flex-direction: column;
+}
+.state[data-kind='loading'] .state-title,
+.state[data-kind='loading'] .state-detail {
+  color: var(--aui-text-muted, #7f91a5);
+}
+.state[data-kind='loading'] .state-title {
+  font-weight: var(--aui-weight-medium, 500);
+}
+.state[data-kind='streaming'] .state-glyph {
+  color: var(--aui-color-primary, #3dd6d0);
+}
+.state-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+}
+.state-dots i {
+  inline-size: var(--aui-space-1, 4px);
+  block-size: var(--aui-space-1, 4px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: currentColor;
+  animation: aui-state-pulse calc(var(--aui-dur-slow, 360ms) * 3)
+    var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite;
+}
+.state-dots i:nth-child(2) {
+  animation-delay: var(--aui-dur-fast, 140ms);
+}
+.state-dots i:nth-child(3) {
+  animation-delay: var(--aui-dur-base, 220ms);
+}
+.state[data-kind='empty'] {
+  flex-direction: column;
+  padding: var(--aui-space-5, 24px) var(--aui-space-4, 16px);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+.state[data-kind='empty'] .state-glyph {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+.state[data-kind='error'],
+.state[data-kind='offline'] {
+  padding: var(--aui-space-3, 12px);
+}
+/* The tone is carried by a hairline, a heavier leading edge, the glyph and
+   the title: never by a tinted background. A tint behind the danger or
+   warning text drops it below the 4.5:1 AA floor on the light surfaces
+   (axe color-contrast in the visual matrix measured 3.9 to 4.5 with a 10%
+   mix), while the same text on the surface itself clears it in every theme
+   the contrast guard covers. */
+.state[data-kind='error'] {
+  border: var(--aui-border-width-hairline, 1px) solid
+    color-mix(in srgb, var(--aui-color-danger, #ea8270) 45%, transparent);
+  border-inline-start: var(--aui-space-1, 4px) solid var(--aui-color-danger, #ea8270);
+}
+/* Only the glyph (decorative, aria-hidden) and the leading edge carry the
+   danger hue. The title and the action stay on the text roles: the danger
+   role over a brand-forward light surface measures 4.36 against the 4.5:1
+   floor, and text must clear it everywhere the theme guard clears --aui-text. */
+.state[data-kind='error'] .state-glyph {
+  color: var(--aui-color-danger, #ea8270);
+}
+.state[data-kind='error'] .state-title {
+  color: var(--aui-text, #f7f9fc);
+}
+.state[data-kind='offline'] {
+  border: var(--aui-border-width-hairline, 1px) solid
+    color-mix(in srgb, var(--aui-color-warning, #f2b544) 45%, transparent);
+  border-inline-start: var(--aui-space-1, 4px) solid var(--aui-color-warning, #f2b544);
+}
+.state[data-kind='offline'] .state-glyph {
+  /* The `-text` variant, not the bare tier: `color:` on a fill tier is what
+     the fill-tier-text guard (#173) forbids, and in the dark default the two
+     resolve to the same #f2b544, so only the light theme moves — to the value
+     that is contrast-safe there. */
+  color: var(--aui-color-warning-text, #f2b544);
+}
+.state[data-kind='offline'] .state-title {
+  color: var(--aui-text, #f7f9fc);
+}
+.state-stale {
+  flex: none;
+  align-self: center;
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-color-warning, #f2b544);
+}
+.state-skeleton {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+}
+/* The same placeholder recipe every catalog entry adopts: an OPAQUE sunken
+   well rather than a translucent wash that measured barely above the ground it
+   sat on. A fill and not a 1px boundary, for the reason skeleton.css records:
+   a high-contrast hairline on a full-width bar is half a pixel wide where the
+   bar meets the frame edge, and it rounds either way between two renders. */
+.sk-line,
+.sk-block,
+.sk-circle {
+  display: block;
+  background: var(--aui-surface-sunken, #03070d);
+  animation: aui-state-pulse calc(var(--aui-dur-slow, 360ms) * 4)
+    var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite;
+}
+.sk-line {
+  inline-size: 100%;
+  block-size: var(--aui-space-3, 12px);
+  border-radius: var(--aui-radius-sm, 4px);
+}
+.sk-block {
+  inline-size: 100%;
+  block-size: calc(var(--aui-space-6, 32px) * 2);
+  border-radius: var(--aui-radius-md, 10px);
+}
+.sk-circle {
+  flex: none;
+  inline-size: var(--aui-space-6, 32px);
+  block-size: var(--aui-space-6, 32px);
+  /* --aui-radius-full, not a raw 50%: 50% draws an ELLIPSE the moment the
+     box stops being square, where the pill rung stays a capsule. */
+  border-radius: var(--aui-radius-full, 9999px);
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+}
+.sk-row > .sk-line {
+  flex: 1 1 auto;
+}
+/* ---------------------------------------------------------------------------
+   The NOTICE form of a state block.
+
+   Ten surfaces keep their content on screen while it arrives and show a
+   compact chip beside a label they already draw, rather than replacing the
+   body with a block. The chip is the SAME `part="state"` element, so every
+   rule above reaches it -- including the two that are written for a BLOCK and
+   are wrong for a chip: the column stack `loading` switches to, and the
+   block's own 12px vertical padding. Both add height to the row the chip sits
+   in, which is the reflow this whole design language exists to remove: a
+   surface that grows the moment its data starts arriving.
+
+   So a notice re-states them once, here, instead of in each component's sheet
+   (five of them had already written `padding: 0` locally and none of them had
+   caught the `loading` column). `[data-kind]` matches the block's own
+   specificity and comes later in the file, so it wins the direction and the
+   padding without needing `!important` and without out-ranking a component
+   that deliberately styles its own chip.
+
+   `align-self: center` is the other half. These chips sit in a heading laid
+   out with `align-items: baseline`, and the chip's first child is its mark --
+   a glyph box with no text, whose baseline is synthesized from its bottom
+   margin edge. Baseline-aligning that against the label's text baseline drops
+   the whole chip by most of its own height and grows the row. Centring it
+   opts the chip out of the baseline group entirely, so the row is as tall as
+   the label or the chip, whichever is taller, and never their sum. */
+.state-notice[data-kind] {
+  /* Stated here and not left to the component: a chip that is not a flex
+     container lays its mark out as an INLINE box, and an inline box whose
+     baseline is synthesized from a dot's bottom edge hangs further below the
+     text baseline than a descender does -- which grows the line box, and with
+     it the row. As a flex item the mark is centred and the row is the text's. */
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  align-self: center;
+  gap: var(--aui-space-1, 4px);
+  padding: 0;
+}
+/* The mark rides the chip's own text size rather than claiming the full-width
+   column the block's skeleton slot would take of a 50%-wide chip. */
+.state-notice[data-kind] .state-glyph,
+.state-notice[data-kind] .state-skeleton {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+}
+.state-notice[data-kind] .state-skeleton .sk-line {
+  block-size: var(--aui-space-2, 8px);
+}
+
+/* ---------------------------------------------------------------------------
+   Keeping the layout box while the content arrives.
+
+   A layout primitive's box IS its children's box: a Stack is exactly as tall
+   as what it stacks. Replacing that with a state block -- or stacking a block
+   under it -- makes the surface change height at the one moment a reader is
+   watching it, which is the defect `tools/visual/geometry-stability.spec.ts`
+   measures.
+
+   So the arrival states keep the ready layout in flow and lay the state over
+   it: `loading` hides the content's ink (`visibility`, which keeps the box)
+   and fills the reserved space with the silhouette; `streaming` leaves the
+   content readable and pins the live indicator to the block end. Both are
+   `position: absolute`, so neither contributes a pixel of height and the
+   measured box is `ready`'s box exactly.
+
+   The wrapper is `display: contents`, so the component's own `:host`/`.root`
+   relationship is untouched; the host is the containing block. It is made one
+   here, for the two states and no other, at `:host`'s own specificity:
+   `:where()` contributes none, and this sheet is adopted FIRST, so a component
+   whose host is positioned for its own reasons -- `aui-unread-dot` sits
+   absolutely over the thing it marks -- keeps its own rule by cascade order,
+   and an absolutely positioned host is a containing block already. */
+:host(:where([state='loading'], [state='streaming'])) {
+  position: relative;
+}
+.state-keep[data-kind='loading'] > .state-keep-content {
+  visibility: hidden;
+}
+.state-keep > .state[data-kind='loading'] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+/* The silhouette IS the placeholder here, and it is the size of the box it
+   stands in for. The copy stays in the DOM for the same reason the notice's
+   detail does -- the accessible name is the whole sentence -- but a title
+   printed across an 18px-tall Stack would be words in a bar, not a shape. */
+.state-keep > .state[data-kind='loading'] .state-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.state-keep > .state[data-kind='loading'] .state-skeleton {
+  block-size: 100%;
+  min-block-size: 0;
+}
+.state-keep > .state[data-kind='loading'] .sk-line,
+.state-keep > .state[data-kind='loading'] .sk-block {
+  flex: 1 1 auto;
+  block-size: auto;
+  min-block-size: 0;
+}
+.state-keep > .state[data-kind='streaming'] {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  margin: 0;
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  background: var(--aui-surface-raised, #0b1521);
+  font-size: var(--aui-fs-caption, 14px);
+}
+.state-keep > .state[data-kind='streaming'] .state-detail,
+.state-reserved > .state[data-kind='streaming'] .state-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The reserved-size form (`SurfaceElement.reservesReadyBox`): the box under
+   the notice may be a 16px mark or a 25px pill, so the chip is the compact
+   notice alone -- the three dots, sized to themselves and centred on the
+   block axis, with the words above kept for the accessible name and nothing
+   else. The layout primitives keep the worded chip; a Stack has the room. */
+.state-reserved > .state[data-kind='streaming'] {
+  inset-block-start: 0;
+  block-size: fit-content;
+  margin-block: auto;
+  gap: 0;
+  padding: var(--aui-space-1, 4px);
+}
+.state-reserved > .state[data-kind='streaming'] .state-glyph {
+  inline-size: auto;
+  block-size: auto;
+}
+
+@keyframes aui-state-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes aui-state-pulse {
+  0%,
+  100% {
+    opacity: var(--aui-opacity-disabled, 0.4);
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .state[data-kind],
+  .sk-line,
+  .sk-block,
+  .sk-circle {
+    animation: none;
+  }
+  .state-dots i {
+    animation: none;
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .sk-line,
+  .sk-block,
+  .sk-circle {
+    box-sizing: border-box;
+    forced-color-adjust: none;
+    background: Canvas;
+    border: var(--aui-border-width-hairline, 1px) solid CanvasText;
+  }
+}

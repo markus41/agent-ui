@@ -1,0 +1,185 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* A section is a header, a rule, and then rows — never a card nested inside
+   the card the page already is. So this rule deliberately declares no
+   background, no radius and no shadow: the only thing it draws is the hairline
+   that separates the header from the rows under it. A consumer who genuinely
+   wants a panel puts one around the whole section with aui-card; a header
+   that drew its own would produce the double-bordered box every hand-rolled
+   settings page ends up with. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  padding-block-end: var(--aui-space-3, 12px);
+  border-block-end: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+/* Hierarchy here is INK, not size: the eyebrow, the title and the meta row all
+   sit within one type step of each other and are told apart by how much ink
+   they carry — roughly full, three-fifths, two-fifths. Reaching for a bigger
+   step where a lighter ink will do is what makes a page read as a stack of
+   competing banners. */
+.eyebrow {
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-snug, 1.3);
+}
+
+/* ONE band: the title, whatever badges qualify it, and the host's own actions
+   trailing at the end of the same line. Not a title row with a badge row under
+   it — a wrapped second row reads as a second section, and the badges stop
+   looking like qualifiers of the title and start looking like content. */
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--aui-space-4, 16px);
+  row-gap: var(--aui-space-2, 8px);
+}
+
+/* Baseline alignment, not centre: a badge beside a title should sit on the
+   title's own baseline, which is what makes the pair read as one phrase rather
+   than as two boxes that happen to be next to each other. */
+.headline {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-inline-size: 0;
+  column-gap: var(--aui-space-2, 8px);
+  row-gap: var(--aui-space-1, 4px);
+}
+
+/* Every heading level gets this identical treatment, on purpose. The level the
+   host picks is a statement about the document outline, and nothing else; if
+   h3 rendered smaller than h2 the prop would quietly become a size control and
+   hosts would choose the level that looked right instead of the one that is
+   right. */
+.title {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-display, system-ui);
+  /* The PAGE title rung. Every title in the catalog used to resolve to
+     --aui-fs-title, so a page header, a card and a dialog were one size and
+     the ramp had nothing above 20px in it. The tokens README maps the rungs:
+     -heading is the page title, -title-lg a section title inside a page,
+     -title a card / dialog / drawer / panel title. Tracking closes up with
+     size, which is why -tight rides with this rung and not with body copy. */
+  font-size: var(--aui-fs-heading, 28px);
+  font-weight: var(--aui-weight-strong, 650);
+  letter-spacing: var(--aui-tracking-tight, -0.02em);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aui-space-1, 4px);
+}
+
+/* Neutral surface roles, never the palette roles. A badge in this header
+   cannot carry a tone — see the class comment in page-header.ts — so drawing
+   it from the palette would be a promise the component cannot keep. */
+.marker {
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-2, 8px);
+  color: var(--aui-text-soft, #b9c5d2);
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  border-radius: var(--aui-radius-lg, 14px);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-tight, 1.2);
+  white-space: nowrap;
+}
+
+/* Trailing and right-aligned, in the same band as the title. `margin-inline-start:
+   auto` rather than `justify-content: space-between` so the actions stay pinned
+   to the end even after the headline wraps. */
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  margin-inline-start: auto;
+}
+
+/* The meta row is MONOSPACE and the title is not, and that difference is
+   carrying meaning rather than flavour: everything on this row is a machine
+   identifier a person may have to copy, compare character by character, or
+   read back to someone — a repository, a branch, a run number, an id. A
+   proportional face makes `l` and `1` and `I` the same shape and makes two
+   ids that differ in one character look identical. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--aui-space-2, 8px);
+  row-gap: var(--aui-space-1, 4px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-family: var(--aui-font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+.fact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.fact-label {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.fact-value {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Decoration only — it carries aria-hidden in the template, so the row reads
+   as "Repo acme widgets, Branch main" rather than a bullet spoken between
+   every fact. */
+.fact-separator {
+  color: var(--aui-text-muted, #7f91a5);
+  user-select: none;
+}
+
+/* Every optional region is ALWAYS in the tree and hidden when it holds
+   nothing, so a consumer's ::part(badges) selector does not start matching
+   only once somebody happens to pass a badge, and the meta row keeps one shape
+   whether or not a given fact carries a label. `display: none` is restated
+   here because the author-origin display above would otherwise beat the
+   user-agent rule that hidden relies on. */
+.eyebrow[hidden],
+.badges[hidden],
+.meta[hidden],
+.fact-label[hidden],
+.fact-separator[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .root {
+    border-color: CanvasText;
+  }
+
+  .marker {
+    outline: var(--aui-border-width-hairline, 1px) solid CanvasText;
+    outline-offset: calc(-1 * var(--aui-border-width-hairline, 1px));
+  }
+}

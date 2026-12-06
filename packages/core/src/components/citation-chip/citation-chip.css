@@ -1,0 +1,187 @@
+/* An inline marker, not a block: it sits inside the sentence it backs, so the
+   host contributes no display of its own beyond `inline-flex` — the same
+   choice `aui-tag` makes for the same reason (a wrapping row of markers
+   must not be dragged off the text baseline by a taller box). */
+:host {
+  display: inline-flex;
+  vertical-align: baseline;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* `position: relative` with no z-index, so `.root` positions the panel WITHOUT
+   creating a stacking context that would trap it below neighbouring chrome —
+   the same reasoning `aui-tooltip` states for its own `.root`. */
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+/* ---------------------------------------------------------------------------
+   The marker itself: a small numbered badge, openable or not.
+   --------------------------------------------------------------------------- */
+.marker {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+  margin: 0;
+  padding: 0;
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-full, 9999px);
+  background: var(--aui-surface-raised, #0b1521);
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-tight, 1.2);
+  cursor: var(--aui-cursor-button, pointer);
+  transition: background var(--aui-dur-fast, 140ms)
+    var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.marker:hover {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+/* Not a button: `role="note"`, and nothing here is pressable. Styled apart so
+   it never invites a click it cannot honour — a control that looks pressable
+   and does nothing is worse than a plain note (`ChatCitationChip.razor:70-73`). */
+.marker--unavailable {
+  color: var(--aui-text-muted, #7f91a5);
+  border-style: dashed;
+  cursor: default;
+  background: transparent;
+}
+
+.marker--unavailable:hover {
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   The panel: reachable by pointer AND focus, anchored below the marker,
+   never claiming its own stacking context beyond what `.root` grants it.
+   --------------------------------------------------------------------------- */
+.panel {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: var(--aui-z-popover, 1500);
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  margin-block-start: var(--aui-space-1, 4px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  inline-size: max-content;
+  max-inline-size: min(90vw, calc(var(--aui-space-6, 32px) * 10));
+  padding: var(--aui-space-3, 12px);
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-md, 10px);
+  box-shadow: var(--aui-shadow-md, 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 34px rgba(0, 0, 0, 0.36));
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-normal, 1.5);
+
+  /* Hidden by `visibility`, never `display: none` and never removed from the
+     DOM — see the class doc comment: `aria-describedby` names this panel
+     whether it is shown or not, so the accessible description survives even
+     while a screen reader user has never hovered anything. */
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    visibility var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    opacity var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* Hover AND focus, in one rule, on the shared wrapper — moving from the
+   marker onto the panel beneath it is one continuous visit, never a close
+   followed by a re-open. */
+.root:hover .panel,
+.root:focus-within .panel {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Escape wins over both, for the rest of this visit. Moving away and back
+   clears it — the same contract `aui-tooltip` keeps. */
+.root[data-suppressed] .panel,
+.root[data-suppressed]:hover .panel,
+.root[data-suppressed]:focus-within .panel {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.panel-title {
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.panel-kind,
+.panel-provenance,
+.panel-metadata {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.panel-claim,
+.panel-excerpt {
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* The Blazor original marks this panel `ph-no-capture ph-mask rr-block` so a
+   session recorder cannot capture the customer content it renders — this
+   library has no session-replay integration of its own to mask against
+   (no precedent anywhere in `packages/core`), so that masking is the host
+   application's concern, applied from outside via `::part(panel)`, rather
+   than a vocabulary invented here. */
+
+.panel-note,
+.panel-reason {
+  color: var(--aui-text-muted, #7f91a5);
+  font-style: italic;
+}
+
+/* ---------------------------------------------------------------------------
+   Reserved size for the two arrival states — the marker keeps its own inline
+   box while loading or streaming, sized to match `.marker` exactly rather
+   than the shared 32px circle default. A paragraph carrying eight or more
+   markers must not reflow as each one settles.
+   --------------------------------------------------------------------------- */
+.state-keep[data-kind='loading'] .sk-circle {
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (forced-colors: active) {
+  .marker {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .panel {
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
+  }
+}

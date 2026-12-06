@@ -1,0 +1,110 @@
+{
+  "$comment": "Wave-1 scenario 'approval of a sensitive action' (2026-09-02-agent-workbench-lanes.md, L5), via AG-UI's OTHER approval mechanism. The two pre-existing fixtures (approval-snapshot-then-delta, approval-delta-rejected) cover the controlled/state-based convention documented in selectors.ts (host writes state.approvals). This fixture covers the interrupt/resume mechanism instead: RUN_FINISHED's outcome.type 'interrupt' with reason 'approval-required'. The selectors block deliberately proves the gap between the two conventions: selectApprovalPhase/selectPendingApprovals read only state.approvals and a tool result marker, so they see this interrupt-based pause as 'none', not 'pending' — a host consuming only those selectors must also read run.interrupts. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "approval-required-interrupt",
+  "description": "A sensitive wire-transfer tool call ends its argument stream and the run pauses via an interrupt asking a human to approve it, rather than through shared state.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-tool",
+      "runId": "run-approval-interrupt",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "wire_transfer"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"amountUsd\":50000,\"destination\":\"acct-9\"}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-tool",
+      "runId": "run-approval-interrupt",
+      "timestamp": 5,
+      "outcome": {
+        "type": "interrupt",
+        "interrupts": [
+          {
+            "id": "interrupt-approve-1",
+            "reason": "approval-required",
+            "message": "Approve a $50,000 wire transfer to acct-9?",
+            "toolCallId": "call-1",
+            "responseSchema": {
+              "type": "object",
+              "properties": {
+                "approved": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "approved"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {
+      "call-1": "none"
+    },
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "interrupted",
+    "messages": [],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "wire_transfer",
+        "argumentsText": "{\"amountUsd\":50000,\"destination\":\"acct-9\"}",
+        "status": "waiting",
+        "arguments": {
+          "amountUsd": 50000,
+          "destination": "acct-9"
+        }
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [
+      {
+        "id": "interrupt-approve-1",
+        "reason": "approval-required",
+        "message": "Approve a $50,000 wire transfer to acct-9?",
+        "toolCallId": "call-1",
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "approved": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "approved"
+          ]
+        }
+      }
+    ],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 5,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-tool",
+    "runId": "run-approval-interrupt",
+    "startedAt": 1,
+    "finishedAt": 5
+  }
+}

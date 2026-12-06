@@ -1,0 +1,5 @@
+[
+  { "id": "remote:activity", "label": "Review run activity", "description": "Dispatch review host", "keywords": ["delivery", "started", "progress", "completed", "remote"] },
+  { "id": "remote:commits", "label": "Inspect a commit revision", "description": "Dispatch source host", "keywords": ["revision", "source", "copy", "remote"] },
+  { "id": "remote:evidence", "label": "Open agent results", "description": "Dispatch evidence host", "keywords": ["findings", "checks", "review", "remote"] }
+]

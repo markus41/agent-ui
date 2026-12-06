@@ -1,0 +1,433 @@
+{
+  "$comment": "Index for the fixture corpus published by L5 (2026-09-02-agent-workbench-lanes.md, 'L5 — fixture corpus and workbench dojo'): scenario id -> the files it needs -> its expected terminal state, so the dojo can enumerate scenarios into a picker without hard-coding a list or gauing the fixture directories, and a replay test can assert the terminal state instead of re-deriving it. Every scenario's 'terminalState' here is a compact, hand-checkable summary DERIVED from that fixture's own full 'expected' field (or 'expected'/'expectedResults' array, for a2ui) — it is not a second source of truth. 'label' is picker-facing text; 'description' is the one-line summary the picker shows under it. 'expectsFailure' marks a scenario whose point is a protocol-level failure (an error status, a recorded validation issue, or a rejected/failed message) as distinct from a legitimate non-error terminal state such as a declined approval or an interrupt — those succeed by pausing, not by failing, so they stay false. 'planScenario' names the exact wave-1 bullet from the plan's L5 row when a scenario instantiates one; scenarios without it (the reasoning/thinking-vocabulary pair, and the two pre-existing state-based approval fixtures) predate this addition (#161) or are additional coverage beyond the named list. a2ui scenarios carry 'layer' ('parse' or 'runtime') naming which of the two coexisting a2ui fixture shapes and replay tests apply — see 'protocols.a2ui.layers' below. fixtures/mcp-apps/** is intentionally NOT indexed here: it belongs to L4, is replayed by a different test surface (tools/guards/adapters.test.ts and friends), and its files are host-context descriptors rather than event logs with a terminal state. Field stability: 'id' and 'files' are load-bearing for at least one consumer's picker and must never be renamed; new fields are additive only.",
+  "version": 1,
+  "protocols": {
+    "ag-ui": {
+      "directory": "fixtures/ag-ui",
+      "replayedBy": "packages/ag-ui/src/golden-fixtures.test.ts",
+      "dispatchedThrough": "packages/ag-ui/src/reducer.ts reduceAgUiEvents over createAgentRunViewModel()",
+      "terminalStateShape": "{ status: AgentRunStatus; toolCallStatuses: AgentToolCallStatus[]; validationIssueCount: number; interruptCount: number }"
+    },
+    "a2ui": {
+      "directory": "fixtures/a2ui",
+      "terminalStateShape": "{ messageResults: ('success' | 'failure')[] }",
+      "layers": {
+        "parse": {
+          "replayedBy": "packages/a2ui/src/protocol-fixtures.test.ts",
+          "dispatchedThrough": "packages/a2ui/src/protocol.ts parseA2UIMessage, once per message, no folded state",
+          "messageResultsFrom": "each message's ParseResult.success"
+        },
+        "runtime": {
+          "replayedBy": "tools/protocol-acceptance/a2ui-golden-fixtures.test.ts",
+          "dispatchedThrough": "packages/a2ui/src/runtime.ts createA2UIRuntime().apply, once per message, folded into one runtime snapshot",
+          "messageResultsFrom": "each message's A2UIApplyResult.ok"
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "approval-snapshot-then-delta",
+      "protocol": "ag-ui",
+      "planScenario": "approval of a sensitive action",
+      "label": "Approval granted mid-run",
+      "description": "A pending approval announced in STATE_SNAPSHOT is granted by a later STATE_DELTA; the tool call resolves.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/approval-snapshot-then-delta.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": ["completed"],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "approval-delta-rejected",
+      "protocol": "ag-ui",
+      "planScenario": "approval of a sensitive action",
+      "label": "Approval denied mid-run",
+      "description": "A pending approval is denied by a STATE_DELTA; the tool call is never given a result.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/approval-delta-rejected.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": ["waiting"],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "approval-required-interrupt",
+      "protocol": "ag-ui",
+      "planScenario": "approval of a sensitive action",
+      "label": "Approval required (interrupt)",
+      "description": "The run pauses via RUN_FINISHED's interrupt outcome instead of shared state — the protocol's other approval mechanism.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/approval-required-interrupt.json"],
+      "terminalState": {
+        "status": "interrupted",
+        "toolCallStatuses": ["waiting"],
+        "validationIssueCount": 0,
+        "interruptCount": 1
+      }
+    },
+    {
+      "id": "clarification-interrupt",
+      "protocol": "ag-ui",
+      "planScenario": "clarification",
+      "label": "Clarification requested",
+      "description": "The agent has enough to start but not enough to finish; the run pauses asking one question.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/clarification-interrupt.json"],
+      "terminalState": {
+        "status": "interrupted",
+        "toolCallStatuses": [],
+        "validationIssueCount": 0,
+        "interruptCount": 1
+      }
+    },
+    {
+      "id": "state-delta-out-of-order",
+      "protocol": "ag-ui",
+      "planScenario": "shared-state conflict",
+      "label": "Shared-state conflict (stale delta)",
+      "description": "A STATE_DELTA guarded by a revision test arrives against a revision that already moved; the whole patch is rejected atomically.",
+      "expectsFailure": true,
+      "files": ["fixtures/ag-ui/state-delta-out-of-order.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": ["waiting"],
+        "validationIssueCount": 1,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "shared-state-patch",
+      "protocol": "ag-ui",
+      "planScenario": "shared-state patch",
+      "label": "Shared-state patch",
+      "description": "A single successful STATE_DELTA against a non-approval document.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/shared-state-patch.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": [],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "shared-state-conflict",
+      "protocol": "ag-ui",
+      "planScenario": "shared-state conflict",
+      "label": "Shared-state conflict (two writers)",
+      "description": "Two STATE_DELTAs race on the same revision; the first wins and the second's guarded op fails and is rejected whole.",
+      "expectsFailure": true,
+      "files": ["fixtures/ag-ui/shared-state-conflict.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": [],
+        "validationIssueCount": 1,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "token-streaming-interrupted",
+      "protocol": "ag-ui",
+      "planScenario": "token streaming interrupted",
+      "label": "Token streaming interrupted",
+      "description": "RUN_ERROR arrives mid-way through a text stream, before TEXT_MESSAGE_END; the run ends in error and the unterminated stream is flagged.",
+      "expectsFailure": true,
+      "files": ["fixtures/ag-ui/token-streaming-interrupted.json"],
+      "terminalState": {
+        "status": "error",
+        "toolCallStatuses": [],
+        "validationIssueCount": 1,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "tool-call-success",
+      "protocol": "ag-ui",
+      "planScenario": "tool success",
+      "label": "Tool call succeeds",
+      "description": "A tool call streams its arguments, ends, and receives a successful result.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/tool-call-success.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": ["completed"],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "tool-call-timeout",
+      "protocol": "ag-ui",
+      "planScenario": "tool timeout",
+      "label": "Tool call times out",
+      "description": "A tool call finishes its argument stream and moves to waiting, but no result ever arrives before RUN_ERROR ends the run.",
+      "expectsFailure": true,
+      "files": ["fixtures/ag-ui/tool-call-timeout.json"],
+      "terminalState": {
+        "status": "error",
+        "toolCallStatuses": ["waiting"],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "tool-call-retry",
+      "protocol": "ag-ui",
+      "planScenario": "tool retry",
+      "label": "Tool call retried",
+      "description": "A declined charge is retried with a second, independently identified tool call that succeeds; the protocol has no retry primitive of its own.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/tool-call-retry.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": ["completed", "completed"],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "tool-call-cancel",
+      "protocol": "ag-ui",
+      "planScenario": "tool cancel",
+      "label": "Tool call cancelled",
+      "description": "The operator cancels a pending tool call before it resolves; the run ends via RUN_FINISHED's interrupt outcome, not an error.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/tool-call-cancel.json"],
+      "terminalState": {
+        "status": "interrupted",
+        "toolCallStatuses": ["waiting"],
+        "validationIssueCount": 0,
+        "interruptCount": 1
+      }
+    },
+    {
+      "id": "tool-call-malformed-arguments",
+      "protocol": "ag-ui",
+      "planScenario": "tool malformed arguments",
+      "label": "Tool call has malformed arguments",
+      "description": "TOOL_CALL_END arrives after an argument stream that never closed its JSON; the call is recorded waiting with no parsed arguments and one validation issue.",
+      "expectsFailure": true,
+      "files": ["fixtures/ag-ui/tool-call-malformed-arguments.json"],
+      "terminalState": {
+        "status": "error",
+        "toolCallStatuses": ["waiting"],
+        "validationIssueCount": 1,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "mcp-app-permission-denied",
+      "protocol": "ag-ui",
+      "planScenario": "MCP Apps permission denial",
+      "label": "MCP Apps permission denied",
+      "description": "An embedded MCP Apps widget's permission request is denied by the host; the tool call still completes in a degraded mode. CUSTOM sideband event names (mcp-app.permission-request/-denied) are this fixture's own convention for reducing the real behavior into an AG-UI run.",
+      "expectsFailure": false,
+      "realFixture": {
+        "note": "The actual host-element behavior this scenario stands in for, proven end to end in a real browser.",
+        "corpus": "fixtures/mcp-apps/app-host/scenarios.json",
+        "id": "denied-capability",
+        "replayedBy": "tools/visual/app-host.spec.ts"
+      },
+      "files": ["fixtures/ag-ui/mcp-app-permission-denied.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": ["completed"],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "mcp-app-iframe-failure",
+      "protocol": "ag-ui",
+      "planScenario": "MCP Apps iframe failure",
+      "label": "MCP Apps iframe crashes",
+      "description": "An embedded MCP Apps widget's iframe crashes; the run finishes regardless — containment is the host element's job, not the run's. CUSTOM sideband event name (mcp-app.iframe-crashed) is this fixture's own convention for reducing the real behavior into an AG-UI run.",
+      "expectsFailure": false,
+      "realFixture": {
+        "note": "The actual host-element containment behavior this scenario stands in for, proven end to end in a real browser.",
+        "corpus": "fixtures/mcp-apps/app-host/scenarios.json",
+        "id": "crashing",
+        "replayedBy": "tools/visual/app-host.spec.ts"
+      },
+      "files": ["fixtures/ag-ui/mcp-app-iframe-failure.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": ["completed"],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "transport-failure-while-interrupted",
+      "protocol": "ag-ui",
+      "label": "Transport failure after an interrupt",
+      "description": "A transport failure arrives after the run has already paused for a human (RUN_FINISHED's interrupt outcome); it is refused because an interrupted run is terminal, not flipped to error.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/transport-failure-while-interrupted.json"],
+      "terminalState": {
+        "status": "interrupted",
+        "toolCallStatuses": ["waiting"],
+        "validationIssueCount": 0,
+        "interruptCount": 1
+      }
+    },
+    {
+      "id": "transport-failure-before-run-started",
+      "protocol": "ag-ui",
+      "label": "Backend unreachable before the run starts",
+      "description": "The source throws before any RUN_STARTED; the failure is recorded on the idle run as a transport error rather than dropped, so a dead backend is distinguishable from a quiet one.",
+      "expectsFailure": true,
+      "files": ["fixtures/ag-ui/transport-failure-before-run-started.json"],
+      "terminalState": {
+        "status": "error",
+        "toolCallStatuses": [],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "transport-abort-before-run-started",
+      "protocol": "ag-ui",
+      "label": "Stream aborted before the run starts",
+      "description": "The host aborts before any RUN_STARTED; the abort reaches the same guard through the other call site and is recorded as a transport error rather than dropped.",
+      "expectsFailure": true,
+      "files": ["fixtures/ag-ui/transport-abort-before-run-started.json"],
+      "terminalState": {
+        "status": "error",
+        "toolCallStatuses": [],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "reasoning-stream",
+      "protocol": "ag-ui",
+      "label": "Reasoning stream",
+      "description": "The current REASONING_* vocabulary, written by an agent that already speaks it.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/reasoning-stream.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": [],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "thinking-stream",
+      "protocol": "ag-ui",
+      "label": "Thinking stream (legacy, shimmed)",
+      "description": "The deprecated THINKING_* vocabulary, shimmed onto the same reasoning model as reasoning-stream.",
+      "expectsFailure": false,
+      "files": ["fixtures/ag-ui/thinking-stream.json"],
+      "terminalState": {
+        "status": "completed",
+        "toolCallStatuses": [],
+        "validationIssueCount": 0,
+        "interruptCount": 0
+      }
+    },
+    {
+      "id": "create-surface-with-data",
+      "protocol": "a2ui",
+      "layer": "parse",
+      "label": "A2UI payload accepted",
+      "description": "A v0.9 createSurface, data update, and component-tree update each parse successfully as independent messages.",
+      "expectsFailure": false,
+      "files": ["fixtures/a2ui/create-surface-with-data.json"],
+      "terminalState": {
+        "messageResults": ["success", "success", "success"]
+      }
+    },
+    {
+      "id": "rejected-malformed-payload",
+      "protocol": "a2ui",
+      "layer": "parse",
+      "label": "A2UI payload rejected",
+      "description": "A deleteSurface message carries an extra, undeclared field; the strict v0.9 schema rejects the whole envelope.",
+      "expectsFailure": true,
+      "files": ["fixtures/a2ui/rejected-malformed-payload.json"],
+      "terminalState": {
+        "messageResults": ["failure"]
+      }
+    },
+    {
+      "id": "surface-create-and-update",
+      "protocol": "a2ui",
+      "layer": "runtime",
+      "label": "A2UI surface created and updated",
+      "description": "A surface is created with a theme, seeded with data, bound to a component by JSON Pointer, then one data field updates in place.",
+      "expectsFailure": false,
+      "files": ["fixtures/a2ui/surface-create-and-update.json"],
+      "terminalState": {
+        "messageResults": ["success", "success", "success", "success"]
+      }
+    },
+    {
+      "id": "atomic-rejection",
+      "protocol": "a2ui",
+      "layer": "runtime",
+      "label": "A2UI update rejected atomically",
+      "description": "An update batch mixing a valid mutation with a reference to an unregistered component is rejected wholesale; the committed surface survives untouched.",
+      "expectsFailure": true,
+      "files": ["fixtures/a2ui/atomic-rejection.json"],
+      "terminalState": {
+        "messageResults": ["success", "success", "success", "failure"]
+      }
+    },
+    {
+      "id": "unknown-component-text-fallback",
+      "protocol": "a2ui",
+      "layer": "runtime",
+      "label": "A2UI unknown component, graceful fallback",
+      "description": "onUnknownComponent is opted into text-fallback: a reference to an unregistered component is substituted with the catalog's own HonestState entry instead of rejecting the message.",
+      "expectsFailure": false,
+      "files": ["fixtures/a2ui/unknown-component-text-fallback.json"],
+      "terminalState": {
+        "messageResults": ["success", "success"]
+      }
+    },
+    {
+      "id": "theme-and-accessibility-bridge",
+      "protocol": "a2ui",
+      "layer": "runtime",
+      "label": "A2UI theme and accessibility bridge",
+      "description": "A host-supplied theme and a component's accessibility block round-trip through the runtime snapshot unchanged, proving the token/a11y bridge #33 exists to guard.",
+      "expectsFailure": false,
+      "files": ["fixtures/a2ui/theme-and-accessibility-bridge.json"],
+      "terminalState": {
+        "messageResults": ["success", "success", "success"]
+      }
+    },
+    {
+      "id": "list-row-intent",
+      "protocol": "a2ui",
+      "layer": "runtime",
+      "label": "Agent-composed list row intent",
+      "description": "A model-selectable ListRow carries bounded rich action data while every resulting action remains host-owned.",
+      "expectsFailure": false,
+      "files": ["fixtures/a2ui/list-row-intent.json"],
+      "terminalState": {
+        "messageResults": ["success", "success"]
+      }
+    },
+    {
+      "id": "dialog-variants",
+      "protocol": "a2ui",
+      "layer": "runtime",
+      "label": "A2UI dialog variants",
+      "description": "A bounded alert dialog transitions to an anchored nonmodal dialog through the model-selectable catalog while open state remains host controlled.",
+      "expectsFailure": false,
+      "files": ["fixtures/a2ui/dialog-variants.json"],
+      "terminalState": {
+        "messageResults": ["success", "success", "success"]
+      }
+    }
+  ]
+}

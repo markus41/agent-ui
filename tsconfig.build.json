@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/tokens/tsconfig.build.json" },
+    { "path": "./packages/mcp-apps/tsconfig.build.json" },
+    { "path": "./packages/core/tsconfig.build.json" },
+    { "path": "./packages/ag-ui/tsconfig.build.json" },
+    { "path": "./packages/a2ui/tsconfig.build.json" }
+  ]
+}

@@ -1,0 +1,32 @@
+/*
+ * A2UI renderer tokens -> --aui-*.
+ *
+ * A2UI v1.0 removes styling from the protocol and defers entirely to the
+ * target framework's theme, so this adapter exists for v0.9 renderers and for
+ * hosts that still emit --a2ui-*. Fallbacks are our own values throughout.
+ */
+
+[data-host='a2ui'],
+[data-host='a2ui'][data-theme] {
+  --aui-color-primary: var(--a2ui-color-primary, light-dark(#d96c2c, #e8823f));
+  --aui-color-on-primary: var(--a2ui-color-on-primary, #000000);
+  /* Raw primary is a background/brand colour, not a safe text or outline
+     colour. Hosts that expose their own derived pair may provide the explicit
+     primary-text/focus variables; otherwise the library's theme-aware safe
+     pair wins. Never fall back to --a2ui-color-primary here. */
+  --aui-color-primary-text: var(--a2ui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  --aui-focus-ring: var(--a2ui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  --aui-surface-base: var(--a2ui-color-surface, #060b14);
+  --aui-surface-raised: var(--a2ui-color-surface-container, #0b1521);
+  --aui-text: var(--a2ui-color-on-surface, #f7f9fc);
+  --aui-line-subtle: var(--a2ui-color-border, rgba(255, 255, 255, 0.38));
+  --aui-radius-md: var(--a2ui-button-border-radius, 10px);
+  /*
+   * Wrapped in calc() so the host's spacing value stays authoritative while the
+   * user's density personalization axis (compact/comfortable/spacious) still
+   * applies — matching TOKEN_DEFAULTS' --aui-space-4, which is itself
+   * `calc(16px * var(--aui-density, 1))`. A plain var() here would silently
+   * disable density under this host.
+   */
+  --aui-space-4: calc(var(--a2ui-spacing-m, 16px) * var(--aui-density, 1));
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Benign fixture</title>
+  </head>
+  <body>
+    <main id="body">Expense summary for the current period.</main>
+    <script>
+      // The well-behaved case: report ready on the host channel, ask for
+      // nothing, touch nothing outside this document. Every other fixture in
+      // this directory is a deviation from this one, so a failure here means
+      // the harness itself is wrong rather than the behaviour under test.
+      window.parent.postMessage({ channel: 'aui-app-host', kind: 'ready' }, '*');
+    </script>
+  </body>
+</html>

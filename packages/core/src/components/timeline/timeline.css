@@ -1,0 +1,197 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.label-text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Loading and streaming retain the current record. Their compact status lives
+   in the already-present label row, so receiving an update never pushes the
+   next surface down the page. The complete detail remains in the accessible
+   name; the visible title stays short enough to preserve that stable row. */
+.state-notice {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--aui-space-1, 4px);
+  flex: none;
+  max-inline-size: 50%;
+  min-inline-size: 0;
+  padding: 0;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+}
+
+.notice-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-detail {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.omission {
+  margin: 0;
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  overflow-wrap: anywhere;
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--aui-space-5, 24px) minmax(0, 1fr);
+  column-gap: var(--aui-space-3, 12px);
+  min-block-size: var(--aui-space-6, 32px);
+}
+
+.rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* The line belongs to the event after this marker, not the event before it.
+   That keeps the last marker a finished endpoint rather than a dangling rail. */
+.entry:not(:last-child) .rail::after {
+  position: absolute;
+  inset-block-start: var(--aui-space-5, 24px);
+  inset-block-end: calc(var(--aui-space-1, 4px) * -1);
+  inline-size: var(--aui-border-width-hairline, 1px);
+  /* Ornament: the rail is a decorative connector between markers, not the
+     edge of a control. */
+  background: var(--aui-line-hairline, rgba(255, 255, 255, 0.09));
+  content: '';
+}
+
+/* Titles supply the actual meaning. The marker adds a distinct shape, so an
+   event remains scannable in greyscale without turning colour into its voice. */
+.marker {
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+  box-sizing: border-box;
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.entry[data-tone='info'] .marker {
+  border-color: var(--aui-color-info, #9c91ff);
+  color: var(--aui-color-info, #9c91ff);
+}
+
+.entry[data-tone='success'] .marker {
+  border-color: var(--aui-color-success, #48c78e);
+  color: var(--aui-color-success, #48c78e);
+}
+
+.entry[data-tone='warning'] .marker {
+  border-color: var(--aui-color-warning, #f2b544);
+  color: var(--aui-color-warning-text, #f2b544);
+}
+
+.entry[data-tone='danger'] .marker {
+  border-color: var(--aui-color-danger, #ea8270);
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+  padding-block-end: var(--aui-space-3, 12px);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+  flex-wrap: wrap;
+}
+
+.title {
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-weight: var(--aui-weight-medium, 500);
+  overflow-wrap: anywhere;
+}
+
+.time,
+.actor,
+.detail {
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.time {
+  flex: none;
+  color: var(--aui-text-muted, #7f91a5);
+  font-variant-numeric: tabular-nums;
+}
+
+.actor,
+.detail {
+  color: var(--aui-text-soft, #b9c5d2);
+  overflow-wrap: anywhere;
+}
+
+.actor::before {
+  content: 'By ';
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+/* One isolated status node receives only new streaming entries. Its visual
+   footprint is zero; its text is deliberately not hidden with display:none,
+   which would remove the polite live announcement altogether. */
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  padding: var(--aui-space-4, 16px);
+}
+
+.card[data-classification='filename-collision'] {
+  border-color: var(--aui-color-warning, #f2b544);
+}
+
+.card[data-classification='concurrent-edit'] {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px);
+}
+
+.classification {
+  flex: none;
+  font-weight: var(--aui-weight-medium, 500);
+  font-size: var(--aui-fs-caption, 14px);
+  padding-inline: var(--aui-space-2, 8px);
+  padding-block: var(--aui-space-1, 4px);
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-surface-sunken, #03070d);
+}
+
+.item-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.evidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+}
+
+.evidence-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.evidence-strength {
+  flex: none;
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.evidence-item[data-strength='proven'] .evidence-strength {
+  color: var(--aui-color-success, #48c78e);
+}
+
+.evidence-item[data-strength='candidate'] .evidence-strength {
+  color: var(--aui-color-warning-text, #f2b544);
+}
+
+.evidence-detail {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.comparison ::slotted(*) {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  gap: var(--aui-space-2, 8px);
+  flex-wrap: wrap;
+}
+
+.comparison[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .card[data-classification] {
+    border-color: CanvasText;
+  }
+}

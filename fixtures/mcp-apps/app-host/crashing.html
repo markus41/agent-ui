@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Crashing fixture</title>
+  </head>
+  <body>
+    <main id="body">Starting up.</main>
+    <script>
+      // A real crash, not a simulated one: the throw below is uncaught, and the
+      // handler above it is the app's own last words. Both halves matter.
+      //
+      //  - The report is what lets the host render a failure a person can read
+      //    instead of a frame that silently never finishes.
+      //  - The uncaught throw is what proves containment. It happens in an
+      //    opaque-origin frame, so it must never surface as an error on the
+      //    host page - and the spec asserts exactly that.
+      window.addEventListener('error', function (event) {
+        window.parent.postMessage(
+          {
+            channel: 'aui-app-host',
+            kind: 'error',
+            reason: 'the app threw while starting: ' + String(event.message).slice(0, 200),
+          },
+          '*',
+        );
+      });
+      window.parent.postMessage({ channel: 'aui-app-host', kind: 'ready' }, '*');
+      undefinedFunctionThatDoesNotExist();
+    </script>
+  </body>
+</html>

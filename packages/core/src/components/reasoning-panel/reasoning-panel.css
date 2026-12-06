@@ -1,0 +1,169 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  overflow: hidden;
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.heading {
+  margin: 0;
+  font: inherit;
+}
+
+.trigger,
+.static-summary {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--aui-space-5, 24px) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+  inline-size: 100%;
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-2, 8px));
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  color: var(--aui-text, #f7f9fc);
+  text-align: start;
+}
+
+.trigger {
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: var(--aui-cursor-button, pointer);
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.trigger:hover {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.trigger:active {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+  box-sizing: border-box;
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  border-radius: var(--aui-radius-lg, 14px);
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.summary-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+}
+
+.label {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.summary-text {
+  color: var(--aui-text, #f7f9fc);
+  font-weight: var(--aui-weight-medium, 500);
+  overflow-wrap: anywhere;
+}
+
+.state-notice {
+  display: inline-flex;
+  max-inline-size: 50%;
+  min-inline-size: 0;
+  padding: 0;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.notice-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-detail {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chevron {
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-inline-end: var(--aui-border-width-thin, 2px) solid
+    var(--aui-text-muted, #7f91a5);
+  border-block-end: var(--aui-border-width-thin, 2px) solid
+    var(--aui-text-muted, #7f91a5);
+  rotate: 45deg;
+  transition: rotate var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.chevron[hidden] {
+  display: none;
+}
+
+.root[data-open='true'] .chevron {
+  rotate: 225deg;
+}
+
+.detail {
+  padding: var(--aui-space-4, 16px);
+  border-block-start: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  color: var(--aui-text-soft, #b9c5d2);
+  line-height: var(--aui-leading-relaxed, 1.6);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.detail[hidden] {
+  display: none;
+}
+
+.omission {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.visually-hidden,
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: calc(var(--aui-focus-offset, 2px) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger,
+  .chevron {
+    transition: none;
+  }
+}

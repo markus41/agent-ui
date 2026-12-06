@@ -1,0 +1,96 @@
+/* ---------------------------------------------------------------------------
+   Container — the one element that decides page width.
+
+   Reading width is a typographic constraint, not a taste: a line much past
+   about 75 characters costs the reader the return sweep at the end of it. So
+   `prose` is a `ch` measure, which tracks the font, while every other width is
+   a round `rem` because those are layout decisions about how much of a wide
+   screen an application surface should claim.
+
+   Values are set directly rather than through an intermediate custom property;
+   see stack.css for why.
+--------------------------------------------------------------------------- */
+
+:host {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* The arrival states lay the silhouette and the live indicator OVER the box
+   the children will occupy (`.state-keep` in state-styles.css), so neither
+   adds height. Absolute positioning needs a containing block, and the host is
+   it -- scoped to the two states so nothing else about this element's
+   positioning changes. */
+:host([state='loading']),
+:host([state='streaming']) {
+  position: relative;
+}
+
+/* Container has no vertical padding of its own; keep the loading silhouette
+   from overshooting a width-only wrapper that has no content. This loads
+   after `stateStyles` in `static styles`, so it wins the tie on cascade
+   order (both are a single class selector). */
+.sk-block {
+  block-size: var(--aui-space-6, 32px);
+}
+
+.root {
+  max-inline-size: 72rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+  inline-size: 100%;
+  padding-inline: var(--aui-space-4, 16px);
+  box-sizing: border-box;
+}
+
+/* See stack.css. Without this the slot is one box and nothing inside it can be
+   reached by a layout rule. */
+slot {
+  display: contents;
+}
+
+.root ::slotted(*) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+/* --- width --------------------------------------------------------------- */
+
+:host([width='prose']) .root {
+  max-inline-size: 68ch;
+}
+:host([width='sm']) .root {
+  max-inline-size: 40rem;
+}
+:host([width='md']) .root {
+  max-inline-size: 56rem;
+}
+:host([width='lg']) .root {
+  max-inline-size: 72rem;
+}
+:host([width='xl']) .root {
+  max-inline-size: 90rem;
+}
+:host([width='full']) .root {
+  max-inline-size: none;
+}
+
+/* --- gutter --------------------------------------------------------------
+   The container's one painted concern, and it exists so content never touches
+   the glass on a phone. `padding-inline` only: vertical rhythm belongs to
+   whatever Stack sits inside, and a container that set it too would fight. */
+
+:host([gutter='none']) .root {
+  padding-inline: 0;
+}
+:host([gutter='sm']) .root {
+  padding-inline: var(--aui-space-2, 8px);
+}
+:host([gutter='md']) .root {
+  padding-inline: var(--aui-space-4, 16px);
+}
+:host([gutter='lg']) .root {
+  padding-inline: var(--aui-space-6, 32px);
+}

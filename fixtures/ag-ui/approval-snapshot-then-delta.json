@@ -1,0 +1,137 @@
+{
+  "name": "approval-snapshot-then-delta",
+  "description": "Controlled mode: the host announces a pending approval in STATE_SNAPSHOT and grants it mid-run with a STATE_DELTA, so the surface moves from awaiting-approval to succeeded without any out-of-band call.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-approval",
+      "runId": "run-approval",
+      "timestamp": 1
+    },
+    {
+      "type": "STATE_SNAPSHOT",
+      "snapshot": {
+        "revision": 1,
+        "approvals": {
+          "call-1": {
+            "status": "pending",
+            "requestedAt": "2026-09-03T09:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "issue_refund"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"amount\":"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "120}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "STATE_DELTA",
+      "delta": [
+        {
+          "op": "replace",
+          "path": "/approvals/call-1/status",
+          "value": "approved"
+        },
+        {
+          "op": "add",
+          "path": "/approvals/call-1/decidedBy",
+          "value": "operator-7"
+        },
+        {
+          "op": "replace",
+          "path": "/revision",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "type": "TOOL_CALL_RESULT",
+      "messageId": "message-result",
+      "toolCallId": "call-1",
+      "content": "{\"refunded\":true}"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-approval",
+      "runId": "run-approval",
+      "timestamp": 9,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {
+      "call-1": "approved"
+    },
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "state": {
+      "revision": 2,
+      "approvals": {
+        "call-1": {
+          "status": "approved",
+          "requestedAt": "2026-09-03T09:00:00Z",
+          "decidedBy": "operator-7"
+        }
+      }
+    },
+    "messages": [
+      {
+        "id": "message-result",
+        "role": "tool",
+        "text": "{\"refunded\":true}",
+        "content": "{\"refunded\":true}",
+        "status": "complete",
+        "toolCallIds": [
+          "call-1"
+        ]
+      }
+    ],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "issue_refund",
+        "argumentsText": "{\"amount\":120}",
+        "status": "completed",
+        "arguments": {
+          "amount": 120
+        },
+        "result": "{\"refunded\":true}",
+        "resultMessageId": "message-result"
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 9,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-approval",
+    "runId": "run-approval",
+    "startedAt": 1,
+    "finishedAt": 9
+  }
+}

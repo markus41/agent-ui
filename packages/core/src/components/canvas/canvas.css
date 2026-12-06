@@ -1,0 +1,184 @@
+/* The host contributes NO box — the canvas itself is the positioned surface,
+   so a host with a box would take space in the flow whether it is open or
+   closed. Inherited properties still pass through `display: contents`. */
+:host {
+  display: contents;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* The native <dialog>: the element that enters the top layer, traps focus,
+   closes on Escape and restores focus — none of it re-implemented here. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--aui-z-modal, 1400);
+  box-sizing: border-box;
+  display: flex;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: 100%;
+  max-block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+/* Author rules beat the UA origin regardless of specificity, so `.root`'s
+   `display: flex` would otherwise override `dialog:not([open]) { display: none }`
+   and paint a full-viewport layer over the page while the canvas is CLOSED. */
+.root:not([open]) {
+  display: none;
+}
+
+/* No scrim under an opaque full-bleed panel: it would dim content nobody can
+   see and pay for a blur of it. Neutralised so the UA's own translucent top
+   layer cannot tint the panel's edges either. */
+.root::backdrop {
+  background: none;
+}
+
+.panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-4, 16px);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--aui-space-5, 24px);
+  /* The BASE ground, not the raised one. A drawer is a sheet lifted over the
+     page, so it sits on --aui-surface-raised; a canvas replaces the page, so
+     raised would read as a sheet floating over nothing. */
+  background: var(--aui-surface-base, #060b14);
+  animation: canvas-rise var(--aui-dur-base, 220ms)
+    var(--aui-ease-entrance, cubic-bezier(0, 0, 0, 1));
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--aui-space-3, 12px);
+  padding-block-end: var(--aui-space-3, 12px);
+  border-block-end: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.titles {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--aui-fs-title, 20px);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.subheading {
+  margin: var(--aui-space-1, 4px) 0 0;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.tools {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.tools ::slotted(*) {
+  max-inline-size: 100%;
+  margin-block-start: var(--aui-space-2, 8px);
+}
+
+/* The sheet is the region that scrolls: a canvas is full height by definition,
+   so anything that overflows has to overflow HERE rather than pushing the
+   heading off the top where nobody can see what they are working on. */
+.sheet {
+  min-block-size: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis — measure.
+
+   `wide` is the base rule and needs none: the sheet already fills. `centred`
+   holds a readable measure for prose, built from the space scale so a host
+   that changes --aui-density moves it with everything else.
+   --------------------------------------------------------------------------- */
+:host([measure='centred']) .sheet {
+  inline-size: 100%;
+  max-inline-size: calc(var(--aui-space-6, 32px) * 24);
+  margin-inline: auto;
+}
+
+.dismiss {
+  min-block-size: 44px;
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  cursor: var(--aui-cursor-button, pointer);
+  transition:
+    color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.dismiss:hover {
+  color: var(--aui-text, #f7f9fc);
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* It rises rather than sliding from an edge: nothing is beside it to slide
+   past, and a full-viewport horizontal sweep is the largest motion the catalog
+   could make. */
+@keyframes canvas-rise {
+  from {
+    transform: translateY(var(--aui-space-4, 16px));
+    opacity: 0;
+  }
+}
+
+/* A keyframes animation is the one motion form the duration tokens cannot
+   flatten — setting --aui-dur-* to 0ms does nothing to an animation whose
+   duration comes from its own shorthand — so it has to be switched off
+   explicitly. */
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+/* Pressed: the catalog's one vocabulary — --aui-state-pressed washed over
+   whatever fill the control has, as an INSET SHADOW so a variant's `background`
+   shorthand cannot wipe it, plus --aui-press-scale. */
+.dismiss:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .dismiss:active {
+    transform: none;
+  }
+}

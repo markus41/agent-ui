@@ -1,0 +1,122 @@
+:host { display:block; inline-size:100%; min-inline-size:0; container-type:inline-size; }
+.root { margin-inline:1px; box-sizing:border-box; min-block-size:20rem; display:grid; grid-template-rows:auto minmax(0,1fr) auto; color:var(--aui-text, #f7f9fc); font-family:var(--aui-font-sans, system-ui); font-size:var(--aui-fs-caption, 14px); line-height:var(--aui-leading-normal, 1.5); background:var(--aui-surface-raised, #0b1521); border:1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius:var(--aui-radius-md, 10px); }
+header,footer { display:flex; align-items:center; justify-content:space-between; gap:var(--aui-space-2, 8px); padding:var(--aui-space-2, 8px); }
+header { border-bottom:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); }
+header>div { min-inline-size:0; }
+header strong { display:block; font-size:var(--aui-fs-body, 16px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+header p { margin:var(--aui-space-1, 4px) 0 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+header p,header>span,.pager>span { color:var(--aui-text-soft, #b9c5d2); }
+footer { border-top:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); }
+.actions,nav { display:flex; align-items:center; gap:var(--aui-space-1, 4px); }
+aui-button[variant='solid']::part(root) { background:var(--aui-text, #f7f9fc); color:var(--aui-surface-raised, #0b1521); }
+.body { min-block-size:0; min-inline-size:0; overflow:hidden; padding:var(--aui-space-2, 8px); }
+.body.editing { display:grid; grid-template-columns:minmax(0,3fr) minmax(13rem,2fr); gap:var(--aui-space-2, 8px); }
+.live-preview,.inspector { min-inline-size:0; min-block-size:0; overflow:hidden; }
+.live-preview { box-sizing:border-box; display:grid; padding:var(--aui-space-1, 4px); background:var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); border-radius:var(--aui-radius-sm, 4px); }
+.inspector { padding-inline-start:var(--aui-space-1, 4px); border-inline-start:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); }
+.inspector>.content-editor,.inspector>.table-editor,.inspector>.customize { block-size:100%; }
+.preview,.customize,.table-editor { display:grid; block-size:100%; min-block-size:0; grid-template-rows:minmax(0,1fr) auto; gap:var(--aui-space-2, 8px); }
+.customize { grid-template-rows:auto minmax(0,1fr); }
+.settings { display:grid; align-content:start; gap:var(--aui-space-2, 8px); min-block-size:0; }
+.details-editor { display:grid; align-content:start; gap:var(--aui-space-2, 8px); }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--aui-space-2, 8px); }
+
+/* ---------------------------------------------------------------------------
+   The sheet.
+
+   What the customer is looking at is the file they are about to export, so
+   the preview is drawn as that file's page: white paper on the surface behind
+   it, the page's own margins, the running head the .docx carries, the title
+   block in the Office palette the renderer uses, and the section's paragraphs
+   flowing underneath. The palette (`--aui-series-1`, `--aui-text`,
+   `--aui-text-soft`, `--aui-surface-soft`, `--aui-line-hairline`,
+   `--aui-surface-raised`) is pinned inline on `.paper` from
+   OFFICE_DOCUMENT_THEMES, so the sheet reads the same on every host theme;
+   only the chrome around it takes the host's tokens. The page edge, the
+   running-head rule and the table's row lines are ornament, so they sit on
+   the hairline rung of the boundary ladder (WCAG 1.4.11 exempts it); the
+   palette's line colour is pinned to that token, not to line-subtle.
+
+   `.sheet` is the scroll box, bounded in block size so a long section is
+   reached by scrolling the page rather than by growing the card past what a
+   conversation column can hold. On a canvas the bound is lifted.
+   --------------------------------------------------------------------------- */
+.sheet { min-block-size:0; min-inline-size:0; max-block-size:26rem; overflow:auto; overscroll-behavior:contain; padding:var(--aui-space-2, 8px); background:var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); border-radius:var(--aui-radius-sm, 4px); }
+.paper { box-sizing:border-box; display:flex; flex-direction:column; gap:var(--aui-space-1, 4px); min-block-size:max(100%, 14rem); padding:var(--aui-space-4, 16px) var(--aui-space-5, 24px); color:var(--aui-text, #f7f9fc); background:var(--aui-surface-raised, #0b1521); border:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); box-shadow:var(--aui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38)); font-size:var(--aui-fs-caption, 14px); line-height:var(--aui-leading-relaxed, 1.6); }
+.paper.presentation { aspect-ratio:16/9; min-block-size:0; border-top:var(--aui-space-1, 4px) solid var(--aui-series-1, #3987e5); }
+.paper.title { justify-content:center; min-block-size:18rem; }
+.paper.presentation.title { min-block-size:0; }
+.running-head { display:flex; justify-content:space-between; gap:var(--aui-space-2, 8px); margin-block-end:var(--aui-space-3, 12px); padding-block-end:var(--aui-space-1, 4px); border-block-end:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); color:var(--aui-text-soft, #b9c5d2); font-size:var(--aui-fs-eyebrow, calc(clamp(10px, 0.12vw + 8.6px, 11.5px) * var(--aui-text-scale, 1))); letter-spacing:var(--aui-tracking-wide, 0.08em); text-transform:uppercase; }
+.running-head span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.title-page,.title-block { display:grid; gap:var(--aui-space-1, 4px); }
+.title-block { margin-block-end:var(--aui-space-3, 12px); padding:var(--aui-space-3, 12px) var(--aui-space-3, 12px); background:var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); border-inline-start:var(--aui-space-1, 4px) solid var(--aui-series-1, #3987e5); }
+.eyebrow { display:block; color:var(--aui-series-1, #3987e5); font-size:var(--aui-fs-eyebrow, calc(clamp(10px, 0.12vw + 8.6px, 11.5px) * var(--aui-text-scale, 1))); font-weight:var(--aui-weight-eyebrow, 800); letter-spacing:var(--aui-tracking-wide, 0.08em); text-transform:uppercase; }
+.document-title { display:block; font-size:var(--aui-fs-heading, 28px); font-weight:var(--aui-weight-strong, 650); line-height:var(--aui-leading-tight, 1.2); overflow-wrap:anywhere; }
+.title-page .document-title { font-size:var(--aui-fs-display, 40px); }
+.subtitle { display:block; color:var(--aui-text-soft, #b9c5d2); font-size:var(--aui-fs-body, 16px); line-height:var(--aui-leading-snug, 1.3); overflow-wrap:anywhere; }
+.rule { inline-size:100%; margin:var(--aui-space-3, 12px) 0; border:0; border-block-start:2px solid var(--aui-series-1, #3987e5); }
+.prepared-for,.organization { display:block; color:var(--aui-text-soft, #b9c5d2); overflow-wrap:anywhere; }
+/* The title block sits on the palette's surface wash, where the muted tone
+   lands at 4.3:1 (axe, executive palette); the audience and organization
+   lines take the full text colour there. On the white title page the muted
+   tone clears 4.5:1 and stays. */
+.title-block .subtitle,.title-block .prepared-for,.title-block .organization { color:var(--aui-text, #f7f9fc); }
+.section-title { display:block; margin-block-end:var(--aui-space-1, 4px); color:var(--aui-series-1, #3987e5); font-size:var(--aui-fs-body, 16px); font-weight:var(--aui-weight-strong, 650); line-height:var(--aui-leading-snug, 1.3); overflow-wrap:anywhere; }
+.page-body { display:flex; flex-direction:column; flex:1; min-block-size:0; gap:var(--aui-space-1, 4px); }
+.page-content { min-block-size:0; }
+.paper p { margin:0 0 var(--aui-space-2, 8px); white-space:pre-wrap; overflow-wrap:anywhere; }
+.paper p:last-child { margin-block-end:0; }
+.paper .more { color:var(--aui-text-soft, #b9c5d2); font-size:var(--aui-fs-eyebrow, calc(clamp(10px, 0.12vw + 8.6px, 11.5px) * var(--aui-text-scale, 1))); }
+.paper table { inline-size:100%; border-collapse:collapse; font-size:var(--aui-fs-caption, 14px); }
+.paper th { text-align:start; padding:var(--aui-space-1, 4px) var(--aui-space-2, 8px); color:var(--aui-surface-raised, #0b1521); background:var(--aui-series-1, #3987e5); font-weight:var(--aui-weight-strong, 650); }
+.paper td { padding:var(--aui-space-1, 4px) var(--aui-space-2, 8px); border-block-end:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); overflow-wrap:anywhere; }
+.paper tbody tr:nth-child(odd) td { background:var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); }
+.pager { display:flex; justify-content:space-between; align-items:center; gap:var(--aui-space-1, 4px); }
+.pager>span { white-space:nowrap; }
+label { display:grid; gap:var(--aui-space-1, 4px); min-inline-size:0; }
+aui-select { min-inline-size:0; }
+.checks { display:flex; align-items:center; flex-wrap:wrap; gap:var(--aui-space-3, 12px); }
+.checks label { display:flex; align-items:center; gap:var(--aui-space-1, 4px); }
+input:not([type=checkbox]),textarea { box-sizing:border-box; width:100%; min-inline-size:0; font:inherit; color:inherit; background:var(--aui-surface-raised, #0b1521); padding:var(--aui-space-1, 4px) var(--aui-space-2, 8px); border:1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius:var(--aui-radius-sm, 4px); }
+input:focus-visible,textarea:focus-visible { outline:var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0)); outline-offset:var(--aui-focus-offset, 2px); }
+textarea { resize:none; min-block-size:0; }
+.content-editor { display:grid; block-size:100%; grid-template-rows:auto auto minmax(0,1fr) auto; gap:var(--aui-space-1, 4px); }
+.table-scroll { overflow:auto; min-inline-size:0; min-block-size:0; }
+.table-editor table { width:100%; border-collapse:collapse; }
+.table-editor th,.table-editor td { text-align:start; padding:var(--aui-space-1, 4px); }
+.table-scroll td input { min-inline-size:7rem; }
+.placeholder { min-block-size:20rem; }
+@container(max-width:34rem) {
+  .root { grid-template-columns:minmax(0,1fr); }
+  footer, .actions { flex-wrap:wrap; }
+  header p { display:none; }
+  .body.editing { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(5.5rem,42%) minmax(0,1fr); }
+  .live-preview .pager { display:none; }
+  /* Beside an editor at phone width the sheet has the top 42% of the card:
+     the page fills exactly that, its paragraphs scroll inside it, and the
+     chrome the file carries (running head, rule, and -- while a section is
+     being typed -- the title block) steps aside for the words being edited. */
+  .live-preview .sheet { box-sizing:border-box; block-size:100%; max-block-size:100%; padding:var(--aui-space-1, 4px); overflow:hidden; }
+  .live-preview .paper { block-size:100%; min-block-size:0; padding:var(--aui-space-2, 8px) var(--aui-space-3, 12px); overflow:hidden; }
+  .live-preview .page-content { flex:1; min-block-size:0; overflow:auto; }
+  .live-preview .page-body { min-block-size:0; }
+  .live-preview .title-block { margin-block-end:var(--aui-space-1, 4px); padding:var(--aui-space-1, 4px) var(--aui-space-2, 8px); }
+  .live-preview .running-head,.live-preview .rule,.live-preview.content-focus .title-block { display:none; }
+  .customize,.settings { gap:var(--aui-space-1, 4px); }
+  .inspector { padding-inline-start:0; padding-block-start:var(--aui-space-1, 4px); border-inline-start:0; border-block-start:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); }
+}
+
+/* ---------------------------------------------------------------------------
+   On a canvas.
+
+   Inline, `.root` sits on a 20rem floor inside whatever column a conversation
+   gives it, and grows only as far as that column allows. On a canvas it takes
+   the full height it was handed instead, which is the whole point of asking
+   for one. The card's border and radius go with it: on a canvas this IS the
+   surface, and an outline drawn around the whole viewport reads as a window
+   inside a window. The sheet's block bound goes with them: the canvas is the
+   room the page was asking for.
+   --------------------------------------------------------------------------- */
+:host([display-mode='fullscreen']) { block-size:100%; }
+:host([display-mode='fullscreen']) .root { block-size:100%; margin-inline:0; border:0; border-radius:0; background:transparent; }
+:host([display-mode='fullscreen']) .sheet { max-block-size:none; }

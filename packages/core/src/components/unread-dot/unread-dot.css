@@ -1,0 +1,94 @@
+/* Absolutely positioned, so that appearing and disappearing costs the thing it
+   marks exactly nothing. An indicator laid out in flow would widen its row the
+   moment a message arrived, and every row after it would shift while someone
+   was reading — the twitch this catalog's house style exists to remove.
+
+   The consumer gives the thing being marked `position: relative`; these insets
+   pin the dot to its top inline-end corner and are overridable from outside,
+   because `:host` loses to any rule the consumer writes. */
+:host {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.root {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--aui-space-4, 16px);
+  block-size: var(--aui-space-4, 16px);
+  padding-inline: var(--aui-space-1, 4px);
+  color: var(--aui-color-on-primary, #000000);
+  background: var(--aui-color-primary, #3dd6d0);
+  /* --aui-radius-full is the rung that means "however round this box has to
+     be to be a capsule", so the mark no longer borrows --aui-space-4 to say
+     it. That stand-in passed every guard -- it is a --aui-* var with a
+     fallback -- while being a SPACING token in a radius slot, which also made
+     the shape of a dot follow --aui-density. CSS reduces an over-large
+     radius proportionally, so this one value is a capsule at two digits and an
+     exact circle at the bare-dot size below. */
+  border-radius: var(--aui-radius-full, 9999px);
+  font-weight: var(--aui-weight-strong, 650);
+  /* Tabular figures so 8 -> 9 -> 9+ does not change the mark's width. */
+  font-variant-numeric: tabular-nums;
+  line-height: var(--aui-leading-tight, 1.2);
+  unicode-bidi: isolate;
+  /* A hairline ring, so the mark stays legible sitting on top of a glyph
+     rather than melting into it. */
+  box-shadow: var(--aui-shadow-ring, 0 0 0 1px var(--aui-line-strong, rgba(255, 255, 255, 0.50)));
+}
+
+.count {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* No number to show: a small round dot, and the accessible label doing all of
+   the talking. Nothing else about the mark changes. */
+.root[data-bare] {
+  min-inline-size: var(--aui-space-2, 8px);
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  padding-inline: 0;
+}
+
+/* The loading silhouette is laid over the real mark (`reservesReadyBox`), so
+   it is the mark's size already; the same over-large radius makes it the same
+   capsule, and an exact circle at the bare-dot size. */
+.sk-line {
+  /* The same pill rung, which at this square box is an exact circle. */
+  border-radius: var(--aui-radius-full, 9999px);
+}
+
+/* Forced-colors can discard both the fill and the shadow ring, leaving a
+   content-free bare mark with no pixels at all. Use system colours and a real
+   border here: the circle/capsule outline survives even when backgrounds are
+   suppressed, while a numbered mark keeps a system-colour text value. */
+@media (forced-colors: active) {
+  .root {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: Canvas;
+    border: var(--aui-border-width-hairline, 1px) solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+/* An unread dot is not focusable, but a host may wrap one in something that
+   is, and ::part(root) is a legitimate place to hang a ring. Scoped to
+   :focus-visible so the ring never appears on a mouse press — which reads as a
+   bug and trains people to delete focus styling altogether.
+
+   Note for anyone editing this file: the guard in tools/guards/keyboard.test.ts
+   scans the stylesheet that reaches the shadow root, comments included, so
+   naming the unscoped pseudo-class even in prose fails it. Say "unscoped". */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}

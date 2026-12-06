@@ -1,0 +1,15 @@
+{
+  "capturedAt": "2026-12-06T01:57:44.212Z",
+  "width": 800,
+  "height": 500,
+  "digests": {
+    "prototype-notes-list-before.png": "87284d552dbec7031072cb99f638cb198ca4b96cc7c1de04ffbed62976ec4a94",
+    "prototype-notes-list-after.png": "8a1c49df36edae2eef9075df50131f552d7471948214c87e1de4131b24a5152d",
+    "prototype-notes-detail-before.png": "32219a22a3e4793839258a3ba2c03fe5062a66e98e2bc779bd6665c0e0c46a70",
+    "prototype-notes-detail-after.png": "3b8a61498bb17a6a5b990116999154480a2a893952aa16f13b111efb8e3a80c1",
+    "prototype-trail-waypoint-before.png": "76962dbc3f0fd8e819ae013694d3d31cc58cd8f1fa522166fccd2d77a7cdf0d7",
+    "prototype-trail-waypoint-after.png": "6ae034ffd0d1a29916f9c929356039abf5f464375f143eca5716ab678ef0f1f5",
+    "prototype-trail-objective-before.png": "6f51a2aee9f0fad73e18891675682b16a433c75852bb239b281761eed5256bde",
+    "prototype-trail-objective-after.png": "9b99a582047806b63dc851e32c10682b6a30af73f16c4df2bda9d0eb49344395"
+  }
+}

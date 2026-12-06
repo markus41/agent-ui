@@ -1,0 +1,30 @@
+:host { display: block; font-family: var(--aui-font-sans, system-ui); font-size: var(--aui-fs-body, 16px); color: var(--aui-text, #f7f9fc); }
+.root { display: grid; gap: var(--aui-space-3, 12px); padding: var(--aui-space-4, 16px); border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius: var(--aui-radius-lg, 14px); background: var(--aui-surface-raised, #0b1521); overflow-wrap: anywhere; }
+.root[data-importance='urgent'] { border-inline-start: var(--aui-border-width-thick, 4px) solid var(--aui-color-danger, #ea8270); }
+.root[data-importance='high'] { border-inline-start: var(--aui-border-width-thick, 4px) solid var(--aui-color-warning, #f2b544); }
+.destination ol { display: flex; flex-wrap: wrap; gap: var(--aui-space-1, 4px); margin: 0; padding: 0; list-style: none; color: var(--aui-text-muted, #7f91a5); font-size: var(--aui-fs-caption, 14px); overflow-wrap: anywhere; }
+.destination li + li::before { content: '\203A'; margin-inline-end: var(--aui-space-1, 4px); }
+.destination li[aria-current] { color: var(--aui-text-soft, #b9c5d2); font-weight: var(--aui-weight-medium, 500); }
+.post { display: flex; align-items: flex-start; gap: var(--aui-space-3, 12px); }
+.avatar { flex: none; }
+.content { display: grid; flex: 1 1 auto; gap: var(--aui-space-2, 8px); min-inline-size: 0; }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--aui-space-2, 8px); }
+.author { font-weight: var(--aui-weight-strong, 650); overflow-wrap: anywhere; }
+.importance { padding: 0 var(--aui-space-2, 8px); border: var(--aui-border-width-hairline, 1px) solid currentColor; border-radius: var(--aui-radius-full, 9999px); font-size: var(--aui-fs-caption, 14px); font-weight: var(--aui-weight-medium, 500); }
+.importance[data-importance='high'] { color: var(--aui-color-warning-text, #f2b544); }
+.importance[data-importance='urgent'] { color: var(--aui-color-danger, #ea8270); }
+.reply-to { display: grid; gap: var(--aui-space-1, 4px); margin: 0; padding-inline-start: var(--aui-space-3, 12px); border-inline-start: var(--aui-border-width-thick, 4px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); overflow-wrap: anywhere; }
+.reply-author { font-weight: var(--aui-weight-medium, 500); }
+.subject { margin: 0; font-weight: var(--aui-weight-strong, 650); overflow-wrap: anywhere; }
+.body { margin: 0; line-height: var(--aui-leading-normal, 1.5); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mention { padding: 0 var(--aui-space-1, 4px); border-radius: var(--aui-radius-sm, 4px); background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10)); color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0)); font-weight: var(--aui-weight-medium, 500); white-space: normal; }
+.attachments { display: grid; gap: var(--aui-space-2, 8px); margin: 0; padding: 0; list-style: none; }
+.blocked { margin: 0; color: var(--aui-color-danger, #ea8270); font-size: var(--aui-fs-caption, 14px); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--aui-space-2, 8px); }
+button { min-block-size: var(--aui-space-6, 32px); padding: 0 var(--aui-space-3, 12px); border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius: var(--aui-radius-md, 10px); background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); color: var(--aui-text, #f7f9fc); font: inherit; font-weight: var(--aui-weight-medium, 500); cursor: var(--aui-cursor-button, pointer); transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)); }
+button:hover { background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10)); }
+button.primary { border-color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0)); color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0)); }
+button:focus-visible { outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0)); outline-offset: var(--aui-focus-offset, 2px); }
+button:disabled { cursor: var(--aui-cursor-disabled, not-allowed); opacity: var(--aui-opacity-disabled, 0.4); }
+button:disabled:hover { background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

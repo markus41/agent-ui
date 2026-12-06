@@ -1,0 +1,108 @@
+{
+  "$comment": "The dojo's 'paste an A2UI payload' surface needs a known-good sample (2026-09-02-agent-workbench-lanes.md, L5). Production-line v0.9 lifecycle: createSurface, then a data update, then the components that reference the data model by path, mirroring the exact shape packages/a2ui/src/protocol.test.ts already proves parseA2UIMessage accepts. Each entry in 'expected' is the A2UIProtocolParseResult for the message at the same index, computed by actually calling parseA2UIMessage (packages/a2ui/src/protocol.ts:317) with its default accepted versions, never hand-derived.",
+  "name": "create-surface-with-data",
+  "layer": "parse",
+  "description": "A v0.9 surface is created, its data model is set, then components referencing that data by path are attached — three separate messages, each parsed independently.",
+  "messages": [
+    {
+      "version": "v0.9",
+      "createSurface": {
+        "surfaceId": "expense-review",
+        "catalogId": "aui://agent-ui/v1",
+        "theme": {
+          "density": "compact"
+        }
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateDataModel": {
+        "surfaceId": "expense-review",
+        "path": "/summary",
+        "value": "3 receipts pending review"
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "expense-review",
+        "components": [
+          {
+            "id": "root",
+            "component": "Panel",
+            "children": [
+              "summary"
+            ],
+            "label": "Expense Review"
+          },
+          {
+            "id": "summary",
+            "component": "Text",
+            "text": {
+              "path": "/summary"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expected": [
+    {
+      "success": true,
+      "operation": {
+        "kind": "create",
+        "version": "v0.9",
+        "surfaceId": "expense-review",
+        "catalog": "aui://agent-ui/v1",
+        "sendData": false,
+        "theme": {
+          "density": "compact"
+        },
+        "nodes": [],
+        "data": {}
+      }
+    },
+    {
+      "success": true,
+      "operation": {
+        "kind": "data",
+        "version": "v0.9",
+        "surfaceId": "expense-review",
+        "path": "/summary",
+        "delete": false,
+        "value": "3 receipts pending review"
+      }
+    },
+    {
+      "success": true,
+      "operation": {
+        "kind": "nodes",
+        "version": "v0.9",
+        "surfaceId": "expense-review",
+        "nodes": [
+          {
+            "id": "root",
+            "type": "Panel",
+            "children": [
+              "summary"
+            ],
+            "slots": {},
+            "props": {
+              "label": "Expense Review"
+            }
+          },
+          {
+            "id": "summary",
+            "type": "Text",
+            "slots": {},
+            "props": {
+              "text": {
+                "path": "/summary"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

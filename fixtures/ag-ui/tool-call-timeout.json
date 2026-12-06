@@ -1,0 +1,71 @@
+{
+  "$comment": "Wave-1 scenario 'tool timeout' (2026-09-02-agent-workbench-lanes.md, L5). AG-UI has no dedicated timeout event: a host that gives up on a tool call reports it the same way any other failed run does, with RUN_ERROR after the call ended but before a result ever arrived. This fixture proves the reducer leaves the tool call parked at 'waiting' rather than inventing a synthetic result. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "tool-call-timeout",
+  "description": "A tool call ends its argument stream but never receives TOOL_CALL_RESULT before the host reports RUN_ERROR for the timeout.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-tool",
+      "runId": "run-tool-timeout",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "generate_report"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"range\":\"q3\"}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "RUN_ERROR",
+      "message": "Tool call \"call-1\" timed out after 30000ms.",
+      "code": "TOOL_TIMEOUT",
+      "timestamp": 6
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "error",
+    "messages": [],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "generate_report",
+        "argumentsText": "{\"range\":\"q3\"}",
+        "status": "waiting",
+        "arguments": {
+          "range": "q3"
+        }
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 5,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-tool",
+    "runId": "run-tool-timeout",
+    "startedAt": 1,
+    "finishedAt": 6,
+    "error": {
+      "message": "Tool call \"call-1\" timed out after 30000ms.",
+      "code": "TOOL_TIMEOUT"
+    }
+  }
+}

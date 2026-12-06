@@ -1,0 +1,44 @@
+.storyboard-collection { display: grid; gap: var(--aui-space-3); padding-block-end: var(--aui-space-6); }
+.storyboard-workspace {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  align-items: start;
+  gap: var(--aui-space-4);
+}
+.story-step-list ol { display: grid; gap: var(--aui-space-2); padding: 0; margin-block: var(--aui-space-2) 0; list-style: none; }
+.story-step-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr);
+  gap: var(--aui-space-2);
+  align-items: center;
+  inline-size: 100%;
+  padding: var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  text-align: start;
+}
+.story-step-list button[aria-current="step"] { border-color: var(--aui-focus-ring); background: var(--aui-surface-strong); }
+.story-step-label { display: grid; gap: var(--aui-space-1); }
+.story-step-label span { font-size: var(--aui-fs-caption); color: var(--aui-text-soft); }
+.story-stage-heading, .story-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--aui-space-2); }
+.story-stage-heading p { margin-block-start: var(--aui-space-1); }
+.story-review-notes { display: grid; gap: var(--aui-space-2); margin-block: var(--aui-space-4); }
+.story-review-notes blockquote { margin: 0; color: var(--aui-text-soft); }
+.story-review-notes aui-decision-card { display: block; }
+.story-review-notes summary { min-block-size: 44px; align-content: center; cursor: pointer; }
+.story-review-notes ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--aui-space-2); padding: 0; margin: 0; list-style: none; }
+.story-review-notes li { display: grid; align-content: start; gap: var(--aui-space-1); border: 1px solid var(--aui-line-subtle); border-radius: var(--aui-radius-sm); padding: var(--aui-space-2); overflow-wrap: anywhere; }
+
+@media (max-width: 52rem) {
+  .storyboard-workspace { grid-template-columns: minmax(0, 1fr); }
+  .story-step-list ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .story-step-list button { grid-template-columns: minmax(0, 1fr); min-block-size: 100%; align-content: start; }
+}
+@media (max-width: 39rem) {
+  .storyboard-collection .capture-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storyboard-collection { scroll-behavior: auto; }
+}

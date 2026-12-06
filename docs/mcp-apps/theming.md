@@ -1,0 +1,94 @@
+# Theming under a host
+
+A widget looks like the host it is embedded in, not like a Agent UI Kit page. The
+host sends its theme and style variables in host context; the widget applies
+them to the surface; the tokens adapter maps them to `--aui-*` tokens with
+the Agent UI Kit value as fallback. Component CSS never learns any of this.
+
+## What the widget applies
+
+| Host context field | Applied as |
+|---|---|
+| `theme` | `data-theme="light\|dark"` on `aui-surface-shell`. |
+| `styles.variables` | Inline custom properties on the shell. Only names matching `--[a-z0-9-]{1,128}` pass the parser; every other key is dropped. The wire replaces the set wholesale, so a variable the host stops sending is removed, never left stale. |
+| `styles.css.fonts` | One owned `<style data-aui-host-fonts>` in the document head, replaced in place. `@font-face` does not cross a shadow boundary, so this is the only level it can live at. |
+| `displayMode` | The `display-mode` attribute, which the shell reflects as `data-display-mode`. |
+| `safeAreaInsets` | Inline padding on the shell, only in `fullscreen` and `pip`; inline is laid out by the host page around the frame. |
+| `containerDimensions` | `height`/`width` on the root element when fixed, `max-*` when bounded, nothing when omitted. |
+| `deviceCapabilities.touch`, `.hover` | `data-touch`, `data-hover` on the shell. |
+
+The full field list is on [Host context](host-context.md).
+
+## The adapter
+
+`@markus41/agent-ui-tokens/adapters/mcp-apps.css` is scoped to
+`[data-host='mcp-apps']`, which the built document sets on the shell, and
+reads only the spec's standardized `McpUiStyleVariableKey` names. The
+complete name set is checked in at `fixtures/mcp-apps/style-variable-keys.json`
+and the adapters guard fails if the stylesheet reads outside it. Every
+mapping carries the contract's own fallback, byte-identical to
+`TOKEN_DEFAULTS`, so a host that passes some variables and not others
+degrades to the Agent UI Kit value rather than to nothing.
+
+| Host variable (spec) | `--aui-*` token | Note |
+|---|---|---|
+| `--color-background-primary`, `-secondary` | `--aui-surface-base`, `-raised` | |
+| `--color-text-primary`, `-secondary`, `-tertiary` | `--aui-text`, `-soft`, `-muted` | |
+| `--color-border-primary`, `-secondary` | `--aui-line-subtle`, `-strong` | |
+| `--color-ring-primary` | `--aui-focus-ring` | |
+| `--color-background-{success,danger,warning,info}` | `--aui-color-{success,danger,warning,info}` | Fill roles map to fill roles. |
+| `--color-text-warning` | `--aui-color-warning-text` | The one contract token with its own legible-text role; the other `--color-text-*` roles already clear AA as text. |
+| `--font-sans`, `--font-mono` | `--aui-font-sans`, `--aui-font-mono` | Full fallback stacks preserved. |
+| `--font-weight-normal`, `-medium`, `-semibold` | `--aui-weight-regular`, `-medium`, `-strong` | |
+| `--font-text-xs\|sm\|md\|lg-size` | `--aui-fs-eyebrow\|caption\|body\|title` | Wrapped in `calc(… * var(--aui-text-scale, 1))` so the personalization axis keeps applying under a host. |
+| `--font-heading-md-size` | `--aui-fs-display` | Same multiplier; the mid heading step, because a widget is embedded chrome, not a page. |
+| `--border-radius-sm\|md\|lg` | `--aui-radius-sm\|md\|lg` | |
+| `--border-width-regular` | `--aui-border-width-hairline` | |
+| `--shadow-sm\|md\|lg` | `--aui-shadow-sm\|md\|lg` | |
+
+## What the recorded fixtures prove (U-100)
+
+`packages/mcp-apps/src/host-style-variables.fixture.test.ts` is manifest-driven
+over the three fixtures below: for each, it proves `styles.variables` survives
+parsing of both the `ui/initialize` result and a `ui/notifications/host-context-changed`
+notification, that `McpAppBridge.hostContext.styles.variables` reflects the
+merged current values afterward (including a wholesale-replace override), and
+cross-checks every variable name each fixture sends against this adapter.
+
+Every variable the three fixtures send is mapped by the table above, with one
+documented exception:
+
+| Fixture variable | Why it's not mapped |
+|---|---|
+| `--aui-surface` (installer fixture) | Not a standardized `McpUiStyleVariableKey`; `--aui-*` is the adapter's *output* namespace, not a name it reads from a host, so there is nothing to map it onto. |
+
+Conversely, ten variables this adapter reads (`--color-background-{success,
+danger,warning,info}`, `--color-text-warning`, `--font-text-{xs,sm,md,lg}-size`,
+`--font-heading-md-size`) are not sent by any of the three fixtures. Each is
+still standardized (checked against `fixtures/mcp-apps/style-variable-keys.json`,
+the spec's own `McpUiStyleVariableKey` union) — no fixture host happens to
+send them, but a conformant host is free to.
+
+## What a host cannot do
+
+A host cannot reach past the token layer. Style variables become custom
+properties and nothing else, so `display`, `position` or any other
+property name is dropped at the parser. A host that sends no variables at all
+gets the Agent UI Kit theme for the `data-theme` it declared.
+
+## Three hosts, recorded
+
+`fixtures/mcp-apps/` holds the host context each known host sends, parsed by
+the test suite on every gate:
+
+| Fixture | Host |
+|---|---|
+| `installer-host-context.json` | Desktop host |
+| `claude-desktop-host-context.json` | Claude Desktop |
+| `openai-host-context.json` | ChatGPT |
+
+## Related
+
+- [Host context](host-context.md) — every field, not only the visual ones.
+- [Tokens: adapters](../tokens/adapters.md) — the adapter pattern for every host, not only this one.
+- [Security](security.md#style-variables) — why the name filter exists.

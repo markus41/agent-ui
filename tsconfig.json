@@ -1,0 +1,26 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/tokens"
+    },
+    {
+      "path": "./packages/mcp-apps"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/ag-ui"
+    },
+    {
+      "path": "./packages/a2ui"
+    },
+    {
+      "path": "./tools"
+    },
+    {
+      "path": "./tsconfig.tooling.json"
+    }
+  ]
+}

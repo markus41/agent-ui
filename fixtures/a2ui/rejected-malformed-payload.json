@@ -1,0 +1,26 @@
+{
+  "$comment": "The dojo's 'paste an A2UI payload' surface needs a known-bad sample too, to show the error state honestly rather than only ever demonstrating success (2026-09-02-agent-workbench-lanes.md, L5). The malformed message is the exact shape packages/a2ui/src/protocol.test.ts already proves is rejected: a deleteSurface envelope carrying an extra field the strict v0.9 schema does not declare. 'expected' is the A2UIProtocolParseResult computed by actually calling parseA2UIMessage (packages/a2ui/src/protocol.ts:317), never hand-derived, so the exact zod-sourced problem text stays honest to what the real parser reports.",
+  "name": "rejected-malformed-payload",
+  "layer": "parse",
+  "description": "A deleteSurface message carries an extra, undeclared field; the strict v0.9 schema rejects the whole envelope rather than silently ignoring the unknown key.",
+  "messages": [
+    {
+      "version": "v0.9",
+      "deleteSurface": {
+        "surfaceId": "expense-review",
+        "unexpected": true
+      }
+    }
+  ],
+  "expected": [
+    {
+      "success": false,
+      "problems": [
+        {
+          "path": "/deleteSurface",
+          "message": "Unrecognized key(s) in object: 'unexpected'"
+        }
+      ]
+    }
+  ]
+}

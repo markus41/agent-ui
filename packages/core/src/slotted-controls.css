@@ -1,0 +1,45 @@
+.actions ::slotted(:is(button, a)) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aui-space-2, 8px);
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-2, 8px));
+  padding-block: var(--aui-space-2, 8px);
+  padding-inline: var(--aui-space-4, 16px);
+  margin: 0;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-snug, 1.3);
+  text-decoration: none;
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-button, pointer);
+  transition:
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.actions ::slotted(:is(button, a):hover) {
+  background: var(--aui-state-hover, rgba(255, 255, 255, 0.06));
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.actions ::slotted(:is(button, a):active) {
+  background: var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+}
+
+.actions ::slotted(:is(button, a):focus-visible) {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.actions ::slotted(button:disabled) {
+  opacity: var(--aui-opacity-disabled, 0.4);
+  cursor: not-allowed;
+}

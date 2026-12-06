@@ -1,0 +1,52 @@
+{
+  "name": "@markus41/agent-ui-ag-ui",
+  "version": "0.13.2",
+  "description": "Protocol-isolated AG-UI event validation and deterministic host state.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/markus41/agent-ui#readme",
+  "bugs": {
+    "url": "https://github.com/markus41/agent-ui/issues"
+  },
+  "keywords": [
+    "agent-ui",
+    "ag-ui",
+    "agents",
+    "streaming",
+    "state-management"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./effect-stream": {
+      "types": "./dist/effect-stream.d.ts",
+      "import": "./dist/effect-stream.js"
+    }
+  },
+  "dependencies": {
+    "@ag-ui/core": "1.0.5",
+    "effect": "4.1.7",
+    "zod": "^3.23.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus41/agent-ui.git",
+    "directory": "packages/ag-ui"
+  }
+}

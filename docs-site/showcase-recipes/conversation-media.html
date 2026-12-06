@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capture a voice note · Agent UI Kit</title>
+  <script src="../assets/example-theme.js"></script>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./recipes.css">
+  <script type="module" src="./recipe.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="chrome"><nav class="shell" aria-label="Example navigation"><a href="../../index.html">Agent UI Kit</a><a href="../recipes/">Working examples</a></nav></header>
+  <main class="shell" id="content" tabindex="-1">
+    <h1>Capture a voice note</h1>
+    <p class="lead">Review a spoken shift note, then answer one question to complete the handoff.</p>
+    <div class="handoff-layout">
+      <section class="handoff-main" aria-labelledby="voice-heading">
+        <h2 id="voice-heading">Shift note</h2>
+        <label for="voice-source">Audio source</label>
+        <select id="voice-source">
+          <option value="sample">Fictional sample</option>
+          <option value="microphone">My microphone</option>
+        </select>
+        <p class="muted" id="voice-help">The sample uses a prerecorded clip. Microphone audio stays on this page and can be played back here.</p>
+        <div class="handoff-actions">
+          <button id="voice-record" class="primary" type="button">Start recording</button>
+          <button id="voice-hold" type="button" aria-describedby="voice-help">Hold to talk</button>
+          <button id="voice-reset" type="button" hidden>Discard recording</button>
+        </div>
+        <p id="voice-status" role="status"></p>
+        <div id="voice-draft" class="voice-draft" hidden>
+          <label for="voice-text">Transcript draft</label>
+          <textarea id="voice-text" rows="4"></textarea>
+          <div class="handoff-actions">
+            <button id="voice-save" type="button">Save draft</button>
+            <button id="voice-start-run" type="button">Draft handoff</button>
+          </div>
+        </div>
+        <aui-audio-playback label="Voice note" state="empty"></aui-audio-playback>
+        <audio id="voice-audio" preload="metadata"></audio>
+        <details class="inspect">
+          <summary>Try a transcription failure</summary>
+          <p>Run the next sample with an interrupted transcription to try recovery.</p>
+          <label><input id="voice-fault" type="checkbox"> Interrupt next sample</label>
+        </details>
+      </section>
+      <aside class="handoff-support" aria-label="Run preview">
+        <section class="voice-run" aria-labelledby="voice-run-heading">
+          <h2 id="voice-run-heading" tabindex="-1">Handoff run</h2>
+          <p id="voice-run-status" class="muted" role="status">Save a transcript draft and start a handoff.</p>
+          <div id="voice-run-content"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

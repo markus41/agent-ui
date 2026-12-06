@@ -1,0 +1,159 @@
+/* ---------------------------------------------------------------------------
+   The seam between two panes, and the grab target sitting in it.
+
+   The LAYOUT footprint and the HIT target are deliberately different sizes.
+   The seam is 5px, because a permanently visible bar between two panes reads
+   as a border a person is not meant to touch — but 5px is a cruel pointer
+   target, and it is the whole control. So the host keeps the 5px box the
+   layout reserves and `.root` overhangs it by 3px into each pane, giving an
+   11px target that costs the layout nothing. Both numbers are structural
+   constants sized against a pointer, not rhythm sized against the type, which
+   is why neither is a space token.
+
+   The overhang is why `z-index` is here at all: without it the pane content
+   either side paints over the 3px that overhangs, and the extra target exists
+   in the box model and nowhere a pointer can reach it.
+   --------------------------------------------------------------------------- */
+
+:host {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  inline-size: 5px;
+  flex: 0 0 auto;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -3px;
+  z-index: var(--aui-z-raised, 10);
+  cursor: var(--aui-cursor-slider, ew-resize);
+  /* The drag is pointer-driven. Letting the browser scroll or pan from this
+     element instead cancels the gesture on a touch or pen device — which is
+     the entire interaction, not a rough edge of it. */
+  touch-action: none;
+}
+
+/* Suppressed only while a drag is live. A permanent `user-select: none` would
+   also stop a person selecting text they double-clicked near the seam, and the
+   double-click here is a reset, not a selection. */
+:host([data-dragging]) .root {
+  user-select: none;
+}
+
+/* ---------------------------------------------------------------------------
+   The grip: the 2px line a person actually sees, centred in the seam.
+
+   TWO THINGS, not one, and the earlier version of this file conflated them.
+
+   The SEAM is structure: two adjacent panes need a visible edge whether or not
+   anything can be dragged, and without one they read as text floating in the
+   same box -- which is exactly how SplitShell rendered in the 2026-08-19
+   contact sheet, with no boundary at all between its panes.
+
+   The GRIP is control emphasis, and the original reasoning for hiding it holds:
+   an accent-coloured bar painted at rest does read as decoration, and a reader
+   should not have to learn that this particular rule is a control.
+
+   So the seam is always drawn, in the same subtle line every other boundary in
+   the library uses -- it reads as a rule because it IS one -- and the accent
+   arrives on approach, which is the affordance the original comment wanted.
+
+   The hover-only version also had no affordance at all on touch, where the
+   hover state never fires and the drag is the primary way to resize.
+   --------------------------------------------------------------------------- */
+.grip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: var(--aui-border-width-thin, 2px);
+  transform: translateX(-50%);
+  background: var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.root:hover .grip {
+  background: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 40%, transparent);
+}
+
+:host([data-dragging]) .grip,
+.root:focus-visible .grip {
+  background: var(--aui-color-primary, #3dd6d0);
+}
+
+/* Drawn INSIDE the seam: a 5px element with an outset ring paints the ring
+   over the pane content either side of it, so the one control whose focus you
+   most need to see is the one whose ring lands somewhere else. */
+.root:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: calc(var(--aui-focus-offset, 2px) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grip {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The designed states. A handle in any of them is not a seam: it has no pane
+   to sit between, so it renders as words rather than as a 5px sliver nobody
+   can read.
+   --------------------------------------------------------------------------- */
+:host([state]:not([state='ready'])) {
+  position: static;
+  inline-size: auto;
+}
+
+/* The minus and plus buttons are the no-drag path. A primary pointer that
+   cannot hover gets them permanently; a mouse-led layout gets them only while
+   the seam is pointed at or holds focus, so an idle split stays clean. */
+.step-controls {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  z-index: var(--aui-z-raised, 10);
+  display: grid;
+  gap: var(--aui-space-1, 4px);
+}
+
+@media (hover: hover) {
+  :host(:not(:hover):not(:focus-within)) .step-controls {
+    visibility: hidden;
+  }
+}
+
+:host(:dir(rtl)) .step-controls {
+  transform: translate(50%, -50%);
+}
+
+.step-controls button {
+  inline-size: var(--aui-space-6, 32px);
+  min-block-size: var(--aui-space-6, 32px);
+  padding: 0;
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-surface-raised, #0b1521);
+  color: var(--aui-text, #f7f9fc);
+  font: inherit;
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+.step-controls button:hover:enabled {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+.step-controls button:disabled {
+  opacity: var(--aui-opacity-disabled, 0.4);
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.step-controls button:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}

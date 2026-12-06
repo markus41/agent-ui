@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Question bank · Agent UI Kit</title>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./questions.css">
+  <script defer src="./questions.js"></script>
+</head>
+<body data-question-view="bank">
+  <header class="chrome"><div class="shell">
+    <a href="../showcase.html">Agent UI Kit</a>
+    <span>Discovery Copilot demo</span>
+  </div></header>
+  <main class="shell">
+    <div class="page-heading">
+      <h1>Question bank</h1>
+      <p>Prepare for the West Dock handoff. Check where a question came from, then put it in your own words.</p>
+    </div>
+    <div class="workspace">
+      <section id="bank-panel" aria-labelledby="bank-title">
+        <h2 id="bank-title" class="visually-hidden">Questions</h2>
+        <div id="question-bank"></div>
+      </section>
+      <section id="question-editor" aria-labelledby="editor-title"></section>
+    </div>
+    <p class="session-note">Fictional questions. Saves stay in this browser tab’s session.</p>
+    <details class="scenario">
+      <summary>Demo settings</summary>
+      <label><input type="checkbox" id="reject-save"> Reject the next save to try the recovery flow</label>
+    </details>
+    <p id="announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
+  </main>
+  <dialog id="source-excerpt" aria-labelledby="source-title">
+    <div class="source-header">
+      <h2 id="source-title">Source excerpt</h2>
+      <form method="dialog"><button type="submit" autofocus>Back to question</button></form>
+    </div>
+    <div id="source-body"></div>
+  </dialog>
+</body>
+</html>

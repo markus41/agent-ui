@@ -1,0 +1,89 @@
+/*
+ * MCP Apps host tokens -> --aui-*.
+ *
+ * Load AFTER root.css. Every mapping carries a fallback to our own value,
+ * because the spec warns hosts may pass some colour variables and not others:
+ * a token's definition must never come only from a host.
+ *
+ * Host variable names are the standardized McpUiStyleVariableKey set from the
+ * MCP Apps 2026-01-26 spec (`--color-*`, `--font-*`, `--border-radius-sm|md|lg`,
+ * `--border-width-regular`, `--shadow-*`). A name outside that set is never
+ * read here, so a host cannot reach a token through an unstandardized key.
+ *
+ * Scoped to [data-host='mcp-apps'] on the same element that carries
+ * [data-theme], so a themed subtree re-resolves.
+ */
+
+[data-host='mcp-apps'],
+[data-host='mcp-apps'][data-theme] {
+  --aui-surface-base: var(--color-background-primary, #060b14);
+  --aui-surface-raised: var(--color-background-secondary, #0b1521);
+  --aui-text: var(--color-text-primary, #f7f9fc);
+  --aui-text-soft: var(--color-text-secondary, #b9c5d2);
+  --aui-text-muted: var(--color-text-tertiary, #7f91a5);
+  --aui-line-subtle: var(--color-border-primary, rgba(255, 255, 255, 0.38));
+  --aui-line-strong: var(--color-border-secondary, rgba(255, 255, 255, 0.50));
+  --aui-focus-ring: var(--color-ring-primary, light-dark(#0d6f6a, #3dd6d0));
+  --aui-font-sans: var(--font-sans, "Public Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --aui-font-mono: var(--font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
+  /* No --font-display exists in the MCP Apps standardized style-variable set
+     (see fixtures/mcp-apps/style-variable-keys.json), so this maps from the
+     host's own --font-sans, same as --aui-font-sans above. */
+  --aui-font-display: var(--font-sans, "Public Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --aui-weight-regular: var(--font-weight-normal, 400);
+  --aui-weight-medium: var(--font-weight-medium, 500);
+  --aui-weight-strong: var(--font-weight-semibold, 650);
+  --aui-radius-sm: var(--border-radius-sm, 4px);
+  --aui-radius-md: var(--border-radius-md, 10px);
+  --aui-radius-lg: var(--border-radius-lg, 14px);
+  --aui-border-width-hairline: var(--border-width-regular, 1px);
+  --aui-shadow-sm: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
+  --aui-shadow-md: var(--shadow-md, 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 34px rgba(0, 0, 0, 0.36));
+  --aui-shadow-lg: var(--shadow-lg, 0 1px 3px rgba(0, 0, 0, 0.40), 0 24px 60px rgba(0, 0, 0, 0.48));
+
+  /*
+   * Semantic colours. The spec's --color-background-{danger,success,warning,info}
+   * are FILLS (a badge, a dot, a border against its own area) and its
+   * --color-text-{danger,success,warning,info} are the legible TEXT weight of
+   * the same role. contract.ts's --aui-color-{success,danger,warning,info}
+   * are themselves the FILL roles, so each maps from the host's matching
+   * background-* variable, never from text-*.
+   *
+   * --aui-color-warning-text is the one contract token with its own text
+   * role: --aui-color-warning measures 1.70:1 as text on parchment (see
+   * contract.ts), so it is unsafe to paint as words even though it is exactly
+   * right as a fill. It maps from the host's --color-text-warning for the
+   * same reason. success/danger/info have no analogous *-text token in the
+   * contract — their fill values already clear AA as text on every shipped
+   * ground, so there is nothing for the host's --color-text-{success,danger,
+   * info} to override, and this adapter deliberately never reads them: a host
+   * variable outside the standardized set, or one with no corresponding
+   * --aui-* token, must never be read here (see file header).
+   */
+  --aui-color-success: var(--color-background-success, #48c78e);
+  --aui-color-danger: var(--color-background-danger, #ea8270);
+  --aui-color-warning: var(--color-background-warning, #f2b544);
+  --aui-color-info: var(--color-background-info, #9c91ff);
+  --aui-color-warning-text: var(--color-text-warning, #f2b544);
+
+  /*
+   * Type scale. The contract's five --aui-fs-* rungs (eyebrow/caption/body/
+   * title/display) outnumber the host's four --font-text-*-size steps by one,
+   * so this maps eyebrow/caption/body/title straight down the host's text
+   * ladder (xs/sm/md/lg — --font-text-md-size for body matches the spec's own
+   * theming example) and reaches into the host's heading ladder only for
+   * display, the one aui rung meant for page-prominent copy rather than
+   * running text; --font-heading-md-size is picked over a larger heading step
+   * because a widget is embedded chrome, not a full page, so a hero-sized
+   * heading would overshoot. Each fallback is the SAME
+   * rem value the contract itself uses (see root.css/contract.ts), and the
+   * whole expression stays multiplied by --aui-text-scale so the user's
+   * personalization axis keeps applying under this host, exactly like
+   * --aui-space-4 does for --aui-density in the A2UI adapter.
+   */
+  --aui-fs-eyebrow: calc(var(--font-text-xs-size, 0.6875rem) * var(--aui-text-scale, 1));
+  --aui-fs-caption: calc(var(--font-text-sm-size, 0.8125rem) * var(--aui-text-scale, 1));
+  --aui-fs-body: calc(var(--font-text-md-size, 1rem) * var(--aui-text-scale, 1));
+  --aui-fs-title: calc(var(--font-text-lg-size, 1.25rem) * var(--aui-text-scale, 1));
+  --aui-fs-display: calc(var(--font-heading-md-size, 2.125rem) * var(--aui-text-scale, 1));
+}

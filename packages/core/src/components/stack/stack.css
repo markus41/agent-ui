@@ -1,0 +1,155 @@
+/* ---------------------------------------------------------------------------
+   Stack — one axis, one gap off the space scale.
+
+   Nothing here paints. No background, no border, no padding: a stack arranges
+   what it is handed and nothing else, so it can sit inside a Card, a Container
+   or a bare surface without bringing a second box along with it.
+
+   Every variant sets its property DIRECTLY rather than routing through an
+   intermediate custom property. `--stack-gap` would have read better, but
+   `tools/guards/token-coverage.test.ts` requires every custom property to be a
+   contract token with a literal fallback -- and it is right to: a private
+   `--stack-gap` is invisible to the token layer, so nothing could tell it from
+   a token that had been dropped from the contract.
+--------------------------------------------------------------------------- */
+
+:host {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* The arrival states lay the silhouette and the live indicator OVER the box
+   the children will occupy (`.state-keep` in state-styles.css), so neither
+   adds height. Absolute positioning needs a containing block, and the host is
+   it -- scoped to the two states so nothing else about this element's
+   positioning changes. */
+:host([state='loading']),
+:host([state='streaming']) {
+  position: relative;
+}
+
+/* Stack arranges but never paints; keep the loading silhouette from
+   overshooting a wrapper that reserves no height of its own. This loads
+   after `stateStyles` in `static styles`, so it wins the tie on cascade
+   order (both are a single class selector). */
+.sk-block {
+  block-size: var(--aui-space-6, 32px);
+}
+
+/* A row inside a row should size to its contents rather than claim the whole
+   line, which is what a `display: block` host would do. */
+:host([direction='row']) {
+  display: flex;
+}
+
+.root {
+  display: flex;
+  /* Shorthand, so a wrapped row spaces its LINES as well as its items --
+     `column-gap` alone leaves wrapped rows touching. */
+  gap: var(--aui-space-4, 16px);
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   THE MECHANISM. Do not remove.
+
+   Slotted nodes keep their light-DOM parent for inheritance but take their
+   layout box from where the <slot> sits. Without this rule the <slot> element
+   is the single flex item, every child collapses inside it, and `gap` has
+   nothing to sit between -- the layout vanishes silently while the component
+   still looks rendered. `display: contents` drops the slot's own box and
+   promotes its assigned nodes to children of .root, which is what makes every
+   rule in this file reach them.
+
+   Pinned by `stack.test.ts`.
+--------------------------------------------------------------------------- */
+slot {
+  display: contents;
+}
+
+/* Items keep their own size; the stack decides only where they go. `min-width`
+   defaults to `auto` on a flex item, which refuses to shrink below content --
+   one long unbroken string then pushes the whole row wider than its container. */
+.root ::slotted(*) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+/* --- direction ----------------------------------------------------------- */
+
+:host([direction='column']) .root {
+  flex-direction: column;
+}
+:host([direction='row']) .root {
+  flex-direction: row;
+}
+
+/* --- gap ----------------------------------------------------------------- */
+
+:host([gap='none']) .root {
+  gap: 0;
+}
+:host([gap='1']) .root {
+  gap: var(--aui-space-1, 4px);
+}
+:host([gap='2']) .root {
+  gap: var(--aui-space-2, 8px);
+}
+:host([gap='3']) .root {
+  gap: var(--aui-space-3, 12px);
+}
+:host([gap='4']) .root {
+  gap: var(--aui-space-4, 16px);
+}
+:host([gap='5']) .root {
+  gap: var(--aui-space-5, 24px);
+}
+:host([gap='6']) .root {
+  gap: var(--aui-space-6, 32px);
+}
+
+/* --- align (the cross axis) ---------------------------------------------- */
+
+:host([align='start']) .root {
+  align-items: flex-start;
+}
+:host([align='center']) .root {
+  align-items: center;
+}
+:host([align='end']) .root {
+  align-items: flex-end;
+}
+:host([align='stretch']) .root {
+  align-items: stretch;
+}
+:host([align='baseline']) .root {
+  align-items: baseline;
+}
+
+/* --- justify (the running axis) ------------------------------------------ */
+
+:host([justify='start']) .root {
+  justify-content: flex-start;
+}
+:host([justify='center']) .root {
+  justify-content: center;
+}
+:host([justify='end']) .root {
+  justify-content: flex-end;
+}
+:host([justify='between']) .root {
+  justify-content: space-between;
+}
+:host([justify='around']) .root {
+  justify-content: space-around;
+}
+
+/* --- wrap ---------------------------------------------------------------- */
+
+:host([wrap]) .root {
+  flex-wrap: wrap;
+}

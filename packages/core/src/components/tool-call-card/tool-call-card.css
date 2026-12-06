@@ -1,0 +1,251 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.card {
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  overflow: hidden;
+  transition: border-color var(--aui-dur-base, 220ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.card[data-phase='failed'] {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* Pressable only while the card is ready. The summary STAYS on screen while
+   the call is streaming or the line is down — the step already happened — but
+   it is disabled there, and a pointer cursor plus a hover highlight on a
+   control nothing can press is an affordance that lies. */
+.summary:not([disabled]):hover {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.summary[disabled] {
+  cursor: default;
+}
+
+.summary-copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  gap: var(--aui-space-1, 4px);
+  overflow-wrap: anywhere;
+}
+
+.dot {
+  flex: none;
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-text-muted, #7f91a5);
+}
+
+.card[data-phase='running'] .dot {
+  background: var(--aui-color-primary, #3dd6d0);
+  animation: breathe var(--aui-dur-slow, 360ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
+}
+.card[data-phase='awaiting-approval'] .dot {
+  background: var(--aui-color-warning, #f2b544);
+}
+.card[data-phase='succeeded'] .dot {
+  background: var(--aui-color-success, #48c78e);
+}
+.card[data-phase='failed'] .dot {
+  background: var(--aui-color-danger, #ea8270);
+}
+.card[data-phase='declined'] .dot {
+  background: var(--aui-color-danger, #ea8270);
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.name {
+  font-family: var(--aui-font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.headline {
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.meta {
+  flex: none;
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  flex: none;
+  color: var(--aui-text-muted, #7f91a5);
+  transition: transform var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.card[data-open='true'] .chevron {
+  transform: rotate(90deg);
+}
+
+.body {
+  padding: 0 var(--aui-space-4, 16px) var(--aui-space-4, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+}
+
+.body[hidden] {
+  display: none;
+}
+
+.section-label {
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+  color: var(--aui-text-muted, #7f91a5);
+  margin-block-end: var(--aui-space-1, 4px);
+}
+
+pre {
+  margin: 0;
+  padding: var(--aui-space-3, 12px);
+  border-radius: var(--aui-radius-md, 10px);
+  /* A code block is a well: the sunken rung, not the page's own ground. */
+  background: var(--aui-surface-sunken, #03070d);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  font-family: var(--aui-font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+  overflow-x: auto;
+  max-block-size: 40vb;
+}
+
+.error-text {
+  color: var(--aui-color-danger, #ea8270);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.actions {
+  display: flex;
+  gap: var(--aui-space-2, 8px);
+  flex-wrap: wrap;
+}
+
+button.action {
+  min-block-size: 44px;
+  padding: var(--aui-space-2, 8px) var(--aui-space-4, 16px);
+  border-radius: var(--aui-radius-md, 10px);
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  cursor: pointer;
+  border: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  background: none;
+  color: var(--aui-text, #f7f9fc);
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+button.action:hover {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+button.action[data-variant='primary'] {
+  background: var(--aui-color-primary, #3dd6d0);
+  color: var(--aui-color-on-primary, #000000);
+  border-color: var(--aui-color-primary, #3dd6d0);
+}
+
+button.action[data-variant='primary']:hover {
+  opacity: 0.88;
+  background: var(--aui-color-primary, #3dd6d0);
+}
+
+.state[hidden],
+.summary[hidden] {
+  display: none;
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-phase='running'] .dot {
+    animation: none;
+  }
+  .chevron {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.summary:not([disabled]):active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+button.action:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+button.action[data-variant='primary']:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .summary:not([disabled]):active,
+  button.action:active,
+  button.action[data-variant='primary']:active {
+    transform: none;
+  }
+}

@@ -1,0 +1,78 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  inline-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: var(--aui-surface-base, #060b14);
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+:host([data-display-mode='fullscreen']) { border-radius: 0; min-block-size: 100vb; }
+:host([data-display-mode='pip']) { box-shadow: 0 0 0 1px var(--aui-line-strong, rgba(255, 255, 255, 0.50)); }
+
+/* Brand strength owns the shell chrome, never component internals. That keeps
+   an embedded widget native to its host when requested, lets blend carry a
+   tenant accent without replacing the host's structure, and lets a
+   customer-facing surface make the tenant visibly own its frame. */
+:host([data-brand-strength='blend']) {
+  border-inline-start: var(--aui-focus-width, 2px) solid var(--aui-color-primary, #3dd6d0);
+}
+
+:host([data-brand-strength='brand-forward']) {
+  background: color-mix(
+    in srgb,
+    var(--aui-color-primary, #3dd6d0) 12%,
+    var(--aui-surface-base, #060b14)
+  );
+  border-inline-start: calc(var(--aui-focus-width, 2px) * 2) solid var(--aui-color-primary, #3dd6d0);
+}
+
+/* .state and the slot are both always in the template (see surface-shell.ts)
+   so the live region stays mounted across every state change; `hidden`
+   toggles which one is visible. Author styles win over the UA [hidden] rule
+   by origin regardless of specificity, so this has to be explicit. */
+.state[hidden] { display: none; }
+slot[hidden] { display: none; }
+slot:not([hidden]) {
+  align-items: flex-start;
+  display: flex;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+/* The slot's assigned node participates as the flex item. Giving only the
+   slot itself growth leaves every framework component at its intrinsic width
+   (charts, grids, tiles and tool calls all collapse differently). The shell
+   owns this layout boundary, so its one projected surface fills the available
+   inline axis while retaining the min-size escape hatches nested flex/grid
+   content needs. */
+slot:not([hidden])::slotted(*) {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+/* `overflow-wrap` because the detail line can carry host text (a cancellation
+   reason or a failed result's message) rather than only the designed copy:
+   one long unbroken token would otherwise push the surface wider than the
+   frame the host sized for it. `break-word`, not `anywhere`: the two break
+   identically at render time, but `anywhere` also feeds the break points into
+   min-content sizing and shifted the recorded geometry of the designed copy
+   by a few pixels; `break-word` leaves intrinsic sizing exactly as before. */
+.state-detail {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  overflow-wrap: break-word;
+}
+
+:host(:focus-visible) {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}

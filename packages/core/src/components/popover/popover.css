@@ -1,0 +1,234 @@
+/* The host contributes NO box of its own. `.root` is the anchor the panel is
+   positioned against, so a host with a box would take space in the document
+   flow whether the panel is open or closed. Inherited properties (font,
+   colour) still pass through `display: contents`, which is the whole reason it
+   is safe here. */
+:host {
+  display: contents;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* `position: relative` with no z-index, so `.root` positions the panel WITHOUT
+   creating a stacking context. If it made one, the panel and the catcher would
+   be trapped inside `.root`'s own rung and the shared z ladder below would be
+   compared against the wrong siblings. */
+.root {
+  position: relative;
+  display: inline-block;
+  /* Resolve relative host spacing to pixels for measured placement. */
+  column-gap: var(--aui-space-2, 8px);
+}
+
+/* The outside press, caught by a real element rather than by a document
+   listener — see popover.ts for why a document listener is wrong inside a
+   shadow root. Transparent and unlabelled on purpose: it is a hit area, not a
+   scrim, and a popover does not dim the page behind it.
+
+   It carries NO part. A consumer restyling it could only make it visible or
+   make it stop catching presses, and either turns the component's dismissal
+   into their bug. */
+.catcher {
+  position: fixed;
+  inset: 0;
+  z-index: var(--aui-z-overlay, 1300);
+  background: transparent;
+}
+
+/* One rung above the catcher on the shared ladder, so the panel stays pressable
+   while everything else is dismissal. Never a literal: the two numbers are only
+   comparable because both are named. */
+.panel {
+  position: absolute;
+  z-index: var(--aui-z-popover, 1500);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+  /* Nine space-6 rungs, not six. At six (192px) the component's own docs
+     payload rendered its title on two lines with "Close" jammed beside it and
+     the body broken across four short lines -- the one component in the
+     catalog whose DEFAULT rendering looked broken rather than plain. The
+     minimum is built from the space scale, so --aui-density moves it. */
+  min-inline-size: calc(var(--aui-space-6, 32px) * 9);
+  max-inline-size: calc(var(--aui-space-6, 32px) * 12);
+  padding: var(--aui-space-4, 16px);
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  box-shadow: var(--aui-shadow-md, 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 34px rgba(0, 0, 0, 0.36));
+  animation: panel-in var(--aui-dur-fast, 140ms)
+    var(--aui-ease-entrance, cubic-bezier(0, 0, 0, 1));
+
+  /* The `bottom` rung, stated on the base rule rather than as a fourth
+     `:host([placement='…'])` block: an unrecognised placement then lands under
+     the anchor — where a reader expects a panel — instead of on top of it,
+     which is what a rule set matching only the other three would do. */
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  margin-block-start: var(--aui-space-2, 8px);
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis — placement.
+
+   Logical properties throughout, so "start" is the side a person reads from
+   rather than the left of the screen. The offset is the space scale, so a host
+   that changes --aui-density moves the panel with everything else.
+   --------------------------------------------------------------------------- */
+:host([placement='top']) .panel {
+  inset-block-start: auto;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  margin-block-start: 0;
+  margin-block-end: var(--aui-space-2, 8px);
+}
+
+:host([placement='start']) .panel {
+  inset-block-start: 0;
+  inset-inline-start: auto;
+  inset-inline-end: 100%;
+  margin-block-start: 0;
+  margin-inline-end: var(--aui-space-2, 8px);
+}
+
+:host([placement='end']) .panel {
+  inset-block-start: 0;
+  inset-inline-start: 100%;
+  margin-block-start: 0;
+  margin-inline-start: var(--aui-space-2, 8px);
+}
+
+/* Measured placement overrides the preferred-side fallback above. */
+:host .panel[style] {
+  inset: auto;
+  margin: 0;
+  min-inline-size: min(calc(var(--aui-space-6, 32px) * 9), 100vw);
+  max-inline-size: min(calc(var(--aui-space-6, 32px) * 12), 100vw);
+  max-block-size: 100vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+:host .panel[popover] { position: fixed; }
+.catcher[popover] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+}
+.panel::backdrop, .catcher::backdrop { background: transparent; pointer-events: none; }
+
+/* The header is one line: the title takes the room that is left and the
+   dismiss control keeps its own width, rather than the two competing for a
+   panel that was too narrow for either. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+}
+
+.heading {
+  margin: 0;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  font-size: var(--aui-fs-body, 16px);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+/* The one region allowed to scroll: a long panel must not grow past the
+   viewport where its own contents cannot be reached. */
+.body {
+  min-block-size: 0;
+  max-block-size: calc(var(--aui-space-6, 32px) * 12);
+  overflow: auto;
+}
+
+.dismiss {
+  flex: none;
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  cursor: var(--aui-cursor-button, pointer);
+  transition: color var(--aui-dur-fast, 140ms)
+      var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms)
+      var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.dismiss:hover {
+  color: var(--aui-text, #f7f9fc);
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* :focus-visible only — never the bare focus pseudo-class — and it covers the
+   panel too. The panel takes focus when it opens and carries tabindex="-1", so
+   the unqualified rule would ring it on every open including one a mouse asked
+   for. :focus-visible is exactly the distinction: the ring appears when the
+   keyboard opened it and stays away when the pointer did. */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateY(var(--aui-space-1, 4px));
+  }
+}
+
+/* A keyframes animation is the one motion form the duration tokens cannot
+   flatten — setting --aui-dur-* to 0ms does nothing to an animation whose
+   duration comes from its own shorthand — so it is switched off explicitly. */
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.dismiss:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .dismiss:active {
+    transform: none;
+  }
+}

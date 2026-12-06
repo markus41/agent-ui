@@ -1,0 +1,85 @@
+{
+  "$comment": "Coverage requested by agent-ui-kit-d9 while fixing #182 (recordAgUiTransportFailure's terminal-state refusal). This is the one of the three named scenarios whose behavior does NOT depend on #182/#191's fix: an interrupted run is already terminal today (reducer.ts's recordAgUiTransportFailure guard is `if (model.status !== 'running') return model`), so a transport failure arriving after the run has paused for a human must be refused, not recorded — recording it would flip a run that finished asking for input into a failed one while its `interrupts` array survived, silently discarding the pause. The other two named scenarios (transport-failure-before-run-started, transport-abort-before-run-started) need #191 to land first: today's reducer also silently drops an idle-state transport failure, which is the bug #191 fixes, so a fixture authored against today's behavior would assert the bug rather than the fix. `expected` is the folded snapshot unchanged by `transportFailure`, computed by scripts/snapshot-ag-ui.mts, not hand-typed.",
+  "name": "transport-failure-while-interrupted",
+  "description": "A run pauses for clarification via RUN_FINISHED's interrupt outcome; a transport failure that arrives afterward is refused because the run is already terminal.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-transport",
+      "runId": "run-transport-interrupted",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "schedule_meeting"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"withTeam\":\"payments\"}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-transport",
+      "runId": "run-transport-interrupted",
+      "timestamp": 5,
+      "outcome": {
+        "type": "interrupt",
+        "interrupts": [
+          {
+            "id": "interrupt-transport-1",
+            "reason": "clarification",
+            "message": "Which week works for the payments team?",
+            "toolCallId": "call-1"
+          }
+        ]
+      }
+    }
+  ],
+  "transportFailure": {
+    "message": "The transport closed after the run had already paused.",
+    "code": "AG_UI_TRANSPORT_ERROR"
+  },
+  "expected": {
+    "status": "interrupted",
+    "messages": [],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "schedule_meeting",
+        "argumentsText": "{\"withTeam\":\"payments\"}",
+        "status": "waiting",
+        "arguments": {
+          "withTeam": "payments"
+        }
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [
+      {
+        "id": "interrupt-transport-1",
+        "reason": "clarification",
+        "message": "Which week works for the payments team?",
+        "toolCallId": "call-1"
+      }
+    ],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 5,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-transport",
+    "runId": "run-transport-interrupted",
+    "startedAt": 1,
+    "finishedAt": 5
+  }
+}

@@ -1,0 +1,457 @@
+import type { RecipeRecord, RecipeVariant, RecipeA2ui } from './recipes-document.js';
+import { flattenRecipeMarkup, parseRecipeMarkup } from '../recipes/markup.js';
+import { importSpecifier } from './catalog-document.js';
+import { THEMING_HANDLERS, THEMING_TOOLS } from './theming.js';
+import { tokenize } from './search.js';
+import { readString, type JsonObject, type ToolDefinition, type ToolOutcome } from './types.js';
+import type { CatalogSource } from './source.js';
+
+/**
+ * `list_recipes`, `get_recipe`, `search_recipes`, `render_recipe` — read from
+ * `dist/recipes.json` (U-164), which this package's own `source.ts` loads as
+ * `source.recipes` when the recipes build step has produced one. That file is
+ * built by a separate group against the CONTRACT in
+ * `packages/core/src/mcp-server/recipes-document.ts`; these tools read only
+ * that contract, never anything the recipes group's own authoring code
+ * exposes, so the two land independently.
+ */
+
+const RECIPES_UNAVAILABLE =
+  'No recipes.json was built into this package. Recipes ship from U-164; until then, list_components and get_component_schema cover single entries.';
+
+const RECIPE_GROUPS = ['agent', 'application', 'documentation'] as const;
+const RENDER_MODES = ['html', 'a2ui', 'effect'] as const;
+
+const RECIPE_SELECTOR: JsonObject = {
+  type: 'object',
+  properties: { name: { type: 'string', description: 'The recipe name, e.g. "approval-request".' } },
+  required: ['name'],
+  additionalProperties: false,
+};
+
+export const RECIPE_TOOLS: readonly ToolDefinition[] = [
+  {
+    name: 'prepare_surface',
+    title: 'Prepare an agent UI handoff',
+    description:
+      'Start here to build UI without browsing a gallery. From an intent and delivery mode, reuse recipe search, render the selected design and derive theme tokens in one read-only call. Returns versioned usage, selection reasons, host requirements and validation calls. Equal-ranked or unmatched intents require an explicit recipe choice; nothing is executed or deployed.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        intent: { type: 'string', minLength: 1, maxLength: 2000, description: 'The job this UI must help a person complete.' },
+        mode: { type: 'string', enum: [...RENDER_MODES], description: 'Choose the format the consuming host supports.' },
+        name: { type: 'string', description: 'An explicit recipe choice, when already known or resolving an ambiguous intent.' },
+        variant: { type: 'string', description: 'An authored variant, defaulting to the preview.' },
+        surfaceId: { type: 'string', minLength: 1, maxLength: 128, description: 'A host-owned A2UI instance id, unique within its runtime.' },
+        preferences: { ...THEMING_TOOLS[0]!.inputSchema, description: 'Visual preferences, applied independently of the UI data.' },
+      },
+      required: ['intent', 'mode'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', enum: ['prepared', 'needs-selection'] },
+        intent: { type: 'string' },
+        catalogId: { type: 'string' },
+        packageVersion: { type: 'string' },
+      },
+      required: ['status', 'intent', 'catalogId', 'packageVersion'],
+    },
+  },
+  {
+    name: 'list_recipes',
+    title: 'List authored recipes',
+    description:
+      'List every authored recipe: name, title, one-sentence summary, group, category and the catalog tags it uses. Optionally filter by group or category.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        group: { type: 'string', enum: [...RECIPE_GROUPS] },
+        category: { type: 'string', description: 'e.g. "approvals", "settings".' },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        count: { type: 'integer' },
+        recipes: { type: 'array', items: { type: 'object' } },
+      },
+      required: ['count', 'recipes'],
+    },
+  },
+  {
+    name: 'get_recipe',
+    title: 'Get one recipe',
+    description: 'Return the full record for one recipe by name: every variant, its A2UI payload, its Effect host code, and when to reach for it.',
+    inputSchema: RECIPE_SELECTOR,
+    outputSchema: { type: 'object' },
+  },
+  {
+    name: 'search_recipes',
+    title: 'Search recipes by intent',
+    description:
+      'Rank recipes against a plain-language intent, over title, summary, whenToUse and the catalog tags they use. Every hit says which fields and words earned its rank, the same shape search_components uses.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        intent: { type: 'string', description: 'What the surface needs to do, in plain language.' },
+        limit: { type: 'integer', minimum: 1, maximum: 25 },
+      },
+      required: ['intent'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: { intent: { type: 'string' }, hits: { type: 'array', items: { type: 'object' } } },
+      required: ['intent', 'hits'],
+    },
+  },
+  {
+    name: 'render_recipe',
+    title: 'Render one recipe',
+    description:
+      'Render an authored recipe variant as html, a2ui, or effect. Pass surfaceId in a2ui mode to mount multiple instances independently. Returns the installed package version and imports alongside the design.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'The recipe name, e.g. "approval-request".' },
+        variant: { type: 'string', description: 'A variant name from get_recipe. Defaults to the first (preview) variant in every mode.' },
+        mode: { type: 'string', enum: [...RENDER_MODES] },
+        surfaceId: { type: 'string', minLength: 1, maxLength: 128, description: 'Host-owned instance id, unique within the A2UI runtime. Applies to mode "a2ui" only.' },
+      },
+      required: ['name', 'mode'],
+      additionalProperties: false,
+    },
+    outputSchema: { type: 'object' },
+  },
+];
+
+function requireRecipes(source: CatalogSource): readonly RecipeRecord[] | ToolOutcome {
+  if (!source.recipes) return { ok: false, invalidParams: false, message: RECIPES_UNAVAILABLE };
+  return source.recipes.recipes;
+}
+
+function isOutcome<T>(value: T | ToolOutcome): value is ToolOutcome {
+  return typeof value === 'object' && value !== null && 'ok' in value;
+}
+
+function findRecipe(recipes: readonly RecipeRecord[], name: string): RecipeRecord | undefined {
+  return recipes.find((recipe) => recipe.name === name);
+}
+
+function listRecipes(source: CatalogSource, args: JsonObject): ToolOutcome {
+  const recipes = requireRecipes(source);
+  if (isOutcome(recipes)) return recipes;
+  const group = readString(args, 'group');
+  if (group !== undefined && !RECIPE_GROUPS.includes(group as (typeof RECIPE_GROUPS)[number])) {
+    return { ok: false, invalidParams: true, message: `"group" must be one of ${RECIPE_GROUPS.join(', ')}.` };
+  }
+  const category = readString(args, 'category');
+  const filtered = recipes
+    .filter((recipe) => group === undefined || recipe.group === group)
+    .filter((recipe) => category === undefined || recipe.category === category)
+    .map((recipe) => ({
+      name: recipe.name,
+      title: recipe.title,
+      summary: recipe.summary,
+      group: recipe.group,
+      category: recipe.category,
+      uses: recipe.uses,
+    }));
+  return { ok: true, payload: { count: filtered.length, recipes: filtered } };
+}
+
+function getRecipe(source: CatalogSource, args: JsonObject): ToolOutcome {
+  const recipes = requireRecipes(source);
+  if (isOutcome(recipes)) return recipes;
+  const name = readString(args, 'name');
+  if (!name) return { ok: false, invalidParams: true, message: '"name" is required.' };
+  const recipe = findRecipe(recipes, name);
+  if (!recipe) {
+    return {
+      ok: false,
+      invalidParams: false,
+      message: `No recipe named "${name}". Call list_recipes or search_recipes to find the right name.`,
+    };
+  }
+  return { ok: true, payload: recipe as unknown as JsonObject };
+}
+
+const RECIPE_SEARCH_WEIGHTS = { whenToUse: 6, title: 5, uses: 3, summary: 2 } as const;
+const RECIPE_FIELD_ORDER = ['whenToUse', 'title', 'uses', 'summary'] as const;
+const RECIPE_FIELD_LABELS: Readonly<Record<(typeof RECIPE_FIELD_ORDER)[number], string>> = {
+  whenToUse: 'when to use',
+  title: 'title',
+  uses: 'catalog tags used',
+  summary: 'summary',
+};
+
+function fieldIndex(...texts: readonly (string | undefined)[]): ReadonlySet<string> {
+  const index = new Set<string>();
+  for (const text of texts) {
+    if (!text) continue;
+    for (const word of tokenize(text)) index.add(word);
+  }
+  return index;
+}
+
+function scoreRecipe(
+  recipe: RecipeRecord,
+  intentTokens: readonly string[],
+): { readonly score: number; readonly why: string } {
+  const indexes: Readonly<Record<(typeof RECIPE_FIELD_ORDER)[number], ReadonlySet<string>>> = {
+    whenToUse: fieldIndex(recipe.whenToUse.join(' ')),
+    title: fieldIndex(recipe.title, recipe.name),
+    uses: fieldIndex(recipe.uses.join(' ')),
+    summary: fieldIndex(recipe.summary),
+  };
+  let score = 0;
+  const matched = new Map<(typeof RECIPE_FIELD_ORDER)[number], string[]>();
+  for (const token of new Set(intentTokens)) {
+    for (const field of RECIPE_FIELD_ORDER) {
+      if (!indexes[field].has(token)) continue;
+      score += RECIPE_SEARCH_WEIGHTS[field];
+      const words = matched.get(field) ?? [];
+      words.push(token);
+      matched.set(field, words);
+    }
+  }
+  const why = RECIPE_FIELD_ORDER.filter((field) => matched.has(field))
+    .map((field) => `${RECIPE_FIELD_LABELS[field]}: ${(matched.get(field) ?? []).join(', ')}`)
+    .join('; ');
+  return { score, why: why || 'no field matched the stated intent' };
+}
+
+function searchRecipes(source: CatalogSource, args: JsonObject): ToolOutcome {
+  const recipes = requireRecipes(source);
+  if (isOutcome(recipes)) return recipes;
+  const intent = readString(args, 'intent');
+  if (!intent) return { ok: false, invalidParams: true, message: '"intent" is required and must be a non-empty string.' };
+  const rawLimit = args['limit'];
+  if (rawLimit !== undefined && (typeof rawLimit !== 'number' || !Number.isInteger(rawLimit))) {
+    return { ok: false, invalidParams: true, message: '"limit" must be an integer.' };
+  }
+  const limit = Math.min(Math.max(typeof rawLimit === 'number' ? rawLimit : 5, 1), 25);
+  const intentTokens = tokenize(intent);
+  const hits =
+    intentTokens.length === 0
+      ? []
+      : recipes
+          .map((recipe) => {
+            const { score, why } = scoreRecipe(recipe, intentTokens);
+            return { name: recipe.name, title: recipe.title, summary: recipe.summary, score, why };
+          })
+          .filter((hit) => hit.score > 0)
+          .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name))
+          .slice(0, limit);
+  return {
+    ok: true,
+    payload: {
+      intent,
+      hits,
+      ...(hits.length === 0 ? { note: 'Nothing matched. Try list_recipes, or name the surface rather than the interaction.' } : {}),
+    },
+  };
+}
+
+function renderRecipe(source: CatalogSource, args: JsonObject): ToolOutcome {
+  const recipes = requireRecipes(source);
+  if (isOutcome(recipes)) return recipes;
+  const name = readString(args, 'name');
+  const mode = readString(args, 'mode');
+  if (!name || !mode) return { ok: false, invalidParams: true, message: '"name" and "mode" are both required.' };
+  if (!RENDER_MODES.includes(mode as (typeof RENDER_MODES)[number])) {
+    return { ok: false, invalidParams: true, message: `"mode" must be one of ${RENDER_MODES.join(', ')}.` };
+  }
+  const recipe = findRecipe(recipes, name);
+  if (!recipe) {
+    return {
+      ok: false,
+      invalidParams: false,
+      message: `No recipe named "${name}". Call list_recipes or search_recipes to find the right name.`,
+    };
+  }
+  const variantName = readString(args, 'variant');
+  if (args['variant'] !== undefined && !variantName) {
+    return { ok: false, invalidParams: true, message: '"variant" must be a non-empty string.' };
+  }
+  const variant = variantName ? recipe.variants.find((entry) => entry.name === variantName) : recipe.variants[0];
+  if (!variant) {
+    return {
+      ok: false,
+      invalidParams: false,
+      message: `Recipe "${name}" has no variant "${variantName}". Known variants: ${recipe.variants.map((entry) => entry.name).join(', ')}.`,
+    };
+  }
+  const surfaceId = readString(args, 'surfaceId');
+  if (args['surfaceId'] !== undefined && (mode !== 'a2ui' || !surfaceId || surfaceId.length > 128 || /[\u0000-\u001f\u007f]/.test(surfaceId))) {
+    return { ok: false, invalidParams: true, message: '"surfaceId" must be a non-empty string of at most 128 characters without control characters, in mode "a2ui" only.' };
+  }
+  return projectVariant(source, recipe, variant, mode, surfaceId);
+}
+
+function projectSurfaceId(payload: RecipeA2ui, surfaceId: string, metadata: JsonObject): ToolOutcome {
+  const create = payload.createSurface['createSurface'];
+  const update = payload.updateComponents['updateComponents'];
+  if (!create || typeof create !== 'object' || Array.isArray(create) || !update || typeof update !== 'object' || Array.isArray(update)) {
+    return { ok: false, invalidParams: false, message: 'The recipe does not contain v0.9 surface messages that can be assigned an instance id.' };
+  }
+  return { ok: true, payload: {
+    ...metadata,
+    createSurface: { ...payload.createSurface, createSurface: { ...create, surfaceId } },
+    updateComponents: { ...payload.updateComponents, updateComponents: { ...update, surfaceId } },
+  } };
+}
+
+function projectVariant(source: CatalogSource, recipe: RecipeRecord, variant: RecipeVariant, mode: string, surfaceId: string | undefined): ToolOutcome {
+  const metadata = {
+    name: recipe.name,
+    mode,
+    variant: variant.name,
+    catalogId: source.catalog.catalogId,
+    packageVersion: source.catalog.packageVersion,
+    stylesheet: '@markus41/agent-ui-tokens/root.css',
+    stylesheets: ['@markus41/agent-ui-tokens/root.css'],
+    imports: mode === 'effect' ? ['@markus41/agent-ui-core/controlled']
+      : source.catalog.components.filter((entry) => recipe.uses.includes(entry.tagName)).map(importSpecifier).sort(),
+  };
+  // Older packages project only the first variant. Never silently substitute
+  // that preview when an agent explicitly asks for another designed state.
+  const isPreview = variant === recipe.variants[0];
+  if (mode === 'a2ui') {
+    const payload = variant.a2ui ?? (isPreview ? recipe.a2ui : undefined);
+    if (!payload) return { ok: false, invalidParams: false, message: `Variant "${variant.name}" has no A2UI projection in this package. Use mode "html" or upgrade the package.` };
+    if (!surfaceId) return { ok: true, payload: { ...metadata, ...payload } };
+    return projectSurfaceId(payload, surfaceId, metadata);
+  }
+  if (mode === 'effect') {
+    const effect = variant.effect ?? (isPreview ? recipe.effect : undefined);
+    if (effect === undefined) return { ok: false, invalidParams: false, message: `Variant "${variant.name}" has no Effect projection in this package. Use mode "html" or upgrade the package.` };
+    return { ok: true, payload: { ...metadata, effect } };
+  }
+  return {
+    ok: true,
+    payload: { ...metadata, html: variant.html, ...(variant.data ? { data: variant.data } : {}) },
+  };
+}
+
+function surfacePreferences(args: JsonObject): { preferences: JsonObject } | Extract<ToolOutcome, { ok: false }> {
+  const rawPreferences = args['preferences'];
+  if (rawPreferences !== undefined && (!rawPreferences || typeof rawPreferences !== 'object' || Array.isArray(rawPreferences))) {
+    return { ok: false, invalidParams: true, message: '"preferences" must be an object.' };
+  }
+  const preferences = (rawPreferences ?? {}) as JsonObject;
+  const preferenceProperties = THEMING_TOOLS[0]!.inputSchema['properties'] as JsonObject;
+  if (Object.keys(preferences).some((key) => !Object.hasOwn(preferenceProperties, key))) {
+    return { ok: false, invalidParams: true, message: 'Use only the preference axes declared by theme_overrides.' };
+  }
+  for (const [key, value] of Object.entries(preferences)) {
+    if (!validPreference(value, preferenceProperties[key] as JsonObject)) {
+      return { ok: false, invalidParams: true, message: `Preference "${key}" does not satisfy the theme_overrides contract.` };
+    }
+  }
+  return { preferences };
+}
+
+function validPreference(value: unknown, rule: JsonObject): boolean {
+  if (typeof value !== rule['type']) return false;
+  if (Array.isArray(rule['enum']) && !rule['enum'].includes(value)) return false;
+  if (typeof value !== 'number') return true;
+  if (!Number.isFinite(value)) return false;
+  if (typeof rule['minimum'] === 'number' && value < rule['minimum']) return false;
+  return typeof rule['maximum'] !== 'number' || value <= rule['maximum'];
+}
+
+function prepareSurface(source: CatalogSource, args: JsonObject): ToolOutcome {
+  const intent = readString(args, 'intent');
+  const mode = readString(args, 'mode');
+  if (!intent || intent.length > 2000 || !mode || !RENDER_MODES.includes(mode as (typeof RENDER_MODES)[number])) {
+    return { ok: false, invalidParams: true, message: 'Pass "intent" (1–2000 characters) and "mode" (html, a2ui, or effect).' };
+  }
+  const name = readString(args, 'name');
+  if (args['name'] !== undefined && !name) return { ok: false, invalidParams: true, message: '"name" must be a non-empty string.' };
+  const parsed = surfacePreferences(args);
+  if ('ok' in parsed) return parsed;
+  const { preferences } = parsed;
+  const themed = Object.keys(preferences).length > 0
+    ? THEMING_HANDLERS['theme_overrides']!(source, preferences)
+    : { ok: true as const, payload: { overrides: {}, css: '', selector: ':root' } };
+  if (!themed.ok) return themed;
+  const searched = searchRecipes(source, { intent, limit: 5 });
+  if (!searched.ok) return searched;
+  const candidates = searched.payload['hits'] as readonly { name: string; score: number; why: string }[];
+  const metadata = { intent, catalogId: source.catalog.catalogId, packageVersion: source.catalog.packageVersion };
+  if (!name && (!candidates[0] || candidates[0].score === candidates[1]?.score)) {
+    return { ok: true, payload: {
+      ...metadata, status: 'needs-selection', candidates,
+      nextStep: 'Read candidates with get_recipe, or use list_recipes/search_components when none match. Call prepare_surface again with an explicit name after checking whenToUse.',
+    } };
+  }
+  const chosenName = name ?? candidates[0]!.name;
+  const rendered = renderRecipe(source, { ...args, name: chosenName, mode });
+  if (!rendered.ok) return rendered;
+  const recipe = source.recipes!.recipes.find((entry) => entry.name === chosenName)!;
+  const variant = recipe.variants.find((entry) => entry.name === rendered.payload['variant'])!;
+  return preparedSurface({ source, mode, name, recipe, variant, candidates, preferences, metadata, usage: rendered.payload, theme: themed.payload });
+}
+
+function preparedSurface({ source, mode, name, recipe, variant, candidates, preferences, metadata, usage, theme }: {
+  source: CatalogSource; mode: string; name: string | undefined;
+  recipe: RecipeRecord; variant: RecipeVariant; candidates: readonly { name: string; score: number; why: string }[];
+  preferences: JsonObject; metadata: JsonObject; usage: JsonObject; theme: JsonObject;
+}): ToolOutcome {
+  const nodes = flattenRecipeMarkup(parseRecipeMarkup(variant.html));
+  const packages = ['@markus41/agent-ui-core', '@markus41/agent-ui-tokens', ...(mode === 'a2ui' ? ['@markus41/agent-ui-a2ui'] : [])];
+  return { ok: true, payload: {
+    ...metadata, status: 'prepared',
+    selection: {
+      name: recipe.name, variant: usage['variant'],
+      status: 'candidate',
+      acceptOnlyIf: 'The usage contract and host requirements fit the requested outcome. Search ranking alone does not establish fit.',
+      strategy: name ? 'explicit' : 'lexical-intent',
+      why: name ? 'Caller selected this recipe.' : candidates[0]!.why,
+      whenToUse: recipe.whenToUse, alternatives: recipe.alternatives ?? [],
+    },
+    candidates,
+    usage,
+    theme: {
+      ...theme, preferences,
+      hostAttributes: preferences['theme'] ? { 'data-theme': preferences['theme'] } : {},
+    },
+    dependencies: packages.map((packageName) => ({ name: packageName, version: source.catalog.packageVersion })),
+    events: source.catalog.components.filter((entry) => recipe.uses.includes(entry.tagName) && entry.events.length > 0)
+      .map((entry) => ({ tag: entry.tagName, events: entry.events })),
+    validation: {
+      status: 'not-run',
+      calls: [
+        ...nodes.map((node) => ({ name: 'validate_props', arguments: { tag: node.tag, props: variant.data?.[node.id] ?? {} } })),
+        ...(mode === 'a2ui' ? [usage['createSurface'], usage['updateComponents']]
+          .map((payload) => ({ name: 'validate_a2ui_payload', arguments: { payload } })) : []),
+      ],
+      data: 'These calls validate the selected fixture only. Replace props with the final bound data and revalidate before claiming the implementation works.',
+      required: 'Render in the consuming host; verify actions, keyboard access, contrast and the required UI states.',
+    },
+    requirements: {
+      sampleData: true, actionsConnected: false,
+      data: 'Replace sample data with host-owned bindings. Preserve input when changing visual preferences.',
+      actions: 'Inspect whenToUse and wire catalog events to explicit application handlers.',
+      layout: 'Size the composition against the actual content pane after sidebars. Verify at narrow pane widths; companion previews must not cover inputs or actions.',
+      styling: 'The host owns layout width; a component root and its inner control own one control box. Avoid adding padding or borders to both layers. Inherit the real application root reading and text-size tokens. Use public parts for component styling and preserve input when changing visual preferences.',
+      host: mode === 'a2ui'
+        ? 'Register this catalog in an A2UI runtime. Use distinct surfaceId values for simultaneous instances. MCP Apps additionally requires a negotiated widget resource that mounts the runtime.'
+        : mode === 'effect' ? 'Run the generated mounts in an Effect scope owned by the host.'
+          : 'Import the returned stylesheet and component modules, then bind the returned data to element ids.',
+      fallback: 'If the host cannot render this delivery mode, return usage code and a text description.',
+    },
+  } };
+}
+
+export const RECIPE_HANDLERS: Readonly<Record<string, (source: CatalogSource, args: JsonObject) => ToolOutcome>> = {
+  prepare_surface: prepareSurface,
+  list_recipes: listRecipes,
+  get_recipe: getRecipe,
+  search_recipes: searchRecipes,
+  render_recipe: renderRecipe,
+};

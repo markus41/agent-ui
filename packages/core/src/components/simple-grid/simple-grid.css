@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+/* The arrival states lay the silhouette and the live indicator OVER the box
+   the children will occupy (`.state-keep` in state-styles.css), so neither
+   adds height. Absolute positioning needs a containing block, and the host is
+   it -- scoped to the two states so nothing else about this element's
+   positioning changes. */
+:host([state='loading']),
+:host([state='streaming']) {
+  position: relative;
+}
+
+/* SimpleGrid arranges but never paints; keep the loading silhouette from
+   overshooting a wrapper that reserves no height of its own. This loads
+   after `stateStyles` in `static styles`, so it wins the tie on cascade
+   order (both are a single class selector). */
+.sk-block {
+  block-size: var(--aui-space-6, 32px);
+}
+
+.root {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--aui-space-4, 16px);
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+/* Slotted children must become grid items rather than remaining inside one slot item. */
+slot {
+  display: contents;
+}
+
+.root ::slotted(*) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+:host([columns='1']) .root { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+:host([columns='2']) .root { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:host([columns='3']) .root { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:host([columns='4']) .root { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:host([columns='auto-fit']) .root {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+
+:host([gap='none']) .root { gap: 0; }
+:host([gap='1']) .root { gap: var(--aui-space-1, 4px); }
+:host([gap='2']) .root { gap: var(--aui-space-2, 8px); }
+:host([gap='3']) .root { gap: var(--aui-space-3, 12px); }
+:host([gap='4']) .root { gap: var(--aui-space-4, 16px); }
+:host([gap='5']) .root { gap: var(--aui-space-5, 24px); }
+:host([gap='6']) .root { gap: var(--aui-space-6, 32px); }

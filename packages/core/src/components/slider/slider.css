@@ -1,0 +1,203 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  min-block-size: calc(
+    var(--aui-space-6, 32px) + var(--aui-space-5, 24px) + var(--aui-space-1, 4px)
+  );
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+  min-inline-size: 0;
+}
+
+.label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-weight: var(--aui-weight-strong, 650);
+  overflow-wrap: anywhere;
+}
+
+.value {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 50%;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+/* The painted track sits behind the native range. Keeping the input native
+   preserves its pointer, touch, keyboard, RTL and forced-colour behaviour;
+   only its platform paint is replaced. */
+.control-wrap {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-block-size: var(--aui-space-6, 32px);
+  min-inline-size: 0;
+}
+
+.track {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--aui-space-2, 8px);
+  overflow: hidden;
+  background: var(--aui-palette-muted, rgba(255, 255, 255, 0.08));
+  border-radius: var(--aui-radius-lg, 14px);
+  pointer-events: none;
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 0;
+  /* --aui-color-primary, not --aui-palette-solid. The neutral palette's
+     `solid` is a warm brown in the light theme, so the one control in the
+     catalog whose whole job is to show a chosen VALUE painted itself in a
+     colour nothing else in the product uses. A filled track is a semantic
+     statement -- "this much is selected" -- and the role for that is primary.
+     A host that wants the slider to follow a palette still sets
+     [data-palette], which re-points --aui-color-primary with it. */
+  background: var(--aui-color-primary, #3dd6d0);
+  border-radius: inherit;
+}
+
+.control {
+  position: relative;
+  z-index: var(--aui-z-raised, 10);
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  block-size: var(--aui-space-6, 32px);
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: var(--aui-cursor-slider, ew-resize);
+}
+
+.control::-webkit-slider-runnable-track {
+  block-size: var(--aui-space-2, 8px);
+  background: transparent;
+  border: 0;
+}
+
+.control::-moz-range-track {
+  block-size: var(--aui-space-2, 8px);
+  background: transparent;
+  border: 0;
+}
+
+.control::-moz-range-progress {
+  background: transparent;
+}
+
+.control::-webkit-slider-thumb {
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+  margin-block-start: calc((var(--aui-space-2, 8px) - var(--aui-space-5, 24px)) / 2);
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+}
+
+.control::-moz-range-thumb {
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+  border: 0;
+  background: transparent;
+  opacity: 0;
+}
+
+/* Chromium's native range thumb is not byte-stable across two fresh page
+   loads even when every transition is disabled. The native input remains the
+   real, full-size interactive and accessible control; only its paint is
+   transparent. This inert sibling supplies deterministic pixels at the same
+   logical position without reimplementing any input behaviour. */
+.thumb {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: var(--aui-z-raised, 10);
+  box-sizing: border-box;
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+  transform: translate(-50%, -50%);
+  /* The thumb is the same statement as the fill, so it takes the same role. */
+  background: var(--aui-color-primary, #3dd6d0);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-surface-base, #060b14);
+  /* --aui-radius-full, not a raw 50%: 50% draws an ELLIPSE the moment the
+     box stops being square, where the pill rung stays a capsule. */
+  border-radius: var(--aui-radius-full, 9999px);
+  box-shadow: var(--aui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
+  pointer-events: none;
+}
+
+:host(:dir(rtl)) .thumb {
+  transform: translate(50%, -50%);
+}
+
+.control:active + .thumb {
+  box-shadow: var(--aui-shadow-ring, 0 0 0 1px var(--aui-line-strong, rgba(255, 255, 255, 0.50)));
+}
+
+.control:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+:host([disabled]) .root {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+:host([disabled]) .control {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.state[data-kind='loading'],
+.state[data-kind='streaming'] {
+  box-sizing: border-box;
+  justify-content: center;
+  gap: var(--aui-space-1, 4px);
+  min-block-size: calc(
+    var(--aui-space-6, 32px) + var(--aui-space-5, 24px) + var(--aui-space-1, 4px)
+  );
+  padding: 0;
+}
+
+/* The second bar of the loading silhouette IS the track: the same 8px pill,
+   so the placeholder reads as a slider rather than as two lines of prose. */
+.state-skeleton .sk-line:last-child {
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+}
+
+@media (forced-colors: active) {
+  .track {
+    border: var(--aui-border-width-hairline, 1px) solid CanvasText;
+  }
+
+  .fill,
+  .thumb,
+  .control::-webkit-slider-thumb,
+  .control::-moz-range-thumb {
+    background: Highlight;
+  }
+}

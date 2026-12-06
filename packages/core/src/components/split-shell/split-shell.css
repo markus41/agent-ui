@@ -1,0 +1,156 @@
+/* ---------------------------------------------------------------------------
+   Two panes and the seam between them.
+
+   THE GRID OWNS PLACEMENT, and that is the whole point of this component.
+
+   The implementation this replaces let DOM order carry the layout: the drag
+   resized the handle's `previousElementSibling` or `nextElementSibling`, so
+   which pane grew was decided by which line of markup came first. Anything
+   inserted between the two pointed every drag at the wrong element, and two
+   files in the desktop app carry comments begging future editors not to.
+
+   Here the children are always written primary, handle, secondary, and each
+   one is PLACED into a column by name. Reversing the layout for a trailing
+   handle swaps two `grid-column` values and moves no markup at all — so a
+   person reading the template cannot get the layout wrong by moving a line,
+   and neither can a diff.
+   --------------------------------------------------------------------------- */
+
+:host {
+  display: block;
+  block-size: 100%;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* The shell's own block-size is 100% of its containing block, not driven by
+   the panes' content; outside a sized ancestor that collapses toward zero,
+   so keep the loading silhouette's two panes from overshooting it. This
+   loads after `stateStyles` in `static styles`, so it wins the tie on
+   cascade order (both are a single class selector). */
+.sk-block {
+  block-size: var(--aui-space-6, 32px);
+}
+
+/* `grid-template-columns` is written as an inline style by the element, not
+   declared here, because the primary track is a live pixel width and a custom
+   property of this component's own invention is not part of the token
+   contract. The three columns are always: primary track, seam (auto, sized by
+   the handle itself), and the remainder. */
+.root {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+/* `min-inline-size: 0` on both panes, because a grid item's automatic minimum
+   is its content's min-content width — without this a long unbroken word in
+   either pane silently widens the track past the width a person dragged to,
+   and the drag appears to have a floor nobody set. Overflow is deliberately
+   NOT set: a sidebar with a popover menu in it needs to paint outside its own
+   box, so hosts style ::part(primary) themselves. */
+.primary,
+.secondary {
+  grid-row: 1;
+  min-inline-size: 0;
+}
+
+.primary {
+  grid-column: 1;
+}
+
+.handle {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.secondary {
+  grid-column: 3;
+}
+
+/* The trailing arrangement: the resized pane is on the far side, the seam
+   stays in the middle. Two declarations, no markup change. */
+:host([data-edge='trailing']) .primary {
+  grid-column: 3;
+}
+
+:host([data-edge='trailing']) .secondary {
+  grid-column: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   Collapsed: the rail.
+
+   A collapsed rail is a FIXED width and deliberately not draggable. A rail
+   dragged to 90px is too narrow to label and too wide to be a rail, so the one
+   control the seam offers here is the way back out.
+   --------------------------------------------------------------------------- */
+.expand {
+  grid-row: 1;
+  grid-column: 2;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: var(--aui-cursor-button, pointer);
+  inline-size: 5px;
+  block-size: 100%;
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.expand:hover {
+  background: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 40%, transparent);
+}
+
+.expand:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: calc(var(--aui-focus-offset, 2px) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expand {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The designed states. A shell in any of them has no panes to divide, so it
+   reads as words rather than as an empty two-column frame.
+   --------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.expand:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .expand:active {
+    transform: none;
+  }
+}

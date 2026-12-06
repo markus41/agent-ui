@@ -1,0 +1,113 @@
+{
+  "name": "atomic-rejection",
+  "layer": "runtime",
+  "description": "A committed component tree is followed by an update batch mixing a valid mutation with a reference to an unregistered component. The whole batch is rejected and the committed surface is left exactly as it was; nothing in the invalid batch partially lands.",
+  "messages": [
+    {
+      "version": "v0.9",
+      "createSurface": {
+        "surfaceId": "surface",
+        "catalogId": "aui://agent-ui/v1"
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateDataModel": {
+        "surfaceId": "surface",
+        "path": "/tool",
+        "value": {
+          "name": "issue_refund",
+          "summary": "Refund the double-charged invoice."
+        }
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "surface",
+        "components": [
+          {
+            "id": "root",
+            "component": "ToolCallCard",
+            "toolName": {
+              "path": "/tool/name"
+            },
+            "phase": "awaiting-approval",
+            "summary": {
+              "path": "/tool/summary"
+            },
+            "input": {},
+            "state": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "surface",
+        "components": [
+          {
+            "id": "root",
+            "component": "ToolCallCard",
+            "toolName": {
+              "path": "/tool/name"
+            },
+            "phase": "succeeded",
+            "summary": {
+              "path": "/tool/summary"
+            },
+            "input": {},
+            "state": "ready"
+          },
+          {
+            "id": "bad",
+            "component": "DoesNotExist"
+          }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "revision": 3,
+    "surfaces": [
+      {
+        "id": "surface",
+        "version": "v0.9",
+        "catalog": "aui://agent-ui/v1",
+        "sendData": false,
+        "data": {
+          "tool": {
+            "name": "issue_refund",
+            "summary": "Refund the double-charged invoice."
+          }
+        },
+        "nodes": [
+          {
+            "id": "root",
+            "type": "ToolCallCard",
+            "props": {
+              "input": {},
+              "phase": "awaiting-approval",
+              "state": "ready",
+              "summary": {
+                "path": "/tool/summary"
+              },
+              "toolName": {
+                "path": "/tool/name"
+              }
+            },
+            "slots": {}
+          }
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "expectedResults": [
+    true,
+    true,
+    true,
+    false
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "catalogId": "aui://agent-ui/v1",
+  "packageVersion": "0.6.0",
+  "count": 2,
+  "recipes": [
+    {
+      "name": "approval-request",
+      "title": "Approval request",
+      "summary": "A tool call awaiting an approve or reject decision, with its risk and effects visible before the decision is made.",
+      "group": "agent",
+      "category": "approvals",
+      "uses": [
+        "approval",
+        "decision",
+        "risk"
+      ],
+      "variants": [
+        {
+          "name": "ready",
+          "html": "<aui-approval-card title=\"Send refund\" description=\"Refund the customer $42.00\" risk=\"medium\" state=\"ready\"></aui-approval-card>",
+          "data": {
+            "title": "Send refund",
+            "description": "Refund the customer $42.00",
+            "risk": "medium",
+            "state": "ready"
+          }
+        },
+        {
+          "name": "loading",
+          "html": "<aui-approval-card title=\"Send refund\" state=\"loading\"></aui-approval-card>"
+        }
+      ],
+      "a2ui": {
+        "createSurface": {
+          "version": "v1.0",
+          "createSurface": {
+            "surfaceId": "approval-request",
+            "catalogId": "aui://agent-ui/v1",
+            "components": [
+              {
+                "id": "root",
+                "component": "ApprovalCard",
+                "title": "Send refund",
+                "risk": "medium",
+                "state": "ready"
+              }
+            ]
+          }
+        },
+        "updateComponents": {
+          "version": "v1.0",
+          "updateComponents": {
+            "surfaceId": "approval-request",
+            "components": [
+              {
+                "id": "root",
+                "component": "ApprovalCard",
+                "title": "Send refund",
+                "risk": "medium",
+                "state": "ready"
+              }
+            ]
+          }
+        }
+      },
+      "effect": "yield* mountControlled(\"aui-approval-card\", { parent, props: {\"title\":\"Send refund\",\"description\":\"Refund the customer $42.00\",\"risk\":\"medium\",\"state\":\"ready\"} });",
+      "states": [
+        "ready",
+        "loading"
+      ],
+      "whenToUse": [
+        "An agent needs a person to approve or reject one action before it runs."
+      ],
+      "alternatives": [
+        "interrupt-prompt"
+      ]
+    },
+    {
+      "name": "settings-field",
+      "title": "Settings field",
+      "summary": "One labelled form field with a save action, for a small settings panel.",
+      "group": "application",
+      "category": "settings",
+      "uses": [
+        "form",
+        "settings"
+      ],
+      "variants": [
+        {
+          "name": "ready",
+          "html": "<aui-field label=\"Display name\" state=\"ready\"></aui-field><aui-button label=\"Save\" variant=\"primary\" state=\"ready\"></aui-button>",
+          "data": {
+            "label": "Display name"
+          }
+        },
+        {
+          "name": "loading",
+          "html": "<aui-field label=\"Display name\" state=\"loading\"></aui-field><aui-button label=\"Save\" variant=\"primary\" state=\"loading\"></aui-button>"
+        }
+      ],
+      "a2ui": {
+        "createSurface": {
+          "version": "v1.0",
+          "createSurface": {
+            "surfaceId": "settings-field",
+            "catalogId": "aui://agent-ui/v1",
+            "components": [
+              {
+                "id": "field",
+                "component": "Field",
+                "label": "Display name",
+                "state": "ready"
+              },
+              {
+                "id": "save",
+                "component": "Button",
+                "label": "Save",
+                "variant": "primary",
+                "state": "ready"
+              }
+            ]
+          }
+        },
+        "updateComponents": {
+          "version": "v1.0",
+          "updateComponents": {
+            "surfaceId": "settings-field",
+            "components": [
+              {
+                "id": "field",
+                "component": "Field",
+                "label": "Display name",
+                "state": "ready"
+              },
+              {
+                "id": "save",
+                "component": "Button",
+                "label": "Save",
+                "variant": "primary",
+                "state": "ready"
+              }
+            ]
+          }
+        }
+      },
+      "effect": "yield* mountControlled(\"aui-field\", { parent, props: {\"label\":\"Display name\"} });",
+      "states": [
+        "ready",
+        "loading"
+      ],
+      "whenToUse": [
+        "A settings panel needs one labelled field with a save action."
+      ]
+    }
+  ]
+}

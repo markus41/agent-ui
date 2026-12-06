@@ -1,0 +1,56 @@
+[
+  {
+    "id": "sources-answer",
+    "journey": "sources",
+    "task": "Answer a project status question with visible source provenance while the answer streams.",
+    "recipe": "streaming-reply",
+    "requiredText": ["Answer", "UPGRADING.md"],
+    "expectedOutcome": "The reader can identify the answer and its source, open evidence, and distinguish partial output from a completed answer.",
+    "hostBoundary": "A source-chip event is not proof that the application resolves and opens the correct authorized document."
+  },
+  {
+    "id": "sources-followup",
+    "journey": "sources",
+    "task": "Ask a follow-up about the Q3 roadmap with source context and reusable suggested questions.",
+    "recipe": "prompt-with-actions",
+    "requiredText": ["Q3 roadmap.docx", "Suggested follow-ups"],
+    "expectedOutcome": "A suggestion produces a useful question, selected context is explicit, and an unsent draft survives a failed submission.",
+    "hostBoundary": "The recipe does not itself submit a prompt, implement retry persistence, or prove that visible sources are the context sent to the agent."
+  },
+  {
+    "id": "approval-review",
+    "journey": "approval",
+    "task": "Review a proposed deployment with its risk and effects before deciding whether it may execute.",
+    "recipe": "approval-checkpoint",
+    "requiredText": ["Ship the 2.4 release", "Cannot be undone"],
+    "expectedOutcome": "The person can inspect risk and effects, approve or decline with keyboard access, and see only host-acknowledged execution state.",
+    "hostBoundary": "A preview decision does not authorize or execute a deployment. Approval commands require a real host adapter."
+  },
+  {
+    "id": "approval-declined",
+    "journey": "approval",
+    "task": "Return to a declined deployment and understand why it stopped without accidentally retrying it.",
+    "recipe": "declined-with-reason",
+    "requiredText": ["Declined", "budget"],
+    "expectedOutcome": "The declined action and reason remain legible and no automatic execution or replay occurs.",
+    "hostBoundary": "The static declined snapshot does not prove that a real previously approved action was canceled."
+  },
+  {
+    "id": "artifact-export",
+    "journey": "artifact",
+    "task": "Find the spreadsheet produced by a conversation and open the correct generated file.",
+    "recipe": "transcript-with-artifacts",
+    "requiredText": ["Q3 summary.xlsx", "48 KB"],
+    "expectedOutcome": "The generated file is connected to its conversation, keyboard reachable, and resolved by host-owned identity when opened or downloaded.",
+    "hostBoundary": "The preview carries presentation metadata; a click alone does not prove a file exists or that a download succeeds."
+  },
+  {
+    "id": "artifact-change-review",
+    "journey": "artifact",
+    "task": "Review an agent-generated change before applying it, keeping the original artifact version identifiable.",
+    "recipe": "code-and-preview",
+    "requiredText": ["Before", "After", "What changed"],
+    "expectedOutcome": "The person can compare old and new content, identify the base version, and apply or reject the proposed change without losing the original.",
+    "hostBoundary": "A before/after diff is not a version-aware editing or apply/reject contract. This task deliberately exposes that gap."
+  }
+]

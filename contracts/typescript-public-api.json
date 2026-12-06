@@ -1,0 +1,1533 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "name": "@markus41/agent-ui-tokens",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "c7c3800143934a50de9e5dfd097f8631886c61b9d5ca0a8178f75e11cfb8ed8f",
+          "files": [
+            "dist/contract.d.ts",
+            "dist/contrast.d.ts",
+            "dist/index.d.ts",
+            "dist/office-document-palettes.d.ts",
+            "dist/personalization.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@markus41/agent-ui-mcp-apps",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "a1bd8b67c3373853411bcf84eed39d1593d0d945ea993c829207193ad12a6f0e",
+          "files": [
+            "dist/bridge.d.ts",
+            "dist/host.d.ts",
+            "dist/index.d.ts",
+            "dist/json-schema.d.ts",
+            "dist/protocol.d.ts",
+            "dist/sandbox.d.ts",
+            "dist/server.d.ts",
+            "dist/types.d.ts"
+          ]
+        },
+        "./bridge": {
+          "declaration": "dist/bridge.d.ts",
+          "sha256": "4a1796cc5ae4123a6ae94f9db1d5bbd70fab8e0ac1a2bf280660867cc195ca4f",
+          "files": [
+            "dist/bridge.d.ts",
+            "dist/json-schema.d.ts",
+            "dist/protocol.d.ts",
+            "dist/types.d.ts"
+          ]
+        },
+        "./effect-host": {
+          "declaration": "dist/effect-host.d.ts",
+          "sha256": "47bacfd78641ae9c4582420a647e4262cad2b8f2602f88973d30b51de704018b",
+          "files": [
+            "dist/bridge.d.ts",
+            "dist/effect-host.d.ts",
+            "dist/json-schema.d.ts",
+            "dist/protocol.d.ts",
+            "dist/sandbox.d.ts",
+            "dist/types.d.ts"
+          ]
+        },
+        "./protocol": {
+          "declaration": "dist/protocol.d.ts",
+          "sha256": "b3a10f0da49e6948e889bc01ab7282d05ecd28234edf321c65beb7daf4852613",
+          "files": [
+            "dist/protocol.d.ts",
+            "dist/types.d.ts"
+          ]
+        },
+        "./sandbox": {
+          "declaration": "dist/sandbox.d.ts",
+          "sha256": "0ee204945ba8aa6a91c3e8bbefabae5a48f4022c4730422a21a3a3a4ab059609",
+          "files": [
+            "dist/bridge.d.ts",
+            "dist/json-schema.d.ts",
+            "dist/protocol.d.ts",
+            "dist/sandbox.d.ts",
+            "dist/types.d.ts"
+          ]
+        },
+        "./server": {
+          "declaration": "dist/server.d.ts",
+          "sha256": "3bba09af338ee8d8b5aba9dc7d84904e341f6e3c3759a0c07760b347ffbe2082",
+          "files": [
+            "dist/server.d.ts",
+            "dist/types.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@markus41/agent-ui-core",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "eef0a26ed5b696cc4c19a1fa7b06381ea024bf1d141994f03dc11a4efe11db6d",
+          "files": [
+            "dist/controllers/form-value-controller.d.ts",
+            "dist/controllers/overlay-controller.d.ts",
+            "dist/controllers/roving-tabindex-controller.d.ts",
+            "dist/dev-warnings.d.ts",
+            "dist/index.d.ts",
+            "dist/localization.d.ts",
+            "dist/manifest.d.ts",
+            "dist/resolver/index.d.ts",
+            "dist/resolver/resolver.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/accordion": {
+          "declaration": "dist/components/accordion/accordion.d.ts",
+          "sha256": "3d10e6c3ecf78e722fc8d3155a49c45de0467203f9b5318dfd5d15345806b014",
+          "files": [
+            "dist/components/accordion/accordion.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/action-card": {
+          "declaration": "dist/components/action-card/action-card.d.ts",
+          "sha256": "450210169074dbfeeed417a4de605179db97b9e3c52cb49037b4b54e0af203bf",
+          "files": [
+            "dist/components/action-card/action-card.d.ts"
+          ]
+        },
+        "./components/activity-line": {
+          "declaration": "dist/components/activity-line/activity-line.d.ts",
+          "sha256": "4a267dbc8f5c0d44d5d320f514972861a6f5baeb48a7de6295ab0f0a250f4b11",
+          "files": [
+            "dist/components/activity-line/activity-line.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/agent-form": {
+          "declaration": "dist/components/agent-form/agent-form.d.ts",
+          "sha256": "6504b2f1eabb00c0c556bc994b158c34aad3c1d2edf17b6cffc0ed7a9f996d8a",
+          "files": [
+            "dist/components/agent-form/agent-form.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/answer-card": {
+          "declaration": "dist/components/answer-card/answer-card.d.ts",
+          "sha256": "3c9fb479c49ba59603c096d5227532a32e2e57c8418f2dee2b4057159b2c5f79",
+          "files": [
+            "dist/components/answer-card/answer-card.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/app-host": {
+          "declaration": "dist/components/app-host/app-host.d.ts",
+          "sha256": "4963bdcb93c1d9e301d09e7f6f5e4d750f057ffdf3f0a690a620940f7b5d8573",
+          "files": [
+            "dist/components/app-host/app-host.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/approval-card": {
+          "declaration": "dist/components/approval-card/approval-card.d.ts",
+          "sha256": "b63398756299b3def5550e99aaf4257504f602a5611f55b1161321e8babe87b3",
+          "files": [
+            "dist/components/approval-card/approval-card.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/artifact-preview": {
+          "declaration": "dist/components/artifact-preview/artifact-preview.d.ts",
+          "sha256": "f22d2c1129220beadbd79ff1a3379c7ebcb7cedf337c8e198c8ac1f87678a48f",
+          "files": [
+            "dist/artifact-context.d.ts",
+            "dist/components/artifact-preview/artifact-preview.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/aspect-ratio": {
+          "declaration": "dist/components/aspect-ratio/aspect-ratio.d.ts",
+          "sha256": "0af4026a35cdd342a5672bda05763be3b9d351504122a62d84bc5b2ac0d1e36c",
+          "files": [
+            "dist/components/aspect-ratio/aspect-ratio.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/attachment-chip": {
+          "declaration": "dist/components/attachment-chip/attachment-chip.d.ts",
+          "sha256": "bc6d996e003a73967531bf560aa0c2a249fdb274cf7508d833fef180905e82ff",
+          "files": [
+            "dist/components/attachment-chip/attachment-chip.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/audio-playback": {
+          "declaration": "dist/components/audio-playback/audio-playback.d.ts",
+          "sha256": "d45f0ace00f12f7741de2b15c34484e3820e44731ba5b36ecc87d1fe75abba64",
+          "files": [
+            "dist/components/audio-playback/audio-playback.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/availability-picker": {
+          "declaration": "dist/components/availability-picker/availability-picker.d.ts",
+          "sha256": "6e64ea814c3dbafbe28f5bc635abb0efb7cb5543b657dbcb572ffe637f3f7ba3",
+          "files": [
+            "dist/components/availability-picker/availability-picker.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/avatar": {
+          "declaration": "dist/components/avatar/avatar.d.ts",
+          "sha256": "d9fcd6340fcc3456e3fbbd15550589f21e4886f9dc688e45d88d16f7d09370b7",
+          "files": [
+            "dist/components/avatar/avatar.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/badge": {
+          "declaration": "dist/components/badge/badge.d.ts",
+          "sha256": "5f4792d722cd10b35730ff091cd5540964f35e7e6544dff33db41626cd627294",
+          "files": [
+            "dist/components/badge/badge.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/banner": {
+          "declaration": "dist/components/banner/banner.d.ts",
+          "sha256": "757a1b3327838b72aa0adcad46ad36e470033677818f7137df0282a2c4cafba2",
+          "files": [
+            "dist/components/banner/banner.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/box": {
+          "declaration": "dist/components/box/box.d.ts",
+          "sha256": "d21eb641c1d73b8e0c43e2b355173c183cf52ea2138b49cb60684744dc0d4642",
+          "files": [
+            "dist/components/box/box.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/breadcrumb": {
+          "declaration": "dist/components/breadcrumb/breadcrumb.d.ts",
+          "sha256": "fe41fac6a47c44ce0740bd6480bb51de7a417592b9e3357f1e83b7d2b63696b7",
+          "files": [
+            "dist/components/breadcrumb/breadcrumb.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/button": {
+          "declaration": "dist/components/button/button.d.ts",
+          "sha256": "d5bca7e190ca2380e5a35e2840b3458eb284d35b4d47bac71d7ed793c90c0d06",
+          "files": [
+            "dist/components/button/button.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/callout": {
+          "declaration": "dist/components/callout/callout.d.ts",
+          "sha256": "d4219cbc20579457a240172507be5dc14d0eb43eed1140dcaf5e0ba7927e2a5e",
+          "files": [
+            "dist/components/callout/callout.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/canvas": {
+          "declaration": "dist/components/canvas/canvas.d.ts",
+          "sha256": "020f2beb5811c24451142bdccded032ceafb550d3901be7b39fd138c192aa8dd",
+          "files": [
+            "dist/components/canvas/canvas.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/capability-checklist": {
+          "declaration": "dist/components/capability-checklist/capability-checklist.d.ts",
+          "sha256": "3aa5073991a977d2041549a6979fd92a94d5ecc2796eb683e223f1213f76d708",
+          "files": [
+            "dist/components/capability-checklist/capability-checklist.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/card": {
+          "declaration": "dist/components/card/card.d.ts",
+          "sha256": "de41bb14ef8a7a3fdb6a2abf458de2bbc5d931d69a04f03efe4e7c04bb0c3fac",
+          "files": [
+            "dist/components/card/card.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/center": {
+          "declaration": "dist/components/center/center.d.ts",
+          "sha256": "09eb04daa600c9d0abf792987bc247c0ea127c74461a97ccb10c74b8d05e7c53",
+          "files": [
+            "dist/components/center/center.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/change-preview": {
+          "declaration": "dist/components/change-preview/change-preview.d.ts",
+          "sha256": "042a08cad1a48abf722ef03425fd660bcf1e2587cc6300375bbe606ba32cee3f",
+          "files": [
+            "dist/components/change-preview/change-preview.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/channel-message-preview": {
+          "declaration": "dist/components/channel-message-preview/channel-message-preview.d.ts",
+          "sha256": "1f628b44350a2629225ec93dcd7b1760e0f894b61d52189dd54b799c2c1db208",
+          "files": [
+            "dist/components/channel-message-preview/channel-message-preview.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/chart": {
+          "declaration": "dist/components/chart/chart.d.ts",
+          "sha256": "e42f8ba461ed49c0d5e1de3938a338522ffbc322199227753077d9b940159e40",
+          "files": [
+            "dist/components/chart/chart.d.ts"
+          ]
+        },
+        "./components/checkbox": {
+          "declaration": "dist/components/checkbox/checkbox.d.ts",
+          "sha256": "b6d324588fc0c4e70240afef5486434fa3bfa0d83d8aed37c73606f637b44f4c",
+          "files": [
+            "dist/components/checkbox/checkbox.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/choice-row": {
+          "declaration": "dist/components/choice-row/choice-row.d.ts",
+          "sha256": "c8971b1297faa9a8045cb4fa809379700d92d7c6ee35b881594ff538371f82f9",
+          "files": [
+            "dist/components/choice-row/choice-row.d.ts"
+          ]
+        },
+        "./components/citation-chip": {
+          "declaration": "dist/components/citation-chip/citation-chip.d.ts",
+          "sha256": "6a193b1395da442f5d20e0fcc711b17b13a6e9d1a5971c3ea63468f17e720f21",
+          "files": [
+            "dist/components/citation-chip/citation-chip.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/clipboard": {
+          "declaration": "dist/components/clipboard/clipboard.d.ts",
+          "sha256": "6701764d4dcc1ea1631d368fede60b3db68266282b10b504f36c5793fbe78e55",
+          "files": [
+            "dist/components/clipboard/clipboard.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/collision-resolver": {
+          "declaration": "dist/components/collision-resolver/collision-resolver.d.ts",
+          "sha256": "3160b08bbf72ebe7b271af64f7bc99f5287a83cb1a3d067186dd9289e9a51bba",
+          "files": [
+            "dist/components/collision-resolver/collision-resolver.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/command-palette": {
+          "declaration": "dist/components/command-palette/command-palette.d.ts",
+          "sha256": "0355624cc1ddb438d7ee9599c5f9a627f63e187cb95c453a8048333a1e76d1f6",
+          "files": [
+            "dist/components/command-palette/command-palette.d.ts",
+            "dist/components/command-palette/fuzzy-match.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/container": {
+          "declaration": "dist/components/container/container.d.ts",
+          "sha256": "4710d2c5eee19553a4352f4d71ad852945cd112e27d3df17f67186f9996c4ef1",
+          "files": [
+            "dist/components/container/container.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/conversation-map": {
+          "declaration": "dist/components/conversation-map/conversation-map.d.ts",
+          "sha256": "b69c961655689d7c33649eeeb1cd9474c40a5da026bf879363c423fb91a0fc9e",
+          "files": [
+            "dist/components/conversation-map/conversation-map.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/data-grid": {
+          "declaration": "dist/components/data-grid/data-grid.d.ts",
+          "sha256": "0f572251948b8e281ff8dcda9b215314567ea2b14a3ec606adfb3a6a744dbe44",
+          "files": [
+            "dist/components/data-grid/data-grid.d.ts"
+          ]
+        },
+        "./components/date-duration-input": {
+          "declaration": "dist/components/date-duration-input/date-duration-input.d.ts",
+          "sha256": "db5ce8e5d912c7495f67690d3715b99d3bd9580b2699153cd8c22b4eaec500e1",
+          "files": [
+            "dist/components/date-duration-input/date-duration-input.d.ts",
+            "dist/components/date-duration-input/date-duration-range.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/decision-card": {
+          "declaration": "dist/components/decision-card/decision-card.d.ts",
+          "sha256": "c1ef344c9e1700e2ba658a87bab7c622c8e059537ff9975820d46d7dbbe76807",
+          "files": [
+            "dist/components/decision-card/decision-card.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/decision-log": {
+          "declaration": "dist/components/decision-log/decision-log.d.ts",
+          "sha256": "08bcb2d7d12f51e40ebbe2b4ea9c932a759d721a9e7dca0063e63c8a1b740be0",
+          "files": [
+            "dist/components/decision-log/decision-log.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/deck-builder": {
+          "declaration": "dist/components/deck-builder/deck-builder.d.ts",
+          "sha256": "9f37bce2a5b1212a028f885e9490399017e6cee69edcb3bc284d6d4154da13aa",
+          "files": [
+            "dist/artifact-context.d.ts",
+            "dist/components/deck-builder/deck-builder.d.ts",
+            "dist/components/deck-builder/deck-model.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/destination-batch-picker": {
+          "declaration": "dist/components/destination-batch-picker/destination-batch-picker.d.ts",
+          "sha256": "f52d537a230dcf3d12d3aa3a2852540197509058491c1aa0eed3b2adf110f936",
+          "files": [
+            "dist/components/destination-batch-picker/destination-batch-picker.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/dialog": {
+          "declaration": "dist/components/dialog/dialog.d.ts",
+          "sha256": "e52001e8147724f3637f063065e4cf1306a521842fde143982c1609a594d99a2",
+          "files": [
+            "dist/components/dialog/dialog.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/diff-view": {
+          "declaration": "dist/components/diff-view/diff-view.d.ts",
+          "sha256": "cc63edf81e4f767564ddc135f0811a4b49f5ad0aa9b565608ef2f593355aa7ab",
+          "files": [
+            "dist/components/diff-view/diff-view.d.ts"
+          ]
+        },
+        "./components/document-builder": {
+          "declaration": "dist/components/document-builder/document-builder.d.ts",
+          "sha256": "b4773ac112300e9671d970a1ded6637d162adf87d445803ccb8594bc5ab37bc7",
+          "files": [
+            "dist/artifact-context.d.ts",
+            "dist/components/document-builder/document-builder.d.ts",
+            "dist/components/document-builder/document-model.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/drawer": {
+          "declaration": "dist/components/drawer/drawer.d.ts",
+          "sha256": "2e05e1dd9a7726933223369e19bc8cac728e3e26e32546a9e8e6afdb1120a9ac",
+          "files": [
+            "dist/components/drawer/drawer.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/empty-state": {
+          "declaration": "dist/components/empty-state/empty-state.d.ts",
+          "sha256": "0ec071195168c3a7f051c0c910003bfeed8d39486aa2730eb6dc453307c7d3d7",
+          "files": [
+            "dist/components/empty-state/empty-state.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/eyebrow": {
+          "declaration": "dist/components/eyebrow/eyebrow.d.ts",
+          "sha256": "469c72b96831f0e9b4a486499bb4105fa4f82e60eaf1e9b2a68af01d33ba20a1",
+          "files": [
+            "dist/components/eyebrow/eyebrow.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/fact-grid": {
+          "declaration": "dist/components/fact-grid/fact-grid.d.ts",
+          "sha256": "520cb1f234113cdc2190371b8d0df2ea0ed771fd7f506b35a6388393f0fe3010",
+          "files": [
+            "dist/components/fact-grid/fact-grid.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/field": {
+          "declaration": "dist/components/field/field.d.ts",
+          "sha256": "4bdb81bd7dad6b16999a2d626aecf5f52956d287beaeecb2437b9d91ee248fe2",
+          "files": [
+            "dist/components/field/field.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/file-upload": {
+          "declaration": "dist/components/file-upload/file-upload.d.ts",
+          "sha256": "f86cbaa24e7e30e385571d340673dbf12dfc9cd3917328ae5d5dba3c6e9eb1a4",
+          "files": [
+            "dist/components/file-upload/file-upload.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/filing-destination": {
+          "declaration": "dist/components/filing-destination/filing-destination.d.ts",
+          "sha256": "4d86d44d36d20468c62410da121c2cf00ebac4bfd31887c63a5df02636ff7034",
+          "files": [
+            "dist/components/filing-destination/filing-destination.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/filter-bar": {
+          "declaration": "dist/components/filter-bar/filter-bar.d.ts",
+          "sha256": "a9f5b04f5d0d41df3dec8966243fa43b8ecf5ab952a6eb68e37b399c410fe1c3",
+          "files": [
+            "dist/components/filter-bar/filter-bar.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/flex": {
+          "declaration": "dist/components/flex/flex.d.ts",
+          "sha256": "7f7e154375fec02558105759a1354776a530769772e4148b4ef72ddb441fbb33",
+          "files": [
+            "dist/components/flex/flex.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/flow": {
+          "declaration": "dist/components/flow/flow.d.ts",
+          "sha256": "f185865e1dfb6ad6b12963d9bd98e55fb445cfb79018ef9bd0685f1c0188a7d0",
+          "files": [
+            "dist/components/flow/flow.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/grid": {
+          "declaration": "dist/components/grid/grid.d.ts",
+          "sha256": "1466cc164c926819b9672427b1836d389d310f0a4d4ac02dcc125f857f1b397a",
+          "files": [
+            "dist/components/grid/grid.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/honest-state": {
+          "declaration": "dist/components/honest-state/honest-state.d.ts",
+          "sha256": "8dd835acf541ff7513142116b00142a0c91b6fce8b3cb74f60a496044a831085",
+          "files": [
+            "dist/components/honest-state/honest-state.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/inspection-summary": {
+          "declaration": "dist/components/inspection-summary/inspection-summary.d.ts",
+          "sha256": "0c927ea7dbae0a5e123650dc310c8ca3e55b96097ab116678e7654dd99136dac",
+          "files": [
+            "dist/components/inspection-summary/inspection-summary.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/interrupt-prompt": {
+          "declaration": "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
+          "sha256": "b1193fcb9084b37768a87e58f18f808c1aaa57edd9cc5a2ba2dd3104236972a9",
+          "files": [
+            "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/item-selector": {
+          "declaration": "dist/components/item-selector/item-selector.d.ts",
+          "sha256": "29c36905f8ea6eec9e1a2623509f24623a8e303db70f89bf402ee640ea718384",
+          "files": [
+            "dist/components/item-selector/item-selector.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/kanban": {
+          "declaration": "dist/components/kanban/kanban.d.ts",
+          "sha256": "e4d601a5cecfe6f3e6ecffdc5d11dffdc42eb4f9dfe48b39e645b29404cbbb00",
+          "files": [
+            "dist/components/kanban/kanban.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/key-chord": {
+          "declaration": "dist/components/key-chord/key-chord.d.ts",
+          "sha256": "babff2b557fb5dd7a2a8f81694af3d14c50799ef0abf7de76727943f225c7b59",
+          "files": [
+            "dist/components/key-chord/key-chord.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/list-row": {
+          "declaration": "dist/components/list-row/list-row.d.ts",
+          "sha256": "0d2aa9d319a5d442f758584076f92c5bf3440a0099cb4ba59ceb3aa5b54d7643",
+          "files": [
+            "dist/components/list-row/list-row.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/meeting-brief": {
+          "declaration": "dist/components/meeting-brief/meeting-brief.d.ts",
+          "sha256": "94b4bab028b1b67eb93a2149d11c04efb22863abeaa1211dcfafcf039b599583",
+          "files": [
+            "dist/components/meeting-brief/meeting-brief.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/meeting-list": {
+          "declaration": "dist/components/meeting-list/meeting-list.d.ts",
+          "sha256": "b56f63034cb361e2d7c556cb457c6872fe427667d3942b1db9aadb240b2dec93",
+          "files": [
+            "dist/components/meeting-list/meeting-list.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/members-table": {
+          "declaration": "dist/components/members-table/members-table.d.ts",
+          "sha256": "c14200790388589358ba2720ed17ce798d2c79e25e76894c2773fd55d90d08db",
+          "files": [
+            "dist/components/members-table/members-table.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/menu": {
+          "declaration": "dist/components/menu/menu.d.ts",
+          "sha256": "8236c0c1d5306976fbac065e4fb22b7791629f3b0defe41006ad0d54e20a85b6",
+          "files": [
+            "dist/components/menu/menu.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/message-composer": {
+          "declaration": "dist/components/message-composer/message-composer.d.ts",
+          "sha256": "8171a0c42332cb7c15331b9f291c3cd95c9fe7d33114696c4bbd50f087432873",
+          "files": [
+            "dist/components/message-composer/message-composer.d.ts",
+            "dist/components/message-composer/message-model.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/message-thread": {
+          "declaration": "dist/components/message-thread/message-thread.d.ts",
+          "sha256": "590d5996d912e8e92796396a297fd0f2b4ac30af6df59b0742d7764e49b456dc",
+          "files": [
+            "dist/components/message-thread/message-thread.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/nav-item": {
+          "declaration": "dist/components/nav-item/nav-item.d.ts",
+          "sha256": "bb3963a6a8f0e40a22dfee9f24b2ca30e1c4219ee3f7bf33b5f5bcfce80660ca",
+          "files": [
+            "dist/components/nav-item/nav-item.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/number-input": {
+          "declaration": "dist/components/number-input/number-input.d.ts",
+          "sha256": "6130c5ea5ca7e29f4c9784de0ddf234dd5de5847c0f9c71108afcc7ecb53ac78",
+          "files": [
+            "dist/components/number-input/number-input.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/output-tray": {
+          "declaration": "dist/components/output-tray/output-tray.d.ts",
+          "sha256": "8e8bbd725289bbe6158e3aa615512cf5fb3bd582e808e6f30401010a56aa12cd",
+          "files": [
+            "dist/components/output-tray/output-tray.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/page-header": {
+          "declaration": "dist/components/page-header/page-header.d.ts",
+          "sha256": "6c7c56775ef73c2534e8688e54870aac0f49e9b130afe2858152275cf42ebf99",
+          "files": [
+            "dist/components/page-header/page-header.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/pagination": {
+          "declaration": "dist/components/pagination/pagination.d.ts",
+          "sha256": "f1a474ed5dcaa47c84b2aec2cec563c84c293200c382e6404003d4be6b0c8665",
+          "files": [
+            "dist/components/pagination/pagination.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/person-profile": {
+          "declaration": "dist/components/person-profile/person-profile.d.ts",
+          "sha256": "1e9fdf8637979da172568c4d5282f7c84627406a6858bdc430a8efc01249960f",
+          "files": [
+            "dist/components/person-profile/person-profile.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/popover": {
+          "declaration": "dist/components/popover/popover.d.ts",
+          "sha256": "ae696168d25446f86cbba1bef2eebd97189444739da69b0d560af68ffa9d4593",
+          "files": [
+            "dist/components/popover/popover.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/process-map": {
+          "declaration": "dist/components/process-map/process-map.d.ts",
+          "sha256": "9fa83744560c2834424030dd1b7b1c7ad1f8f1f9011245bd3a35fd4fd2529fcc",
+          "files": [
+            "dist/components/process-map/process-map.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/progress": {
+          "declaration": "dist/components/progress/progress.d.ts",
+          "sha256": "9e468342a2ed0d2e9db2f7bc3d4678fc55e7925b6cb38bf5b5568b88b2dc6673",
+          "files": [
+            "dist/components/progress/progress.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/prompt-composer": {
+          "declaration": "dist/components/prompt-composer/prompt-composer.d.ts",
+          "sha256": "e94f3d6595b87ac18ec1e84a9fd7df7758a39380e0997bc42acd8a974e051f0f",
+          "files": [
+            "dist/components/prompt-composer/prompt-composer.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/quick-prompt-chips": {
+          "declaration": "dist/components/quick-prompt-chips/quick-prompt-chips.d.ts",
+          "sha256": "14f040cfa2267f7ff157e30244e758874c2f06770bedc71dea68b76977cd8fac",
+          "files": [
+            "dist/components/quick-prompt-chips/quick-prompt-chips.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/radio-group": {
+          "declaration": "dist/components/radio-group/radio-group.d.ts",
+          "sha256": "49178a28ec7b563a169409f08f54bd51792ad01b36c50db6b585f5b85b2eebed",
+          "files": [
+            "dist/components/radio-group/radio-group.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/reasoning-panel": {
+          "declaration": "dist/components/reasoning-panel/reasoning-panel.d.ts",
+          "sha256": "1450479c3a231c70b23a35a8ea2461a4ab05d0bab9b2dd3d27abb346856d553e",
+          "files": [
+            "dist/components/reasoning-panel/reasoning-panel.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/record-editor": {
+          "declaration": "dist/components/record-editor/record-editor.d.ts",
+          "sha256": "9c8ba9893ba2f3b4188fd1fdf5ff08c68918682aac2b84cda4d7c7a8e3993368",
+          "files": [
+            "dist/components/record-editor/record-editor.d.ts",
+            "dist/components/record-editor/record-model.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/record-header": {
+          "declaration": "dist/components/record-header/record-header.d.ts",
+          "sha256": "ddff13fe21f290d7587e5e2126c943ab758e554bca4c72e2c67f65bcd818b9a8",
+          "files": [
+            "dist/components/record-header/record-header.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/record-list": {
+          "declaration": "dist/components/record-list/record-list.d.ts",
+          "sha256": "975af3d11978f90c11d8503a3e79efac52826784575d87329fddbb664b5800f2",
+          "files": [
+            "dist/components/record-list/record-list.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/rendered-page-viewer": {
+          "declaration": "dist/components/rendered-page-viewer/rendered-page-viewer.d.ts",
+          "sha256": "95f388fa65f65145e3747aae824f5e00f0d2817b40c0c9f3e391edbd67e8eadf",
+          "files": [
+            "dist/components/rendered-page-viewer/rendered-page-model.d.ts",
+            "dist/components/rendered-page-viewer/rendered-page-viewer.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/resize-handle": {
+          "declaration": "dist/components/resize-handle/resize-handle.d.ts",
+          "sha256": "52378a4f7a20b0dc77d3cd6b12d71c2afda93e0c9b9edcb337d5f4298102f82b",
+          "files": [
+            "dist/components/resize-handle/resize-handle.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/rich-composer": {
+          "declaration": "dist/components/rich-composer/rich-composer.d.ts",
+          "sha256": "132cb4bc4a914424d3107c76d9f65b4b9de23bd8b96cc0a952f2ca7f07697f40",
+          "files": [
+            "dist/components/rich-composer/rich-composer.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/schedule-grid": {
+          "declaration": "dist/components/schedule-grid/schedule-grid.d.ts",
+          "sha256": "3b037e34cb42479506fa16b9261d6724a3576a7ce9329f842c0f8106060d7de8",
+          "files": [
+            "dist/components/schedule-grid/schedule-grid.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/search-progress": {
+          "declaration": "dist/components/search-progress/search-progress.d.ts",
+          "sha256": "3206759c6e40c3ce832008093545f2e3c93c2825ff517b23b58398b00f1e1b70",
+          "files": [
+            "dist/components/search-progress/search-progress.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/select": {
+          "declaration": "dist/components/select/select.d.ts",
+          "sha256": "e72a90b062460feba792763bc8fc929f833265762170d0b260dba63f3ff81fb5",
+          "files": [
+            "dist/components/select/select.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/send-card": {
+          "declaration": "dist/components/send-card/send-card.d.ts",
+          "sha256": "37e4f0cbc6b12263e4b3779d87ad516223c5444be8c493c9dd83df9f1d0332f4",
+          "files": [
+            "dist/components/send-card/send-card.d.ts",
+            "dist/components/send-card/send-model.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/separator": {
+          "declaration": "dist/components/separator/separator.d.ts",
+          "sha256": "2f20dabb2120d7096fa4348ee9c63ef34745cddb65fec635de35a933307d81b1",
+          "files": [
+            "dist/components/separator/separator.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/simple-grid": {
+          "declaration": "dist/components/simple-grid/simple-grid.d.ts",
+          "sha256": "b52f9cb283b70b8d651b3cd90b4eaa74ad69021ed036444726f0590f67cee884",
+          "files": [
+            "dist/components/simple-grid/simple-grid.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/skeleton": {
+          "declaration": "dist/components/skeleton/skeleton.d.ts",
+          "sha256": "3ec0e8823bfb94a5e53db888ba728da9fe06b84a1dfbf415a2375afbe2493b54",
+          "files": [
+            "dist/components/skeleton/skeleton.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/slider": {
+          "declaration": "dist/components/slider/slider.d.ts",
+          "sha256": "d8a903a71b30a48b53b6477f4427f9a265f9660d57d6c5bd430a6d4b351ff6f9",
+          "files": [
+            "dist/components/slider/slider.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/source-chips": {
+          "declaration": "dist/components/source-chips/source-chips.d.ts",
+          "sha256": "837f3488db24cae6224dbcde227942f48b0e9390be1a9f8ef1109b7419733286",
+          "files": [
+            "dist/components/source-chips/source-chips.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/spacer": {
+          "declaration": "dist/components/spacer/spacer.d.ts",
+          "sha256": "c8cbd68e4e848c55f6b39ac0f5df7b7c077a2852484405181f91438d513476d0",
+          "files": [
+            "dist/components/spacer/spacer.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/spinner": {
+          "declaration": "dist/components/spinner/spinner.d.ts",
+          "sha256": "5caed113f14aa3a9599282e02bf56f64f77a9120b1efed06c9f7a9b77f02a6f5",
+          "files": [
+            "dist/components/spinner/spinner.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/split-shell": {
+          "declaration": "dist/components/split-shell/split-shell.d.ts",
+          "sha256": "6fa2f6e9deea6b290219a2a31bc1c651addfd9f392f6d519379c027eff09daa9",
+          "files": [
+            "dist/components/split-shell/split-shell.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/stack": {
+          "declaration": "dist/components/stack/stack.d.ts",
+          "sha256": "d392c46bb4746305da9dd9c94e11bb337cc4a98a76acc0c4cd3ee5d52c6dc205",
+          "files": [
+            "dist/components/stack/stack.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/stat-tile": {
+          "declaration": "dist/components/stat-tile/stat-tile.d.ts",
+          "sha256": "53f84cfe359e4c682d184d85083ec72c053511e64531d1756b841d757462a3aa",
+          "files": [
+            "dist/components/stat-tile/stat-tile.d.ts"
+          ]
+        },
+        "./components/state-panel": {
+          "declaration": "dist/components/state-panel/state-panel.d.ts",
+          "sha256": "a03eed3b96f56f08a465bce2fef1793282a527877566465a0d5995fd09eecc80",
+          "files": [
+            "dist/components/state-panel/state-panel.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/status-pill": {
+          "declaration": "dist/components/status-pill/status-pill.d.ts",
+          "sha256": "c6b43728a24bf31c8c7dad23faf782ad9f062c53b9fe3612cabbb6cf28cd48ed",
+          "files": [
+            "dist/components/status-pill/status-pill.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/stepper": {
+          "declaration": "dist/components/stepper/stepper.d.ts",
+          "sha256": "a8c39e36c63e32b8d8f34971df02d0069c6486f48188d38adcfbaee2c852253b",
+          "files": [
+            "dist/components/stepper/stepper.d.ts"
+          ]
+        },
+        "./components/streaming-text": {
+          "declaration": "dist/components/streaming-text/streaming-text.d.ts",
+          "sha256": "8cd32d1af1645f326ad8c4a51ad62f59aa9eae6f270cdbc5a35aa46602b0cd93",
+          "files": [
+            "dist/components/streaming-text/streaming-text.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/suggested-actions": {
+          "declaration": "dist/components/suggested-actions/suggested-actions.d.ts",
+          "sha256": "a71fa3023c85fa01fe90b46bf845b50392c259feb34fe905d898cc6f4a15c5c9",
+          "files": [
+            "dist/components/suggested-actions/suggested-actions.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/surface-shell": {
+          "declaration": "dist/components/surface-shell/surface-shell.d.ts",
+          "sha256": "463e322fec97c12aa30d2b45675f728f048bbb237682715db8fec731816865ab",
+          "files": [
+            "dist/components/surface-shell/host-protocol.d.ts",
+            "dist/components/surface-shell/surface-shell.d.ts"
+          ]
+        },
+        "./components/surface-shell/embedded/build-widget": {
+          "declaration": "dist/components/surface-shell/embedded/build-widget.d.ts",
+          "sha256": "ab04988f18bbc3551b966f0f72d4b1ce435b1dc27de8ec6819cee9d0f28fe560",
+          "files": [
+            "dist/components/surface-shell/embedded/build-widget.d.ts",
+            "dist/localization.d.ts"
+          ]
+        },
+        "./components/surface-shell/embedded/widget-entry": {
+          "declaration": "dist/components/surface-shell/embedded/widget-entry.d.ts",
+          "sha256": "5f7bb705323968ca53313172881d845d680ccda97b81a7dd7b59e656e389a69a",
+          "files": [
+            "dist/components/surface-shell/embedded/widget-entry.d.ts",
+            "dist/components/surface-shell/host-protocol.d.ts",
+            "dist/components/surface-shell/surface-shell.d.ts",
+            "dist/localization.d.ts"
+          ]
+        },
+        "./components/surface-shell/host-bridge": {
+          "declaration": "dist/components/surface-shell/host-bridge.d.ts",
+          "sha256": "cf97a784dc740b476235922378f24580f03a18ef07ab7c7f1bff75774f6c2fe4",
+          "files": [
+            "dist/components/surface-shell/host-bridge.d.ts",
+            "dist/components/surface-shell/host-protocol.d.ts"
+          ]
+        },
+        "./components/surface-shell/host-protocol": {
+          "declaration": "dist/components/surface-shell/host-protocol.d.ts",
+          "sha256": "f694703059d62301aad1305b726fadd9de7124bc40b0497c84a6e820d9246e1e",
+          "files": [
+            "dist/components/surface-shell/host-protocol.d.ts"
+          ]
+        },
+        "./components/tabs": {
+          "declaration": "dist/components/tabs/tabs.d.ts",
+          "sha256": "8030af4de6bcbb475fed3864c4c57dbc7eb012f619c6bf0e51bafa65865a1d0a",
+          "files": [
+            "dist/components/tabs/tabs.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/tag": {
+          "declaration": "dist/components/tag/tag.d.ts",
+          "sha256": "4d23b70495370cd1336d030033d1ffb103887a6edb8209dc226e95c95b34144f",
+          "files": [
+            "dist/components/tag/tag.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/task-editor": {
+          "declaration": "dist/components/task-editor/task-editor.d.ts",
+          "sha256": "db4449bd9fb61dbd2b28350852d702e90e8a6abba032f0e464d9f8f8a37091c4",
+          "files": [
+            "dist/components/task-editor/task-editor.d.ts",
+            "dist/components/task-editor/task-model.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/task-list": {
+          "declaration": "dist/components/task-list/task-list.d.ts",
+          "sha256": "9f67b2a3c7304bb76ec00f5fc44a72a1b677bac2d6f86695ee49db778f76ce04",
+          "files": [
+            "dist/components/task-list/task-list.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/terminal-output": {
+          "declaration": "dist/components/terminal-output/terminal-output.d.ts",
+          "sha256": "1871193660b17735cd75992f1c84e6f4be9a4f285fae7cf6918f35bf64775ec8",
+          "files": [
+            "dist/components/terminal-output/terminal-output.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/text-input": {
+          "declaration": "dist/components/text-input/text-input.d.ts",
+          "sha256": "e3da1a99798df27410abeb596809076485e19ef0a808930a151dbff6cead1ecc",
+          "files": [
+            "dist/components/text-input/text-input.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/textarea": {
+          "declaration": "dist/components/textarea/textarea.d.ts",
+          "sha256": "a5658f7116a7220ed13892f9e7559d182072aeacd24844936b92e4ba33f4d2dd",
+          "files": [
+            "dist/components/textarea/textarea.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/timeline": {
+          "declaration": "dist/components/timeline/timeline.d.ts",
+          "sha256": "7edcf29bcaab009befb664a4ddb56cad7740a803181bc1630728fc47f0892f25",
+          "files": [
+            "dist/components/timeline/timeline.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/toast": {
+          "declaration": "dist/components/toast/toast.d.ts",
+          "sha256": "6395ac9d302f0933bab7b1f5f081707c2d87042465fc189953c140c508bf2ff6",
+          "files": [
+            "dist/components/toast/toast.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/toggle": {
+          "declaration": "dist/components/toggle/toggle.d.ts",
+          "sha256": "3402ad3f54d713ca156e31fa959f1718ef4502284c901582d8b1e67d64fcc07d",
+          "files": [
+            "dist/components/toggle/toggle.d.ts"
+          ]
+        },
+        "./components/tool-call-card": {
+          "declaration": "dist/components/tool-call-card/tool-call-card.d.ts",
+          "sha256": "331a7c0ae721fc974174fdb87e57e399c416fd0f6239c08bf680a7391b832537",
+          "files": [
+            "dist/components/tool-call-card/tool-call-card.d.ts"
+          ]
+        },
+        "./components/tooltip": {
+          "declaration": "dist/components/tooltip/tooltip.d.ts",
+          "sha256": "65a96fb48d39d34f0a8de7ed8e7b2cc078de139d2149559d437685a91ac99248",
+          "files": [
+            "dist/components/tooltip/tooltip.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/transcript": {
+          "declaration": "dist/components/transcript/transcript.d.ts",
+          "sha256": "6e11f4f1ba705c6761309ff2b172fd4b4c12dad7262386bdd35cbe3c722cbb81",
+          "files": [
+            "dist/components/transcript/transcript.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/transcript-viewer": {
+          "declaration": "dist/components/transcript-viewer/transcript-viewer.d.ts",
+          "sha256": "1d910164a0fd5aa8dec22baac1ecdb7086f418ccfe6949dca0bad026b5d407e8",
+          "files": [
+            "dist/components/transcript-viewer/transcript-viewer.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/tree-view": {
+          "declaration": "dist/components/tree-view/tree-view.d.ts",
+          "sha256": "f83a84d572b7e5b2ad9167e953b591d1cb246bd69b59810ca284494d5e8e069f",
+          "files": [
+            "dist/components/tree-view/tree-view.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/undo-receipt": {
+          "declaration": "dist/components/undo-receipt/undo-receipt.d.ts",
+          "sha256": "0d77a223c0362cfee598a0387f81123be73ed95958b6cc3614822ed8a15aca8b",
+          "files": [
+            "dist/components/undo-receipt/undo-receipt.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/unread-dot": {
+          "declaration": "dist/components/unread-dot/unread-dot.d.ts",
+          "sha256": "0bc0d6e9f3c313c557455aa476b1f67ad8a6f16cc25131dfb555314c6c9d6666",
+          "files": [
+            "dist/components/unread-dot/unread-dot.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/user-card": {
+          "declaration": "dist/components/user-card/user-card.d.ts",
+          "sha256": "ebfdc4205bbc605ffc257e2f5399f96a61319b480c16afc94daf3518830a5641",
+          "files": [
+            "dist/components/user-card/user-card.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/work-item-card": {
+          "declaration": "dist/components/work-item-card/work-item-card.d.ts",
+          "sha256": "654927f5936ad8654cf25988b12c98ec29dd0aa0eba02f0d6505df30f210be79",
+          "files": [
+            "dist/components/work-item-card/work-item-card.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/workbook-builder": {
+          "declaration": "dist/components/workbook-builder/workbook-builder.d.ts",
+          "sha256": "7e5a329fec59845c75be19d2996fbef544a0483e321fb444f2e74c990a4e7f92",
+          "files": [
+            "dist/artifact-context.d.ts",
+            "dist/components/workbook-builder/workbook-builder.d.ts",
+            "dist/components/workbook-builder/workbook-model.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/wrap": {
+          "declaration": "dist/components/wrap/wrap.d.ts",
+          "sha256": "3819fe736a3b01b09562f54d23990f4816556295b698c958cd9174ecbe36e710",
+          "files": [
+            "dist/components/wrap/wrap.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./controlled": {
+          "declaration": "dist/controlled.d.ts",
+          "sha256": "aa5ec164df1137f46e4910653905cfcd5c0d19b2d1175f84ad0dbcccd513fb8a",
+          "files": [
+            "dist/artifact-context.d.ts",
+            "dist/components/accordion/accordion.d.ts",
+            "dist/components/action-card/action-card.d.ts",
+            "dist/components/activity-line/activity-line.d.ts",
+            "dist/components/agent-form/agent-form.d.ts",
+            "dist/components/answer-card/answer-card.d.ts",
+            "dist/components/app-host/app-host.d.ts",
+            "dist/components/approval-card/approval-card.d.ts",
+            "dist/components/artifact-preview/artifact-preview.d.ts",
+            "dist/components/aspect-ratio/aspect-ratio.d.ts",
+            "dist/components/attachment-chip/attachment-chip.d.ts",
+            "dist/components/audio-playback/audio-playback.d.ts",
+            "dist/components/availability-picker/availability-picker.d.ts",
+            "dist/components/avatar/avatar.d.ts",
+            "dist/components/badge/badge.d.ts",
+            "dist/components/banner/banner.d.ts",
+            "dist/components/box/box.d.ts",
+            "dist/components/breadcrumb/breadcrumb.d.ts",
+            "dist/components/button/button.d.ts",
+            "dist/components/callout/callout.d.ts",
+            "dist/components/canvas/canvas.d.ts",
+            "dist/components/capability-checklist/capability-checklist.d.ts",
+            "dist/components/card/card.d.ts",
+            "dist/components/center/center.d.ts",
+            "dist/components/change-preview/change-preview.d.ts",
+            "dist/components/channel-message-preview/channel-message-preview.d.ts",
+            "dist/components/chart/chart.d.ts",
+            "dist/components/checkbox/checkbox.d.ts",
+            "dist/components/choice-row/choice-row.d.ts",
+            "dist/components/citation-chip/citation-chip.d.ts",
+            "dist/components/clipboard/clipboard.d.ts",
+            "dist/components/collision-resolver/collision-resolver.d.ts",
+            "dist/components/command-palette/command-palette.d.ts",
+            "dist/components/command-palette/fuzzy-match.d.ts",
+            "dist/components/container/container.d.ts",
+            "dist/components/conversation-map/conversation-map.d.ts",
+            "dist/components/data-grid/data-grid.d.ts",
+            "dist/components/date-duration-input/date-duration-input.d.ts",
+            "dist/components/date-duration-input/date-duration-range.d.ts",
+            "dist/components/decision-card/decision-card.d.ts",
+            "dist/components/decision-log/decision-log.d.ts",
+            "dist/components/deck-builder/deck-builder.d.ts",
+            "dist/components/deck-builder/deck-model.d.ts",
+            "dist/components/destination-batch-picker/destination-batch-picker.d.ts",
+            "dist/components/dialog/dialog.d.ts",
+            "dist/components/diff-view/diff-view.d.ts",
+            "dist/components/document-builder/document-builder.d.ts",
+            "dist/components/document-builder/document-model.d.ts",
+            "dist/components/drawer/drawer.d.ts",
+            "dist/components/empty-state/empty-state.d.ts",
+            "dist/components/eyebrow/eyebrow.d.ts",
+            "dist/components/fact-grid/fact-grid.d.ts",
+            "dist/components/field/field.d.ts",
+            "dist/components/file-upload/file-upload.d.ts",
+            "dist/components/filing-destination/filing-destination.d.ts",
+            "dist/components/filter-bar/filter-bar.d.ts",
+            "dist/components/flex/flex.d.ts",
+            "dist/components/flow/flow.d.ts",
+            "dist/components/grid/grid.d.ts",
+            "dist/components/honest-state/honest-state.d.ts",
+            "dist/components/inspection-summary/inspection-summary.d.ts",
+            "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
+            "dist/components/item-selector/item-selector.d.ts",
+            "dist/components/kanban/kanban.d.ts",
+            "dist/components/key-chord/key-chord.d.ts",
+            "dist/components/list-row/list-row.d.ts",
+            "dist/components/meeting-brief/meeting-brief.d.ts",
+            "dist/components/meeting-list/meeting-list.d.ts",
+            "dist/components/members-table/members-table.d.ts",
+            "dist/components/menu/menu.d.ts",
+            "dist/components/message-composer/message-composer.d.ts",
+            "dist/components/message-composer/message-model.d.ts",
+            "dist/components/message-thread/message-thread.d.ts",
+            "dist/components/nav-item/nav-item.d.ts",
+            "dist/components/number-input/number-input.d.ts",
+            "dist/components/output-tray/output-tray.d.ts",
+            "dist/components/page-header/page-header.d.ts",
+            "dist/components/pagination/pagination.d.ts",
+            "dist/components/person-profile/person-profile.d.ts",
+            "dist/components/popover/popover.d.ts",
+            "dist/components/process-map/process-map.d.ts",
+            "dist/components/progress/progress.d.ts",
+            "dist/components/prompt-composer/prompt-composer.d.ts",
+            "dist/components/quick-prompt-chips/quick-prompt-chips.d.ts",
+            "dist/components/radio-group/radio-group.d.ts",
+            "dist/components/reasoning-panel/reasoning-panel.d.ts",
+            "dist/components/record-editor/record-editor.d.ts",
+            "dist/components/record-editor/record-model.d.ts",
+            "dist/components/record-header/record-header.d.ts",
+            "dist/components/record-list/record-list.d.ts",
+            "dist/components/rendered-page-viewer/rendered-page-model.d.ts",
+            "dist/components/rendered-page-viewer/rendered-page-viewer.d.ts",
+            "dist/components/resize-handle/resize-handle.d.ts",
+            "dist/components/rich-composer/rich-composer.d.ts",
+            "dist/components/schedule-grid/schedule-grid.d.ts",
+            "dist/components/search-progress/search-progress.d.ts",
+            "dist/components/select/select.d.ts",
+            "dist/components/send-card/send-card.d.ts",
+            "dist/components/send-card/send-model.d.ts",
+            "dist/components/separator/separator.d.ts",
+            "dist/components/simple-grid/simple-grid.d.ts",
+            "dist/components/skeleton/skeleton.d.ts",
+            "dist/components/slider/slider.d.ts",
+            "dist/components/source-chips/source-chips.d.ts",
+            "dist/components/spacer/spacer.d.ts",
+            "dist/components/spinner/spinner.d.ts",
+            "dist/components/split-shell/split-shell.d.ts",
+            "dist/components/stack/stack.d.ts",
+            "dist/components/stat-tile/stat-tile.d.ts",
+            "dist/components/state-panel/state-panel.d.ts",
+            "dist/components/status-pill/status-pill.d.ts",
+            "dist/components/stepper/stepper.d.ts",
+            "dist/components/streaming-text/streaming-text.d.ts",
+            "dist/components/suggested-actions/suggested-actions.d.ts",
+            "dist/components/surface-shell/host-protocol.d.ts",
+            "dist/components/surface-shell/surface-shell.d.ts",
+            "dist/components/tabs/tabs.d.ts",
+            "dist/components/tag/tag.d.ts",
+            "dist/components/task-editor/task-editor.d.ts",
+            "dist/components/task-editor/task-model.d.ts",
+            "dist/components/task-list/task-list.d.ts",
+            "dist/components/terminal-output/terminal-output.d.ts",
+            "dist/components/text-input/text-input.d.ts",
+            "dist/components/textarea/textarea.d.ts",
+            "dist/components/timeline/timeline.d.ts",
+            "dist/components/toast/toast.d.ts",
+            "dist/components/toggle/toggle.d.ts",
+            "dist/components/tool-call-card/tool-call-card.d.ts",
+            "dist/components/tooltip/tooltip.d.ts",
+            "dist/components/transcript-viewer/transcript-viewer.d.ts",
+            "dist/components/transcript/transcript.d.ts",
+            "dist/components/tree-view/tree-view.d.ts",
+            "dist/components/undo-receipt/undo-receipt.d.ts",
+            "dist/components/unread-dot/unread-dot.d.ts",
+            "dist/components/user-card/user-card.d.ts",
+            "dist/components/work-item-card/work-item-card.d.ts",
+            "dist/components/workbook-builder/workbook-builder.d.ts",
+            "dist/components/workbook-builder/workbook-model.d.ts",
+            "dist/components/wrap/wrap.d.ts",
+            "dist/controlled.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./expandable": {
+          "declaration": "dist/expandable.d.ts",
+          "sha256": "87701579f8e781ad94550e4ad1cbcccfba87a71eb634d3234255110d1111f224",
+          "files": [
+            "dist/expandable.d.ts"
+          ]
+        },
+        "./localization": {
+          "declaration": "dist/localization.d.ts",
+          "sha256": "0178352ca637b99b42bdc425fb334cbcc1ce290bfb5f6c0925cfc1132c11ae60",
+          "files": [
+            "dist/localization.d.ts"
+          ]
+        },
+        "./mcp-server": {
+          "declaration": "dist/mcp-server/index.d.ts",
+          "sha256": "bd1a60c606122be81b75e30e64618edcf234f847331b00befd9ecb6ad95a3163",
+          "files": [
+            "dist/mcp-server/catalog-document.d.ts",
+            "dist/mcp-server/http.d.ts",
+            "dist/mcp-server/index.d.ts",
+            "dist/mcp-server/lookup.d.ts",
+            "dist/mcp-server/prompts.d.ts",
+            "dist/mcp-server/recipes-document.d.ts",
+            "dist/mcp-server/resources.d.ts",
+            "dist/mcp-server/runtime-catalog.d.ts",
+            "dist/mcp-server/search.d.ts",
+            "dist/mcp-server/server.d.ts",
+            "dist/mcp-server/snippets.d.ts",
+            "dist/mcp-server/source.d.ts",
+            "dist/mcp-server/stdio.d.ts",
+            "dist/mcp-server/tools.d.ts",
+            "dist/mcp-server/types.d.ts",
+            "dist/mcp-server/validation.d.ts"
+          ]
+        },
+        "./recipes": {
+          "declaration": "dist/recipes/index.d.ts",
+          "sha256": "dff8c430e532b916505f4974d091d1a8c89014cdfa5a68bd7487021a7eaeb055",
+          "files": [
+            "dist/recipes/a2ui.d.ts",
+            "dist/recipes/define.d.ts",
+            "dist/recipes/index.d.ts",
+            "dist/recipes/markup.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./surface-element": {
+          "declaration": "dist/surface-element.d.ts",
+          "sha256": "dd7bd19937c65b4fd357a6b0589c35e633aab2afeb4d94b51f067ef8a1afa59b",
+          "files": [
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@markus41/agent-ui-ag-ui",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "5960bc227e508da2852bd3dc5c2d16ea64f3cb3afd5ed77e4326ecbb4b7e26de",
+          "files": [
+            "dist/index.d.ts",
+            "dist/json-patch.d.ts",
+            "dist/projections.d.ts",
+            "dist/protocol.d.ts",
+            "dist/reducer.d.ts",
+            "dist/selectors.d.ts",
+            "dist/store.d.ts",
+            "dist/thinking-shim.d.ts",
+            "dist/transport/sse.d.ts"
+          ]
+        },
+        "./effect-stream": {
+          "declaration": "dist/effect-stream.d.ts",
+          "sha256": "301f702d771dceb67be59ffb3375b9f091024d1870fe862c65bc48ec97509ecf",
+          "files": [
+            "dist/effect-stream.d.ts",
+            "dist/protocol.d.ts",
+            "dist/reducer.d.ts",
+            "dist/run-session.d.ts",
+            "dist/store.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@markus41/agent-ui-a2ui",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "ee4db54063eea865f8781bc4c0e786615802bfba6caa41180e96e4bc69dbcef3",
+          "files": [
+            "dist/catalog.d.ts",
+            "dist/index.d.ts",
+            "dist/payload.d.ts",
+            "dist/protocol.d.ts",
+            "dist/runtime.d.ts",
+            "dist/wire.d.ts"
+          ]
+        },
+        "./effect-surface": {
+          "declaration": "dist/effect-surface.d.ts",
+          "sha256": "36253238cdf997a20ce3a33c2eebd2f199cb801e357520809d6bc063cdd27d84",
+          "files": [
+            "dist/browser/runtime.d.ts",
+            "dist/browser/security.d.ts",
+            "dist/catalog.d.ts",
+            "dist/effect-surface.d.ts",
+            "dist/function-rpc.d.ts",
+            "dist/protocol.d.ts",
+            "dist/runtime.d.ts"
+          ]
+        }
+      }
+    }
+  ]
+}

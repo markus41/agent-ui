@@ -1,0 +1,126 @@
+:host {
+  display: inline-flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* Fixed-size leading slot regardless of whether the host projects a
+   thumbnail or the fallback glyph renders — swapping the two must never
+   change the chip's height (geometry-stability.spec.ts). */
+.root {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+}
+
+.root.is-failed {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.root.is-busy {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-6, 32px);
+  block-size: var(--aui-space-6, 32px);
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-surface-sunken, #03070d);
+}
+
+.preview ::slotted(img) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.glyph {
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  /* Give the filename room to wrap without separating it from the preview. */
+  max-inline-size: calc(100% - var(--aui-space-6, 32px) - var(--aui-space-2, 8px));
+  overflow-wrap: anywhere;
+  gap: var(--aui-space-1, 4px);
+}
+
+.name {
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.meta {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.status {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.root.is-failed .status {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+}
+
+.actions:not(:has(button)) {
+  display: none;
+}
+
+.actions button {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text, #f7f9fc);
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-full, 9999px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+.actions button:disabled {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.actions button:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+[part='remove-button'] {
+  line-height: var(--aui-leading-tight, 1.2);
+  padding-inline: var(--aui-space-1, 4px);
+}

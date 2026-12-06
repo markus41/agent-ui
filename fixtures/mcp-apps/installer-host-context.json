@@ -1,0 +1,49 @@
+{
+  "initializeResult": {
+    "jsonrpc": "2.0",
+    "id": 17,
+    "result": {
+      "protocolVersion": "2026-01-26",
+      "hostInfo": {
+        "name": "WagonWorks Desktop",
+        "version": "fixture"
+      },
+      "hostCapabilities": {},
+      "hostContext": {
+        "theme": "dark",
+        "styles": {
+          "variables": {
+            "--aui-surface": "#17191d"
+          }
+        },
+        "displayMode": "inline",
+        "availableDisplayModes": ["inline", "fullscreen"],
+        "containerDimensions": {
+          "maxHeight": 640,
+          "maxWidth": 1280
+        },
+        "locale": "en-US",
+        "platform": "desktop",
+        "safeAreaInsets": {
+          "top": 20,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        }
+      }
+    }
+  },
+  "hostContextChanged": {
+    "jsonrpc": "2.0",
+    "method": "ui/notifications/host-context-changed",
+    "params": {
+      "displayMode": "fullscreen",
+      "availableDisplayModes": ["inline", "fullscreen", "pip"],
+      "containerDimensions": {
+        "height": 720,
+        "maxWidth": 1280
+      },
+      "locale": "de-DE"
+    }
+  }
+}

@@ -1,0 +1,183 @@
+:host {
+  display: block;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+:host([wide]) {
+  inline-size: 100%;
+}
+
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+}
+
+.lead {
+  margin: 0;
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.body {
+  position: relative;
+  min-inline-size: 0;
+  line-height: var(--aui-leading-relaxed, 1.6);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  white-space: pre-wrap;
+}
+
+/*
+ * `position: absolute`, not `inline-block` -- the same structure and the
+ * same fix `streaming-text.css` uses for its own caret beside its own `.text`.
+ * An in-flow caret at the end of the last line can itself wrap onto a new
+ * line once the reply's last word sits near the box's inline edge, which
+ * grows the host by one line-height the instant streaming starts -- exactly
+ * the reflow `reservesReadyBox` and `geometry-stability.spec.ts` exist to
+ * catch, and a gate `pnpm gate` does not run. Absolute with no inset keeps
+ * the caret at the position it would have had in flow while removing it from
+ * the flow that could grow the box.
+ */
+.caret {
+  position: absolute;
+  inline-size: var(--aui-border-width-thin, 2px);
+  block-size: 1em;
+  margin-inline-start: var(--aui-space-1, 4px);
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  animation: answer-card-caret var(--aui-dur-slow, 360ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
+}
+
+.caret[hidden] {
+  display: none;
+}
+
+@keyframes answer-card-caret {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+.sources {
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.sources-summary {
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  cursor: pointer;
+}
+
+.sources[data-empty='true'] .sources-summary {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.sources-note {
+  margin: 0;
+  padding: 0 var(--aui-space-3, 12px) var(--aui-space-3, 12px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+.sources-list {
+  display: grid;
+  gap: var(--aui-space-1, 4px);
+  margin: 0;
+  padding: 0 var(--aui-space-3, 12px) var(--aui-space-3, 12px);
+  list-style: none;
+}
+
+.source-item {
+  min-inline-size: 0;
+}
+
+.source-link {
+  padding: 0;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  text-align: start;
+  text-decoration: underline;
+  background: none;
+  border: none;
+}
+
+.source-unavailable {
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+}
+
+.feedback-prompt {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.feedback-button {
+  padding: var(--aui-space-1, 4px) var(--aui-space-3, 12px);
+  color: var(--aui-text, #f7f9fc);
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+}
+
+.feedback-button[aria-pressed='true'] {
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  background: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 14%, transparent);
+  border-color: var(--aui-color-primary, #3dd6d0);
+}
+
+.feedback-button:disabled {
+  color: var(--aui-text-muted, #7f91a5);
+  cursor: not-allowed;
+}
+
+.feedback-status {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.correction {
+  display: grid;
+  justify-items: start;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+}
+
+.correction-target {
+  margin: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}

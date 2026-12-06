@@ -1,0 +1,53 @@
+:host { display: block; color: var(--aui-text, #f7f9fc); font-family: var(--aui-font-sans, system-ui); font-size: var(--aui-fs-body, 16px); }
+
+.root { display: flex; flex-direction: column; gap: var(--aui-space-3, 12px); min-block-size: 0; }
+
+.bar, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--aui-space-2, 8px); }
+
+.actions { padding: var(--aui-space-2, 8px); border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius: var(--aui-radius-md, 10px); background: var(--aui-surface-raised, #0b1521); }
+
+.search { flex: 1 1 calc(var(--aui-space-6, 32px) * 5); min-inline-size: 0; min-block-size: var(--aui-space-6, 32px); padding: 0 var(--aui-space-2, 8px); border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius: var(--aui-radius-md, 10px); background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); color: inherit; font: inherit; }
+
+.count { color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); }
+
+.notice { display: inline-flex; align-items: baseline; gap: var(--aui-space-1, 4px); padding: 0; color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0)); font-size: var(--aui-fs-caption, 14px); }
+
+button { min-block-size: var(--aui-space-6, 32px); padding: 0 var(--aui-space-3, 12px); border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius: var(--aui-radius-md, 10px); background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); color: var(--aui-text, #f7f9fc); font: inherit; cursor: var(--aui-cursor-button, pointer); transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)); }
+
+button:hover { background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10)); }
+
+button:disabled { cursor: var(--aui-cursor-disabled, not-allowed); opacity: var(--aui-opacity-disabled, 0.4); }
+
+button:focus-visible, .search:focus-visible { outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0)); outline-offset: var(--aui-focus-offset, 2px); }
+
+.turns { display: flex; flex-direction: column; overflow: auto; }
+
+/* Off-screen turns skip layout and paint but stay in the DOM, so search,
+   cross-turn selection, find-in-page and grid navigation still reach them. */
+.turn { display: flex; gap: var(--aui-space-3, 12px); padding: var(--aui-space-2, 8px); border-inline-start: var(--aui-border-width-thick, 4px) solid transparent; border-radius: var(--aui-radius-sm, 4px); content-visibility: auto; contain-intrinsic-size: auto calc(var(--aui-space-6, 32px) * 2); }
+
+/* Playing now: a marked edge, a raised ground, and aria-current — never colour alone. */
+.turn[data-current] { border-inline-start-color: var(--aui-color-primary, #3dd6d0); background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10)); }
+
+.turn[aria-selected='true'] { background: var(--aui-state-selected, color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 14%, transparent)); outline: var(--aui-border-width-hairline, 1px) dashed var(--aui-line-strong, rgba(255, 255, 255, 0.50)); }
+
+.who { flex: none; inline-size: var(--aui-space-6, 32px); }
+
+.body { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--aui-space-1, 4px); min-inline-size: 0; }
+
+/* Speaker and timestamp stay out of a copied or selected passage. */
+.head, .who { user-select: none; }
+
+.head { display: flex; align-items: center; gap: var(--aui-space-2, 8px); }
+
+.speaker { font-weight: var(--aui-weight-medium, 500); overflow-wrap: anywhere; }
+
+.time { min-block-size: 0; padding: 0 var(--aui-space-1, 4px); border-color: transparent; background: transparent; color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); font-variant-numeric: tabular-nums; }
+
+.said { margin: 0; line-height: var(--aui-leading-normal, 1.5); overflow-wrap: anywhere; white-space: pre-wrap; }
+
+mark { border-radius: var(--aui-radius-sm, 4px); background: color-mix(in srgb, var(--aui-color-warning, #f2b544) 28%, transparent); color: inherit; }
+
+mark[data-current] { outline: var(--aui-focus-width, 2px) solid var(--aui-color-warning, #f2b544); }
+
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }

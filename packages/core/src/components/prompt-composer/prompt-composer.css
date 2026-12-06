@@ -1,0 +1,283 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* ---------------------------------------------------------------------------
+   ONE object.
+
+   The whole point of this component is that the text and the controls under it
+   read as a single thing a person is filling in, so the border, the radius and
+   the fill live HERE, on the container, and the textarea inside is drawn with
+   none of its own. A textarea with a button parked underneath it is two
+   objects, and that is what every hand-rolled composer in the fleet looks like.
+
+   The consequence is that focus has to be lifted too: a ring around the
+   textarea alone would re-cut the object in half the moment somebody typed.
+   `:has()` is what puts the container in charge of a state its child owns.
+   --------------------------------------------------------------------------- */
+.root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  /* A recess, not a lift. --aui-surface-raised put this field's interior on
+     the same rung as the card it sits in, so the control read as a panel.
+     --aui-surface-sunken is the rung U1 added for exactly this -- an input,
+     a search field's interior, a code block, a log pane. The EDGE still
+     identifies the control: tools/guards/non-text-contrast.test.ts measures
+     --aui-line-subtle on the sunken ground as well as on base and raised. */
+  background: var(--aui-surface-sunken, #03070d);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  transition: border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.root:hover {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* The ring is drawn on the object, never on the textarea alone. Scoped to
+   :focus-visible, so a mouse click does not paint it. */
+.root:has(.field:focus-visible) {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* ---------------------------------------------------------------------------
+   The editable field.
+
+   Borderless and transparent by design: every visible edge belongs to `.root`.
+   It grows with the text up to `max-block-size` and then scrolls inside itself,
+   never unbounded, because a composer that keeps growing eventually pushes the
+   conversation it belongs to off the screen. The measured height is set inline
+   by `autoGrow()`; this max is what stops it.
+   --------------------------------------------------------------------------- */
+.field {
+  display: block;
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: var(--aui-space-5, 24px);
+  max-block-size: calc(var(--aui-space-6, 32px) * 6);
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--aui-space-1, 4px) 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  resize: none;
+  cursor: var(--aui-cursor-text, text);
+}
+
+/* The textarea's own ring is suppressed because `.root` draws it instead. The
+   focus indicator is not removed here; it moved outwards to the object edge. */
+.field:focus-visible {
+  outline: none;
+}
+
+/* The placeholder is an example, never the name of the box: muted precisely so
+   it cannot be mistaken for text somebody already typed. */
+.field::placeholder {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.field:disabled {
+  opacity: var(--aui-opacity-disabled, 0.4);
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-block: var(--aui-space-1, 4px);
+}
+
+.attachments ::slotted(*) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------------
+   The toolbar floor.
+
+   Inside the border, on the container's floor, sharing the object with the text
+   above it. Host affordances (attach, knowledge, model) are projected into the
+   leading end; the send control is pinned to the trailing end by `.actions`'
+   auto margin, so a host that projects nothing still gets a correctly placed
+   send.
+   --------------------------------------------------------------------------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  min-block-size: var(--aui-space-6, 32px);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  margin-inline-start: auto;
+}
+
+.send {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--aui-space-1, 4px);
+  min-block-size: var(--aui-space-6, 32px);
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-3, 12px);
+  margin: 0;
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-color-on-primary, #000000);
+  background: var(--aui-color-primary, #3dd6d0);
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-button, pointer);
+  transition:
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    opacity var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.send-glyph {
+  display: contents;
+  pointer-events: none;
+}
+
+.send-glyph ::slotted(*) {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  max-inline-size: 1em;
+  max-block-size: 1em;
+  color: currentColor;
+}
+
+.send-label {
+  min-inline-size: 0;
+}
+
+.send:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--aui-color-primary, #3dd6d0) 86%,
+    var(--aui-color-on-primary, #000000)
+  );
+}
+
+/* Nothing to send is the ordinary resting state of a composer, so it is drawn
+   as a quiet control rather than an alarming one: the send has simply not
+   earned its emphasis yet. */
+.send:disabled {
+  opacity: var(--aui-opacity-disabled, 0.4);
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+/* Busy is drawn BESIDE the label, never in place of it: the accessible name has
+   to survive the wait, and a control that becomes a bare spinner has no name
+   left to announce. A pseudo-element, so the wait costs no DOM node and axe
+   sees the same tree busy or not. */
+.send[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: currentColor;
+  animation: breathe var(--aui-dur-slow, 360ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
+}
+
+.send[aria-busy='true'] {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+@keyframes breathe {
+  to {
+    opacity: var(--aui-opacity-disabled, 0.4);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The disclaimer.
+
+   Hierarchy by ink, not by size: the quietest ink in the palette, at caption
+   size, on ONE line, outside the object rather than crowding it. It is the last
+   thing a reader should notice and the first thing a legal review asks for, and
+   both are served by leaving it small and grey rather than boxing it, icon-ing
+   it, or tinting it as a warning.
+   --------------------------------------------------------------------------- */
+.disclaimer {
+  margin: var(--aui-space-1, 4px) 0 0;
+  padding-inline: var(--aui-space-3, 12px);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-muted, #7f91a5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none;
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send[aria-busy='true']::before {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.send:not(:disabled):active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .send:not(:disabled):active {
+    transform: none;
+  }
+}

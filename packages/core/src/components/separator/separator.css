@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* A vertical rule has no height of its own to know about, so it takes the
+   one its row already has rather than inventing a number. */
+:host([orientation='vertical']) {
+  display: inline-flex;
+  align-self: stretch;
+  block-size: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   Unlabelled — the root IS the rule.
+
+   Painted as a background rather than a border: a border would be the box's
+   own edge, and `::part(root)` consumers restyling the line would then be
+   fighting the box model to move it.
+   --------------------------------------------------------------------------- */
+.root {
+  /* --aui-line-hairline, not --aui-line-subtle. A Separator IS a rule
+     between content: it encloses nothing and identifies no control, which is
+     exactly WCAG 1.4.11's ornament exemption and the rung U1 added for it.
+     Painting a decorative rule on the re-tuned control boundary would make
+     every hairline in a page as loud as an input's edge. */
+  background: var(--aui-line-hairline, rgba(255, 255, 255, 0.09));
+}
+
+:host([orientation='horizontal']) .root {
+  inline-size: 100%;
+  block-size: var(--aui-border-width-hairline, 1px);
+}
+
+:host([orientation='vertical']) .root {
+  inline-size: var(--aui-border-width-hairline, 1px);
+  block-size: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   Labelled — the root becomes a container and the rule is drawn either side of
+   the words by two pseudo-elements.
+
+   Pseudo-elements, not two more spans: they cost no DOM node, so the
+   accessibility tree axe walks is the same tree labelled or not, and there is
+   no third and fourth element for a consumer to accidentally style against.
+   --------------------------------------------------------------------------- */
+:host([data-labelled]) .root {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+  inline-size: 100%;
+  background: none;
+}
+
+:host([data-labelled]) .root::before,
+:host([data-labelled]) .root::after {
+  content: '';
+  flex: 1 1 auto;
+  /* Ornament, like .root above: the labelled variant's two segments are the
+     same rule, so they take the same rung. */
+  background: var(--aui-line-hairline, rgba(255, 255, 255, 0.09));
+}
+
+:host([orientation='horizontal'][data-labelled]) .root {
+  block-size: auto;
+}
+
+:host([orientation='horizontal'][data-labelled]) .root::before,
+:host([orientation='horizontal'][data-labelled]) .root::after {
+  block-size: var(--aui-border-width-hairline, 1px);
+}
+
+/* A vertical labelled divider stacks: rule, words, rule. The text stays
+   horizontal — rotating it would make the one part of this component a person
+   actually reads the one part they cannot. */
+:host([orientation='vertical'][data-labelled]) .root {
+  flex-direction: column;
+  inline-size: auto;
+  block-size: 100%;
+}
+
+:host([orientation='vertical'][data-labelled]) .root::before,
+:host([orientation='vertical'][data-labelled]) .root::after {
+  align-self: center;
+  inline-size: var(--aui-border-width-hairline, 1px);
+}
+
+.label {
+  flex: none;
+  color: var(--aui-text-soft, #b9c5d2);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}

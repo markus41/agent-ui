@@ -1,0 +1,400 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  container: approval-card / inline-size;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.root {
+  position: relative;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  box-shadow: var(--aui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
+}
+
+.root[data-risk='high'],
+.root[data-risk='critical'] {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.root[data-decision='approved'] {
+  border-color: var(--aui-color-success, #48c78e);
+}
+
+.root[data-decision='denied'] {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--aui-space-2, 8px) var(--aui-space-4, 16px);
+  padding: var(--aui-space-5, 24px) var(--aui-space-5, 24px) var(--aui-space-3, 12px);
+}
+
+.eyebrow {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  letter-spacing: var(--aui-tracking-wide, 0.08em);
+  text-transform: uppercase;
+}
+
+.risk {
+  align-self: start;
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: color-mix(in srgb, var(--aui-color-warning, #f2b544) 14%, transparent);
+  color: var(--aui-color-warning-text, #f2b544);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+  text-transform: capitalize;
+}
+
+.root[data-risk='high'] .risk,
+.root[data-risk='critical'] .risk {
+  background: color-mix(in srgb, var(--aui-color-danger, #ea8270) 14%, transparent);
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--aui-fs-title, 22px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.description {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+.effects,
+.evidence,
+.boundary {
+  margin-inline: var(--aui-space-5, 24px);
+}
+
+.effects {
+  padding-block: var(--aui-space-3, 12px);
+}
+
+.effects h3 {
+  margin: 0 0 var(--aui-space-2, 8px);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.effects ul {
+  display: grid;
+  gap: var(--aui-space-2, 8px);
+  margin: 0;
+  padding-inline-start: var(--aui-space-5, 24px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.evidence {
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-base, #060b14);
+}
+
+.evidence ::slotted(*) {
+  margin: 0;
+  padding: var(--aui-space-3, 12px);
+}
+
+.boundary {
+  margin-block: var(--aui-space-4, 16px);
+  padding: var(--aui-space-3, 12px);
+  border-inline-start: var(--aui-focus-width, 2px) solid var(--aui-color-warning, #f2b544);
+  background: color-mix(in srgb, var(--aui-color-warning, #f2b544) 14%, transparent);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+.state-notice[data-kind] {
+  position: static;
+  padding: var(--aui-space-3, 12px);
+  margin: var(--aui-space-4, 16px) var(--aui-space-5, 24px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.state-notice[hidden] {
+  display: none;
+}
+
+/* The heading carries arrival status visually. Keep its full explanation
+   available to assistive technology without shifting or covering controls. */
+.state-notice[data-kind='loading'],
+.state-notice[data-kind='streaming'] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.state-title {
+  color: var(--aui-text, #f7f9fc);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-4, 16px) var(--aui-space-5, 24px);
+  border-block-start: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  background: var(--aui-surface-base, #060b14);
+  border-end-start-radius: var(--aui-radius-lg, 14px);
+  border-end-end-radius: var(--aui-radius-lg, 14px);
+}
+
+.decision {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+}
+
+.actions ::slotted(*) {
+  flex: none;
+}
+
+@container approval-card (max-width: 30rem) {
+  .heading,
+  .footer {
+    padding-inline: var(--aui-space-4, 16px);
+  }
+
+  .effects,
+  .evidence,
+  .boundary {
+    margin-inline: var(--aui-space-4, 16px);
+  }
+
+  .footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .actions,
+  .actions ::slotted(*) {
+    inline-size: 100%;
+  }
+}
+
+/*
+ * Round 3 / round 6 additions, appended rather than woven in.
+ *
+ * TIER x STATUS IS A COMPOUND SELECTOR, NEVER A NESTED ONE. The card carries
+ * data-risk-tier, data-posture, data-decision and data-execution on the SAME
+ * root element, so a variant is `.root[data-risk-tier='medium'][data-decision='pending']`
+ * and never `.root[data-risk-tier='medium'] .something[data-decision='pending']`.
+ * A nested pair reads as a containment rule -- it says the status lives inside
+ * the tier -- and the moment a third axis arrives (execution) the nesting has
+ * to be re-cut. Compound attribute selectors on one element compose flat, in
+ * any combination, and a host reading the DOM sees the whole variant on one
+ * node instead of having to walk for it.
+ *
+ * NOTHING HERE SIGNALS WITH COLOUR ALONE. Every state added below is carried
+ * by a sentence; colour and weight only reinforce words that are already
+ * there, which is what survives a forced-colours theme and a monochrome
+ * screenshot.
+ */
+
+.review-reason {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+.review-reason-label {
+  color: var(--aui-color-warning-text, #f2b544);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+/* The evidence pack: condensed rationale and named facts, behind a disclosure
+   for the reason ChatDecisionCard.razor gives -- detail on demand, never
+   between the customer and the decision. */
+.pack {
+  padding: var(--aui-space-3, 12px);
+  border-block-end: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.pack-summary {
+  color: var(--aui-text, #f7f9fc);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  cursor: pointer;
+}
+
+.rationale {
+  margin: var(--aui-space-2, 8px) 0 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--aui-space-1, 4px) var(--aui-space-3, 12px);
+  margin: var(--aui-space-2, 8px) 0 0;
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.facts dt {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* Approve-with-edits. The form itself is the host's, projected into the slot;
+   this is the frame and the sentence that says what editing means. */
+.edits {
+  margin-inline: var(--aui-space-5, 24px);
+  margin-block-start: var(--aui-space-3, 12px);
+  padding: var(--aui-space-3, 12px);
+  border: var(--aui-border-width-hairline, 1px) dashed var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+.edits h3 {
+  margin: 0 0 var(--aui-space-1, 4px);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.edits-note {
+  margin: 0 0 var(--aui-space-2, 8px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+.edits ::slotted(*) {
+  display: block;
+  inline-size: 100%;
+}
+
+/* The execution machine, which is not the decision machine. */
+.execution {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+  margin-inline: var(--aui-space-5, 24px);
+  margin-block-start: var(--aui-space-3, 12px);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.execution-label {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.execution-value {
+  color: var(--aui-text, #f7f9fc);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+  margin-inline: var(--aui-space-5, 24px);
+  margin-block-start: var(--aui-space-2, 8px);
+}
+
+.handoff {
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+/* Compound tier x status variants -- one element, several attributes. */
+.root[data-posture='queued'] {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.root[data-posture='auto'] {
+  border-color: var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.root[data-posture='queued'] .boundary,
+.root[data-posture='auto'] .boundary {
+  border-inline-start-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  background: var(--aui-surface-base, #060b14);
+}
+
+.root[data-risk-tier='irreversible'][data-decision='pending'] .decision {
+  color: var(--aui-color-warning-text, #f2b544);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.root[data-risk-tier='medium'][data-decision='pending'] .execution-value,
+.root[data-risk-tier='reversible'][data-decision='approved'] .execution-value {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.root[data-execution='failed'] .execution-value,
+.root[data-execution='retried'] .execution-value {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.root[data-execution='succeeded'] .execution-value {
+  color: var(--aui-color-success, #48c78e);
+}
+
+@container approval-card (max-width: 30rem) {
+  .edits,
+  .execution,
+  .recovery {
+    margin-inline: var(--aui-space-4, 16px);
+  }
+}
+
+/* Keep intrinsic content and host-owned controls inside their allocated pane. */
+.heading > *, .footer > *, .actions, .facts > * { min-inline-size: 0; }
+.evidence ::slotted(*), .edits ::slotted(*), .actions ::slotted(*) {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.pack-summary:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+@container approval-card (max-width: 30rem) {
+  .state-notice[data-kind] { margin-inline: var(--aui-space-4, 16px); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts dd + dt { margin-block-start: var(--aui-space-2, 8px); }
+}

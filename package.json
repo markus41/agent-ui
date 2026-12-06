@@ -1,0 +1,67 @@
+{
+  "name": "agent-ui-kit",
+  "version": "0.13.2",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": "24.18.1"
+  },
+  "scripts": {
+    "test": "pnpm verify:api-contract && pnpm verify:third-party-notices && vitest run && pnpm test:package-cli && pnpm verify:clean-visual",
+    "test:package-cli": "node --test --test-concurrency=1 ./scripts/run-cli.test.mts ./scripts/css-layer.test.mts ./scripts/summarize-playwright.test.mts ./scripts/custom-elements-manifest.test.mts ./scripts/typescript-api-contract.test.mts ./scripts/build-widgets.test.mts ./scripts/editor-custom-data.test.mts ./scripts/llm-surfaces.test.mts ./docs-site/site.test.mts ./docs-site/theme-controls.test.mts ./docs-site/projected-slots.test.mts ./docs-site/landmark-uniqueness.test.mts ./docs-site/a2ui-snippets.test.mts",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b",
+    "new:component": "tsx tools/generator/cli.ts",
+    "snapshot:catalog": "pnpm build:packages && vitest run --config vitest.snapshot.config.ts",
+    "snapshot:a11y": "pnpm build:packages && vitest run --config vitest.a11y-report.config.ts",
+    "snapshot:ag-ui": "tsx ./scripts/snapshot-ag-ui.mts",
+    "snapshot:a2ui": "pnpm build:packages && tsx ./scripts/snapshot-a2ui.mts",
+    "visual": "pnpm build:packages && playwright test",
+    "visual:linux": "node tools/visual/in-linux.mts",
+    "gate": "pnpm typecheck && pnpm test",
+    "build:packages": "node ./scripts/build-packages.mts",
+    "build:widgets": "pnpm build:packages && node ./scripts/build-widgets.mts",
+    "smoke:widgets": "pnpm build:widgets && playwright test --config playwright.widgets.config.ts",
+    "docs:dojo": "pnpm build:packages && node ./tools/dojo/build.mts",
+    "smoke:dojo": "pnpm docs:dojo && playwright test --config playwright.dojo.config.ts",
+    "smoke:docs-headers": "playwright test --config playwright.docs-headers.config.ts",
+    "docs:build": "pnpm build:packages && node ./docs-site/build.mts",
+    "docs:showcase": "pnpm docs:build --showcase && pnpm docs:program && node tools/dojo/build.mts && node scripts/assemble-docs.mts && node ./docs-site/serve-showcase.mts _site",
+    "pack:dry-run": "node ./scripts/pack-packages.mts --dry-run",
+    "pack:packages": "node ./scripts/pack-packages.mts",
+    "verify:api-contract": "pnpm build:packages && node ./scripts/typescript-api-contract.mts",
+    "verify:third-party-notices": "node ./scripts/third-party-notices.mts --check",
+    "snapshot:api-contract": "pnpm build:packages && node ./scripts/typescript-api-contract.mts --write",
+    "verify:packages": "pnpm verify:api-contract && pnpm pack:dry-run && pnpm pack:packages && node ./scripts/verify-packages.mts",
+    "release:readiness": "node ./scripts/release-readiness.mts",
+    "verify:clean-visual": "tsx ./scripts/verify-clean-visual.mts",
+    "docs:program": "node ./docs-site/program/build.mts",
+    "docs:site": "pnpm docs:build --showcase && pnpm docs:program && node tools/dojo/build.mts && node scripts/assemble-docs.mts"
+  },
+  "devDependencies": {
+    "@effect/platform-node-shared": "4.1.7",
+    "@playwright/test": "1.62.1",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "22.20.1",
+    "axe-core": "4.13.0",
+    "effect": "4.1.7",
+    "esbuild": "0.24.2",
+    "happy-dom": "15.11.7",
+    "jsdom": "30.0.1",
+    "katex": "0.16.47",
+    "lit": "^3.3.3",
+    "marked": "18.0.11",
+    "mermaid": "11.17.2",
+    "npm": "11.16.0",
+    "pnpm": "10.17.1",
+    "tsx": "4.23.12",
+    "typescript": "5.9.3",
+    "vitest": "2.1.9"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

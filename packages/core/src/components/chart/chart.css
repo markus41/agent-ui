@@ -1,0 +1,345 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-4, 16px) var(--aui-space-5, 24px) var(--aui-space-5, 24px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  block-size: 100%;
+  box-sizing: border-box;
+}
+
+/* The ready render's single root (see `body` in chart.ts); it contributes no
+   box of its own, so `.frame`'s column lays the header, legend and plot out
+   as before. */
+.body {
+  display: contents;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: var(--aui-fs-title, 20px);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.note {
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.window-note {
+  margin: 0;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+aui-button.view-toggle {
+  flex: 0 0 auto;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px) var(--aui-space-4, 16px);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+}
+
+button.legend-item,
+button.table-selection {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+button.legend-item:disabled,
+button.table-selection:disabled,
+.point-hit[aria-disabled='true'],
+.bar-mark[aria-disabled='true'] {
+  cursor: default;
+}
+
+.legend-item.overflow {
+  cursor: default;
+}
+
+/* Identity is never colour alone: the swatch sits beside a written name, and
+   the name wears text ink rather than the series colour. */
+.swatch {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--aui-radius-sm, 4px);
+  flex: none;
+}
+
+/* The header's right-hand group. Without it, `space-between` would spread the
+   title, the view toggle and the expand control evenly across the header and
+   leave the two controls unrelated to each other. */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+}
+
+.plot-wrap {
+  position: relative;
+}
+
+svg.plot {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.grid-line,
+.zero-line {
+  /* Ornament, and the tokens README's own example of one: a gridline. The
+     chart's OUTER edge keeps --aui-line-subtle -- that one bounds the
+     surface. */
+  stroke: var(--aui-line-hairline, rgba(255, 255, 255, 0.09));
+  stroke-width: 1;
+}
+
+.axis-label {
+  fill: var(--aui-text-muted, #7f91a5);
+  font-size: 11px;
+  font-family: var(--aui-font-sans, system-ui);
+}
+
+.value-label {
+  fill: var(--aui-text-soft, #b9c5d2);
+  font-size: 11px;
+  font-family: var(--aui-font-sans, system-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.series-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.series-area {
+  stroke: none;
+  opacity: 0.16;
+}
+
+/* A 2px surface ring keeps overlapping marks legible instead of merging into
+   an ambiguous blob where two series cross. */
+.series-dot {
+  stroke: var(--aui-surface-raised, #0b1521);
+  stroke-width: 2;
+}
+
+.crosshair {
+  stroke: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  stroke-width: 1;
+}
+
+.reference-line {
+  stroke: var(--aui-text-soft, #b9c5d2);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.reference-label {
+  fill: var(--aui-text-soft, #b9c5d2);
+  font-size: 11px;
+  font-family: var(--aui-font-sans, system-ui);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.point-hit,
+.bar-mark {
+  cursor: pointer;
+}
+
+.point-hit:focus,
+.bar-mark:focus {
+  stroke: var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  stroke-width: var(--aui-focus-width, 2px);
+  stroke-opacity: 1;
+}
+
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  min-inline-size: 8ch;
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-base, #060b14);
+  border: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text, #f7f9fc);
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+}
+
+.tooltip[hidden] {
+  display: none;
+}
+
+.tooltip-head {
+  color: var(--aui-text-muted, #7f91a5);
+  margin-block-end: var(--aui-space-1, 4px);
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip-row .amount {
+  margin-inline-start: auto;
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+th,
+td {
+  padding: var(--aui-space-2, 8px);
+  text-align: end;
+  border-block-end: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  font-variant-numeric: tabular-nums;
+}
+
+th:first-child,
+td:first-child {
+  text-align: start;
+}
+
+thead th {
+  color: var(--aui-text-muted, #7f91a5);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.pies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--aui-space-4, 16px);
+}
+.pie-series { margin: 0; min-inline-size: 0; }
+.pie-plot { display: block; inline-size: 100%; max-inline-size: 320px; margin-inline: auto; }
+.pie-slice { stroke: var(--aui-surface-base, #060b14); stroke-width: 2px; cursor: pointer; }
+.pie-key { list-style: none; padding: 0; overflow-wrap: anywhere; }
+.pie-key li { display: flex; align-items: baseline; gap: var(--aui-space-2, 8px); }
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-6, 32px) var(--aui-space-4, 16px);
+  text-align: center;
+}
+
+.state[hidden],
+.plot-wrap[hidden],
+.legend[hidden],
+.table-view[hidden] {
+  display: none;
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+   On a canvas.
+
+   The whole reflow is here rather than in the template, because what changes
+   is the room and not the data: the same categories and the same six series,
+   drawn at the height a chart never gets inline. `MAX_RENDERED_CATEGORIES`
+   deliberately does NOT move — it is a renderer bound that keeps one chart
+   from materialising an unbounded SVG, and a surface that quietly widened its
+   own bound when the host gave it more room would make that bound untestable.
+
+   The frame gives up its border, radius and raised ground: on a canvas it IS
+   the surface, and a card outline drawn around the whole viewport reads as a
+   window inside a window.
+   --------------------------------------------------------------------------- */
+:host([display-mode='fullscreen']) {
+  block-size: 100%;
+}
+
+:host([display-mode='fullscreen']) .frame {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+:host([display-mode='fullscreen']) .plot-wrap {
+  flex: 1;
+  min-block-size: 0;
+}
+
+/* `meet` is still in force (no preserveAspectRatio override anywhere), so the
+   plot grows into the height without being stretched out of proportion. */
+:host([display-mode='fullscreen']) svg.plot {
+  block-size: 100%;
+}
+
+:host([display-mode='fullscreen']) .table-view {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}

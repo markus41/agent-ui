@@ -1,0 +1,159 @@
+/* The host contributes NO box of its own. `.root` is the anchor the bubble is
+   positioned against, and a tooltip sits inline beside the words it explains,
+   so a host box would break the line it is standing in. Inherited properties
+   (font, colour) still pass through `display: contents`, which is the whole
+   reason it is safe here. */
+:host {
+  display: contents;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* `position: relative` with no z-index, so `.root` positions the bubble WITHOUT
+   creating a stacking context that would trap it below neighbouring chrome. */
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  border-radius: var(--aui-radius-sm, 4px);
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+/* The top of the shared ladder. A hint is drawn ON whatever it explains, and
+   whatever it explains may itself be inside a dialog or a popover — so the
+   bubble outranks every one of them. Never a literal: the rungs are only
+   comparable because they are named. */
+.bubble {
+  position: absolute;
+  z-index: var(--aui-z-tooltip, 1800);
+  box-sizing: border-box;
+  inline-size: max-content;
+  overflow-wrap: anywhere;
+  max-inline-size: calc(var(--aui-space-6, 32px) * 9);
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-md, 10px);
+  /* The md rung, beside Menu and Popover: a tooltip FLOATS over the page, it
+     does not sit on it. It shared Card's resting rung before. */
+  box-shadow: var(--aui-shadow-md, 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 34px rgba(0, 0, 0, 0.36));
+
+  /* Hidden by `visibility`, never by `display: none` or by removing it from
+     the DOM. `aria-describedby` names this element whether it is shown or not,
+     and the accessible description is computed from a directly-referenced node
+     even while it is hidden — so the description survives, and a person using
+     a screen reader hears the hint without having to hover anything at all. */
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    visibility var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    opacity var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+
+  /* The `top` rung, stated on the base rule rather than as a fourth
+     `:host([placement='…'])` block: an unrecognised placement then lands above
+     the trigger — where a reader expects a hint — instead of on top of the
+     words it is explaining, which is what a rule set matching only the other
+     three would do. */
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  margin-block-end: var(--aui-space-1, 4px);
+}
+
+/* Hover AND focus, in one rule. A hint reachable only by pointer is a hint
+   half the people using the product never see, and that is the single reason
+   the bare `title` attribute this component replaces is not good enough. */
+.root:hover .bubble,
+.root:focus-within .bubble {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Escape wins over both. It hides the bubble for the rest of this visit —
+   the APG's dismissal requirement — while leaving the description in place
+   for anything reading the accessibility tree. Moving away clears it. */
+.root[data-suppressed] .bubble,
+.root[data-suppressed]:hover .bubble,
+.root[data-suppressed]:focus-within .bubble {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis — placement.
+
+   Logical properties throughout, so "start" is the side a person reads from
+   rather than the left of the screen.
+   --------------------------------------------------------------------------- */
+:host([placement='bottom']) .bubble {
+  inset-block-start: 100%;
+  inset-block-end: auto;
+  inset-inline-start: 0;
+  margin-block-end: 0;
+  margin-block-start: var(--aui-space-1, 4px);
+}
+
+:host([placement='start']) .bubble {
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  inset-inline-start: auto;
+  inset-inline-end: 100%;
+  transform: translateY(-50%);
+  margin-block-end: 0;
+  margin-inline-end: var(--aui-space-1, 4px);
+}
+
+:host([placement='end']) .bubble {
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  inset-inline-start: 100%;
+  transform: translateY(-50%);
+  margin-block-end: 0;
+  margin-inline-start: var(--aui-space-1, 4px);
+}
+
+.root .bubble[data-positioned] {
+  inset: auto;
+  margin: 0;
+  transform: none;
+}
+
+.root .bubble[data-floating] {
+  position: fixed;
+}
+
+/* A closed hint occupies no viewport space, including in sideways placements. */
+.root:not(:hover, :focus-within) .bubble,
+.root[data-suppressed] .bubble {
+  inset: 0 auto auto 0;
+  max-inline-size: 100%;
+  margin: 0;
+  transform: none;
+}
+
+/* :focus-visible only — never the bare focus pseudo-class. The trigger is an
+   ordinary tab stop, and the unqualified rule would ring it on every mouse
+   press over the very words it is explaining. */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* No @keyframes here — the bubble fades with a transition, which the duration
+   tokens CAN flatten. The reduced-motion block is still explicit rather than
+   left to a host that may never set them. */
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    transition: none;
+  }
+}

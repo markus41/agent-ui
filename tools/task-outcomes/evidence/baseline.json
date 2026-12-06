@@ -1,0 +1,685 @@
+{
+  "evaluationKind": "agent-authored-recipe-composition",
+  "humanReview": "not performed",
+  "cliSourceCommit": "2a031b692b3730f2dcbc202128a2cece34710144",
+  "harnessSourceCommit": "2a031b692b3730f2dcbc202128a2cece34710144",
+  "node": "v24.18.1",
+  "cliSha256": "d4a9466fd81645c45253d84031ded84d7ab0488cd35dc49857a4dfa07c37b9a4",
+  "catalogSha256": "10ee391e751d808f96a971ec92ed18763b904719669e75be5fa733ebb767d949",
+  "recipesSha256": "9b1c6027402720155c3fa13abdcbb52a56cb85238d89a7bc2f8a21654f14367e",
+  "packageManifestVersion": "0.13.0",
+  "artifactCatalogVersion": "0.13.0",
+  "tasks": [
+    {
+      "id": "sources-answer",
+      "journey": "sources",
+      "task": "Answer a project status question with visible source provenance while the answer streams.",
+      "recipe": "streaming-reply",
+      "requiredText": [
+        "Answer",
+        "UPGRADING.md"
+      ],
+      "expectedOutcome": "The reader can identify the answer and its source, open evidence, and distinguish partial output from a completed answer.",
+      "hostBoundary": "A source-chip event is not proof that the application resolves and opens the correct authorized document.",
+      "artifact": "sources-answer",
+      "observations": [
+        {
+          "width": 1280,
+          "visibleText": "Answer a project status question with visible source provenance while the answer streams. Before composition Answer Response in progress New words appear here as they are received. The upgrade guide groups the new components into meeting, board, and filing workflows Read from UPGRADING.md document After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Answer",
+              "found": true
+            },
+            {
+              "text": "UPGRADING.md",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "",
+              "label": "UPGRADING.md\n        document"
+            },
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [
+            {
+              "action": "activate source with Enter",
+              "events": [
+                {
+                  "name": "aui-source-activated",
+                  "detail": {
+                    "id": "doc-1"
+                  }
+                }
+              ]
+            }
+          ],
+          "pageErrors": []
+        },
+        {
+          "width": 420,
+          "visibleText": "Answer a project status question with visible source provenance while the answer streams. Before composition Answer Response in progress New words appear here as they are received. The upgrade guide groups the new components into meeting, board, and filing workflows Read from UPGRADING.md document After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Answer",
+              "found": true
+            },
+            {
+              "text": "UPGRADING.md",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "",
+              "label": "UPGRADING.md\n        document"
+            },
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [
+            {
+              "action": "activate source with Enter",
+              "events": [
+                {
+                  "name": "aui-source-activated",
+                  "detail": {
+                    "id": "doc-1"
+                  }
+                }
+              ]
+            }
+          ],
+          "pageErrors": []
+        }
+      ],
+      "taskCompletion": "requires agent review and real host proof",
+      "humanReview": "not performed"
+    },
+    {
+      "id": "sources-followup",
+      "journey": "sources",
+      "task": "Ask a follow-up about the Q3 roadmap with source context and reusable suggested questions.",
+      "recipe": "prompt-with-actions",
+      "requiredText": [
+        "Q3 roadmap.docx",
+        "Suggested follow-ups"
+      ],
+      "expectedOutcome": "A suggestion produces a useful question, selected context is explicit, and an unsent draft survives a failed submission.",
+      "hostBoundary": "The recipe does not itself submit a prompt, implement retry persistence, or prove that visible sources are the context sent to the agent.",
+      "artifact": "sources-followup",
+      "observations": [
+        {
+          "width": 1280,
+          "visibleText": "Ask a follow-up about the Q3 roadmap with source context and reusable suggested questions. Before composition i Note Workspace scope. Selected files guide the next answer; they do not restrict access to only those files. Files to include with the next question Q3 roadmap.docx Workspace file Release notes Workspace file Send Sources used in the last answer Q3 roadmap.docx document Release notes page Suggested follow-ups Summarize the roadmap List open risks After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Q3 roadmap.docx",
+              "found": true
+            },
+            {
+              "text": "Suggested follow-ups",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Q3 roadmap.docx\n        Workspace file"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Release notes\n        Workspace file"
+            },
+            {
+              "tag": "textarea",
+              "id": "",
+              "label": "Ask a question"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Summarize the roadmap"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "List open risks"
+            },
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [
+            {
+              "action": "select suggestion after typing draft",
+              "draftAfter": "Which roadmap risks are still open?",
+              "events": [
+                {
+                  "name": "aui-composer-input-changed",
+                  "detail": {
+                    "value": "Which roadmap risks are still open?"
+                  }
+                },
+                {
+                  "name": "aui-choice-change",
+                  "detail": {
+                    "value": "summarize",
+                    "values": [
+                      "summarize"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "pageErrors": []
+        },
+        {
+          "width": 420,
+          "visibleText": "Ask a follow-up about the Q3 roadmap with source context and reusable suggested questions. Before composition i Note Workspace scope. Selected files guide the next answer; they do not restrict access to only those files. Files to include with the next question Q3 roadmap.docx Workspace file Release notes Workspace file Send Sources used in the last answer Q3 roadmap.docx document Release notes page Suggested follow-ups Summarize the roadmap List open risks After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Q3 roadmap.docx",
+              "found": true
+            },
+            {
+              "text": "Suggested follow-ups",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Q3 roadmap.docx\n        Workspace file"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Release notes\n        Workspace file"
+            },
+            {
+              "tag": "textarea",
+              "id": "",
+              "label": "Ask a question"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Summarize the roadmap"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "List open risks"
+            },
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [
+            {
+              "action": "select suggestion after typing draft",
+              "draftAfter": "Which roadmap risks are still open?",
+              "events": [
+                {
+                  "name": "aui-composer-input-changed",
+                  "detail": {
+                    "value": "Which roadmap risks are still open?"
+                  }
+                },
+                {
+                  "name": "aui-choice-change",
+                  "detail": {
+                    "value": "summarize",
+                    "values": [
+                      "summarize"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "pageErrors": []
+        }
+      ],
+      "taskCompletion": "requires agent review and real host proof",
+      "humanReview": "not performed"
+    },
+    {
+      "id": "approval-review",
+      "journey": "approval",
+      "task": "Review a proposed deployment with its risk and effects before deciding whether it may execute.",
+      "recipe": "approval-checkpoint",
+      "requiredText": [
+        "Ship the 2.4 release",
+        "Cannot be undone"
+      ],
+      "expectedOutcome": "The person can inspect risk and effects, approve or decline with keyboard access, and see only host-acknowledged execution state.",
+      "hostBoundary": "A preview decision does not authorize or execute a deployment. Approval commands require a real host adapter.",
+      "artifact": "approval-review",
+      "observations": [
+        {
+          "width": 1280,
+          "visibleText": "Review a proposed deployment with its risk and effects before deciding whether it may execute. Before composition Approval required moderate risk Ship the 2.4 release Restarts checkout for every active session. Expected effects Restarts checkout Cannot be undone once started The controls below belong to the host. This card does not approve, deny, or perform the operation. Waiting for your decision deploy_release Deploy release 2.4.0 to production. › Run it Don't run it After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Ship the 2.4 release",
+              "found": true
+            },
+            {
+              "text": "Cannot be undone",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "",
+              "label": "deploy_release\n          Deploy release 2.4.0 to production.\n          \n          ›"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Run it"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Don't run it"
+            },
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [
+            {
+              "action": "decline with Enter; no host adapter",
+              "events": [
+                {
+                  "name": "aui-tool-action",
+                  "detail": {
+                    "action": "decline",
+                    "toolName": "deploy_release"
+                  }
+                }
+              ],
+              "componentState": {
+                "decision": "pending",
+                "phase": "awaiting-approval"
+              }
+            }
+          ],
+          "pageErrors": []
+        },
+        {
+          "width": 420,
+          "visibleText": "Review a proposed deployment with its risk and effects before deciding whether it may execute. Before composition Approval required moderate risk Ship the 2.4 release Restarts checkout for every active session. Expected effects Restarts checkout Cannot be undone once started The controls below belong to the host. This card does not approve, deny, or perform the operation. Waiting for your decision deploy_release Deploy release 2.4.0 to production. › Run it Don't run it After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Ship the 2.4 release",
+              "found": true
+            },
+            {
+              "text": "Cannot be undone",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "",
+              "label": "deploy_release\n          Deploy release 2.4.0 to production.\n          \n          ›"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Run it"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Don't run it"
+            },
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [
+            {
+              "action": "decline with Enter; no host adapter",
+              "events": [
+                {
+                  "name": "aui-tool-action",
+                  "detail": {
+                    "action": "decline",
+                    "toolName": "deploy_release"
+                  }
+                }
+              ],
+              "componentState": {
+                "decision": "pending",
+                "phase": "awaiting-approval"
+              }
+            }
+          ],
+          "pageErrors": []
+        }
+      ],
+      "taskCompletion": "requires agent review and real host proof",
+      "humanReview": "not performed"
+    },
+    {
+      "id": "approval-declined",
+      "journey": "approval",
+      "task": "Return to a declined deployment and understand why it stopped without accidentally retrying it.",
+      "recipe": "declined-with-reason",
+      "requiredText": [
+        "Declined",
+        "budget"
+      ],
+      "expectedOutcome": "The declined action and reason remain legible and no automatic execution or replay occurs.",
+      "hostBoundary": "The static declined snapshot does not prove that a real previously approved action was canceled.",
+      "artifact": "approval-declined",
+      "observations": [
+        {
+          "width": 1280,
+          "visibleText": "Return to a declined deployment and understand why it stopped without accidentally retrying it. Before composition Deploy release 2.4.0 to production. You declined this ▲ Heads up Declined: budget for this quarter is already exhausted. After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Declined",
+              "found": true
+            },
+            {
+              "text": "budget",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [],
+          "pageErrors": []
+        },
+        {
+          "width": 420,
+          "visibleText": "Return to a declined deployment and understand why it stopped without accidentally retrying it. Before composition Deploy release 2.4.0 to production. You declined this ▲ Heads up Declined: budget for this quarter is already exhausted. After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Declined",
+              "found": true
+            },
+            {
+              "text": "budget",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [],
+          "pageErrors": []
+        }
+      ],
+      "taskCompletion": "requires agent review and real host proof",
+      "humanReview": "not performed"
+    },
+    {
+      "id": "artifact-export",
+      "journey": "artifact",
+      "task": "Find the spreadsheet produced by a conversation and open the correct generated file.",
+      "recipe": "transcript-with-artifacts",
+      "requiredText": [
+        "Q3 summary.xlsx",
+        "48 KB"
+      ],
+      "expectedOutcome": "The generated file is connected to its conversation, keyboard reachable, and resolved by host-owned identity when opened or downloaded.",
+      "hostBoundary": "The preview carries presentation metadata; a click alone does not prove a file exists or that a download succeeds.",
+      "artifact": "artifact-export",
+      "observations": [
+        {
+          "width": 1280,
+          "visibleText": "Find the spreadsheet produced by a conversation and open the correct generated file. Before composition Conversation You 2026-09-03T10:00:00Z Complete Export this as a spreadsheet. Agent 2026-09-03T10:00:05Z Complete Here is the export. SPR Q3 summary.xlsx One row per account, grouped by region. Ready spreadsheet · 48 KB Open Download After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Q3 summary.xlsx",
+              "found": true
+            },
+            {
+              "text": "48 KB",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Open"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Download"
+            },
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [
+            {
+              "action": "request open with Enter; no file resolver",
+              "events": [
+                {
+                  "name": "aui-artifact-open-requested",
+                  "detail": {
+                    "title": "Q3 summary.xlsx"
+                  }
+                }
+              ]
+            }
+          ],
+          "pageErrors": []
+        },
+        {
+          "width": 420,
+          "visibleText": "Find the spreadsheet produced by a conversation and open the correct generated file. Before composition Conversation You 2026-09-03T10:00:00Z Complete Export this as a spreadsheet. Agent 2026-09-03T10:00:05Z Complete Here is the export. SPR Q3 summary.xlsx One row per account, grouped by region. Ready spreadsheet · 48 KB Open Download After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Q3 summary.xlsx",
+              "found": true
+            },
+            {
+              "text": "48 KB",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Open"
+            },
+            {
+              "tag": "button",
+              "id": "",
+              "label": "Download"
+            },
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [
+            {
+              "action": "request open with Enter; no file resolver",
+              "events": [
+                {
+                  "name": "aui-artifact-open-requested",
+                  "detail": {
+                    "title": "Q3 summary.xlsx"
+                  }
+                }
+              ]
+            }
+          ],
+          "pageErrors": []
+        }
+      ],
+      "taskCompletion": "requires agent review and real host proof",
+      "humanReview": "not performed"
+    },
+    {
+      "id": "artifact-change-review",
+      "journey": "artifact",
+      "task": "Review an agent-generated change before applying it, keeping the original artifact version identifiable.",
+      "recipe": "code-and-preview",
+      "requiredText": [
+        "Before",
+        "After",
+        "What changed"
+      ],
+      "expectedOutcome": "The person can compare old and new content, identify the base version, and apply or reject the proposed change without losing the original.",
+      "hostBoundary": "A before/after diff is not a version-aware editing or apply/reject contract. This task deliberately exposes that gap.",
+      "artifact": "artifact-change-review",
+      "observations": [
+        {
+          "width": 1280,
+          "visibleText": "Review an agent-generated change before applying it, keeping the original artifact version identifiable. Before composition Before export function total(items) { return items.length; } After export function total(items) { return items.reduce((sum, i) => sum + i.qty, 0); } What changed Response in progress New words appear here as they are received. Counted quantity instead of item count, so the total now reflects real stock. After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Before",
+              "found": true
+            },
+            {
+              "text": "After",
+              "found": true
+            },
+            {
+              "text": "What changed",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [],
+          "pageErrors": []
+        },
+        {
+          "width": 420,
+          "visibleText": "Review an agent-generated change before applying it, keeping the original artifact version identifiable. Before composition Before export function total(items) { return items.length; } After export function total(items) { return items.reduce((sum, i) => sum + i.qty, 0); } What changed Response in progress New words appear here as they are received. Counted quantity instead of item count, so the total now reflects real stock. After composition",
+          "documentOverflow": false,
+          "unregisteredTags": [],
+          "requiredText": [
+            {
+              "text": "Before",
+              "found": true
+            },
+            {
+              "text": "After",
+              "found": true
+            },
+            {
+              "text": "What changed",
+              "found": true
+            }
+          ],
+          "accessibility": [],
+          "keyboardPath": [
+            {
+              "tag": "button",
+              "id": "after",
+              "label": "After composition"
+            }
+          ],
+          "keyboardExitReached": true,
+          "interactions": [],
+          "pageErrors": []
+        }
+      ],
+      "taskCompletion": "requires agent review and real host proof",
+      "humanReview": "not performed"
+    }
+  ]
+}

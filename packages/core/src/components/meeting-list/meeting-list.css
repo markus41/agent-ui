@@ -1,0 +1,44 @@
+:host { display: block; color: var(--aui-text, #f7f9fc); font-family: var(--aui-font-sans, system-ui); font-size: var(--aui-fs-body, 16px); }
+
+.root { display: flex; flex-direction: column; gap: var(--aui-space-3, 12px); }
+
+.summary { color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); }
+
+.meetings { display: flex; flex-direction: column; gap: var(--aui-space-2, 8px); margin: 0; padding: 0; list-style: none; }
+
+.meeting {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-3, 12px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+.body { display: flex; flex-direction: column; gap: var(--aui-space-1, 4px); min-inline-size: 0; flex: 1 1 auto; }
+
+.subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--aui-weight-medium, 500); }
+
+.time { color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); }
+
+/* Organiser vs attendee is a WORD, never a hue: "You organise this meeting"
+   or "<Name> organises this meeting" always renders here, and the data-role
+   attribute below is only a styling hook, never the only signal. */
+.role { color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); }
+
+.meeting[data-role='organizer'] .subject { border-inline-start: var(--aui-border-width-thick, 4px) solid var(--aui-color-primary, #3dd6d0); padding-inline-start: var(--aui-space-2, 8px); }
+.meeting[data-role='attendee'] .subject { border-inline-start: var(--aui-border-width-thick, 4px) solid var(--aui-color-info, #9c91ff); padding-inline-start: var(--aui-space-2, 8px); }
+
+.outcome {
+  flex: none;
+  padding-inline: var(--aui-space-2, 8px);
+  padding-block: var(--aui-space-1, 4px);
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+aui-button { flex: none; }

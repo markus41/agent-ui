@@ -1,0 +1,189 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* One object, same reasoning as `aui-prompt-composer`: the border, the
+   radius and the fill live on the container so the toolbar and the field
+   read as one thing a person is filling in, not a text box with some
+   controls parked near it. */
+.root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  background: var(--aui-surface-sunken, #03070d);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  transition: border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.root:has(.field:focus-visible) {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* --------------------------------------------------------------------------
+   The toolbar: one tab stop, five tools, a WAI-ARIA roving-tabindex group.
+   -------------------------------------------------------------------------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  min-block-size: var(--aui-space-6, 32px);
+}
+
+.tool {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-6, 32px);
+  block-size: var(--aui-space-6, 32px);
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--aui-text-muted, #7f91a5);
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+.tool:hover:not(:disabled) {
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+.tool[aria-pressed='true'],
+.tool[aria-expanded='true'] {
+  color: var(--aui-color-on-primary, #000000);
+  background: var(--aui-color-primary, #3dd6d0);
+}
+
+.tool:disabled {
+  opacity: var(--aui-opacity-disabled, 0.4);
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.tool:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* --------------------------------------------------------------------------
+   The link sub-panel.
+   -------------------------------------------------------------------------- */
+.link-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  padding-block: var(--aui-space-1, 4px);
+}
+
+.link-label {
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.link-field {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+}
+
+.link-apply,
+.link-cancel {
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-button, pointer);
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+}
+
+.link-apply {
+  color: var(--aui-color-on-primary, #000000);
+  background: var(--aui-color-primary, #3dd6d0);
+}
+
+.link-cancel {
+  color: var(--aui-text-muted, #7f91a5);
+  background: transparent;
+  border-color: var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.link-problem {
+  flex-basis: 100%;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-color-danger, #ea8270);
+}
+
+/* --------------------------------------------------------------------------
+   The editable field.
+
+   Reserved-size contract (docs/components/states.md, "Reserved size"): a
+   draft that keeps growing eventually pushes the surface it belongs to off
+   the screen, so it grows only up to `max-block-size` and then scrolls
+   inside itself — the same bound `aui-prompt-composer` draws around its
+   own textarea, held here for a `contenteditable` region instead.
+   -------------------------------------------------------------------------- */
+.field {
+  box-sizing: border-box;
+  min-block-size: calc(var(--aui-space-6, 32px) * 2);
+  max-block-size: calc(var(--aui-space-6, 32px) * 8);
+  overflow-y: auto;
+  padding: var(--aui-space-1, 4px) 0;
+  cursor: var(--aui-cursor-text, text);
+}
+
+.field:focus-visible {
+  outline: none;
+}
+
+.field :is(p) {
+  margin: 0 0 var(--aui-space-2, 8px);
+}
+
+.field :is(p):last-child {
+  margin-block-end: 0;
+}
+
+.field a {
+  color: var(--aui-color-primary, #3dd6d0);
+}
+
+:host([disabled]) .field {
+  opacity: var(--aui-opacity-disabled, 0.4);
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.count {
+  margin: 0;
+  padding-inline: var(--aui-space-1, 4px);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .tool[aria-pressed='true'],
+  .tool[aria-expanded='true'] {
+    forced-color-adjust: none;
+    outline: 2px solid ButtonText;
+  }
+}

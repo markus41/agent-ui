@@ -1,0 +1,87 @@
+{
+  "$comment": "Wave-1 scenario 'tool cancel' (2026-09-02-agent-workbench-lanes.md, L5). Cancellation before a tool call resolves is modeled with the run's real interrupt mechanism (RUN_FINISHED with outcome.type 'interrupt'), the same field AG-UI already defines for approval and clarification pauses, reason spelled 'cancelled'. This proves an interrupted run leaves the tool call parked at 'waiting' rather than synthesizing a result for it. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "tool-call-cancel",
+  "description": "The user cancels a pending tool call before it resolves; the run ends via RUN_FINISHED's interrupt outcome instead of a result.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-tool",
+      "runId": "run-tool-cancel",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "send_bulk_email"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"segment\":\"all-customers\"}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-tool",
+      "runId": "run-tool-cancel",
+      "timestamp": 5,
+      "outcome": {
+        "type": "interrupt",
+        "interrupts": [
+          {
+            "id": "interrupt-cancel-1",
+            "reason": "cancelled",
+            "message": "User cancelled the pending action before it ran.",
+            "toolCallId": "call-1"
+          }
+        ]
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {
+      "call-1": "none"
+    },
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "interrupted",
+    "messages": [],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "send_bulk_email",
+        "argumentsText": "{\"segment\":\"all-customers\"}",
+        "status": "waiting",
+        "arguments": {
+          "segment": "all-customers"
+        }
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [
+      {
+        "id": "interrupt-cancel-1",
+        "reason": "cancelled",
+        "message": "User cancelled the pending action before it ran.",
+        "toolCallId": "call-1"
+      }
+    ],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 5,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-tool",
+    "runId": "run-tool-cancel",
+    "startedAt": 1,
+    "finishedAt": 5
+  }
+}

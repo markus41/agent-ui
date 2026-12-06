@@ -1,0 +1,87 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-inline-start-width: var(--aui-space-1, 4px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  transition: border-color var(--aui-dur-base, 220ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* The fact never carries the phase's colour — only the offer does. A
+   completed action is neutral news; the border names what can still be done
+   about it. */
+.receipt[data-phase='reversible'] {
+  border-inline-start-color: var(--aui-color-primary, #3dd6d0);
+}
+.receipt[data-phase='reversing'] {
+  border-inline-start-color: var(--aui-color-primary, #3dd6d0);
+}
+.receipt[data-phase='reversed'] {
+  border-inline-start-color: var(--aui-color-success, #48c78e);
+}
+.receipt[data-phase='reversal-failed'] {
+  border-inline-start-color: var(--aui-color-danger, #ea8270);
+}
+.receipt[data-phase='irreversible'] {
+  border-inline-start-color: var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px);
+}
+
+.summary {
+  font-weight: var(--aui-weight-medium, 500);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.timestamp {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.status {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.receipt[data-phase='reversal-failed'] .status {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+/* Chrome only: the slot decides whether anything renders. Hidden outside
+   "reversible" so the card never reserves room for an undo control the host
+   has already stopped offering. */
+.actions {
+  display: flex;
+  gap: var(--aui-space-2, 8px);
+  flex-wrap: wrap;
+}
+
+.actions[hidden] {
+  display: none;
+}
+
+.state[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .receipt[data-phase] {
+    border-color: CanvasText;
+  }
+}

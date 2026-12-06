@@ -1,0 +1,110 @@
+{
+  "method": "Unmodified composition and stylesheet from the current built catalog artifact; no source CSS injection or recipe overrides.",
+  "sourceCommit": "2a031b692b3730f2dcbc202128a2cece34710144",
+  "node": "v24.18.1",
+  "artifactCatalogVersion": "0.13.0",
+  "recipesSha256": "9b1c6027402720155c3fa13abdcbb52a56cb85238d89a7bc2f8a21654f14367e",
+  "compositionSha256": "baa3a50037b1f9f5756add1ea3d64b8409eb21cc0dc031676f218e12c6d38db8",
+  "observations": [
+    {
+      "width": 420,
+      "direction": "column",
+      "diff": {
+        "left": 24,
+        "top": 184.78125,
+        "right": 396,
+        "bottom": 400.78125,
+        "width": 372,
+        "height": 216
+      },
+      "explanation": {
+        "left": 24,
+        "top": 416.78125,
+        "right": 396,
+        "bottom": 503.96875,
+        "width": 372,
+        "height": 87.1875
+      },
+      "sentinel": {
+        "left": 24,
+        "top": 519.96875,
+        "right": 142.984375,
+        "bottom": 540.96875,
+        "width": 118.984375,
+        "height": 21
+      },
+      "panes": [
+        {
+          "left": 24,
+          "top": 208.28125,
+          "right": 396,
+          "bottom": 279.28125,
+          "width": 372,
+          "height": 71
+        },
+        {
+          "left": 24,
+          "top": 314.78125,
+          "right": 396,
+          "bottom": 400.78125,
+          "width": 372,
+          "height": 86
+        }
+      ],
+      "bothPanesVisible": true,
+      "internalOverlap": false,
+      "contentEscapesDiff": false,
+      "documentOverflow": false
+    },
+    {
+      "width": 1280,
+      "direction": "column",
+      "diff": {
+        "left": 160,
+        "top": 157.78125,
+        "right": 1120,
+        "bottom": 252.28125,
+        "width": 960,
+        "height": 94.5
+      },
+      "explanation": {
+        "left": 160,
+        "top": 268.28125,
+        "right": 1120,
+        "bottom": 329.875,
+        "width": 960,
+        "height": 61.59375
+      },
+      "sentinel": {
+        "left": 160,
+        "top": 345.875,
+        "right": 278.984375,
+        "bottom": 366.875,
+        "width": 118.984375,
+        "height": 21
+      },
+      "panes": [
+        {
+          "left": 160,
+          "top": 181.28125,
+          "right": 634,
+          "bottom": 252.28125,
+          "width": 474,
+          "height": 71
+        },
+        {
+          "left": 646,
+          "top": 181.28125,
+          "right": 1120,
+          "bottom": 252.28125,
+          "width": 474,
+          "height": 71
+        }
+      ],
+      "bothPanesVisible": true,
+      "internalOverlap": false,
+      "contentEscapesDiff": false,
+      "documentOverflow": false
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "$comment": "Wave-1 scenario 'clarification' (2026-09-02-agent-workbench-lanes.md, L5). Uses the same interrupt outcome as approval-required-interrupt.json with reason 'clarification' instead, proving the reducer's interrupt handling is generic over the reason string rather than special-casing approval. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "clarification-interrupt",
+  "description": "The agent starts a reply, then the run pauses via an interrupt asking the user which of two subscriptions it means, before any tool call.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-chat",
+      "runId": "run-clarify",
+      "timestamp": 1
+    },
+    {
+      "type": "TEXT_MESSAGE_START",
+      "messageId": "msg-1",
+      "role": "assistant"
+    },
+    {
+      "type": "TEXT_MESSAGE_CONTENT",
+      "messageId": "msg-1",
+      "delta": "I can cancel that subscription — "
+    },
+    {
+      "type": "TEXT_MESSAGE_END",
+      "messageId": "msg-1"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-chat",
+      "runId": "run-clarify",
+      "timestamp": 4,
+      "outcome": {
+        "type": "interrupt",
+        "interrupts": [
+          {
+            "id": "interrupt-clarify-1",
+            "reason": "clarification",
+            "message": "Which subscription — the monthly or annual plan?",
+            "responseSchema": {
+              "type": "object",
+              "properties": {
+                "choice": {
+                  "type": "string",
+                  "enum": [
+                    "monthly",
+                    "annual"
+                  ]
+                }
+              },
+              "required": [
+                "choice"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "interrupted",
+    "messages": [
+      {
+        "id": "msg-1",
+        "role": "assistant",
+        "text": "I can cancel that subscription — ",
+        "content": "I can cancel that subscription — ",
+        "status": "complete",
+        "toolCallIds": []
+      }
+    ],
+    "toolCalls": [],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [
+      {
+        "id": "interrupt-clarify-1",
+        "reason": "clarification",
+        "message": "Which subscription — the monthly or annual plan?",
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "choice": {
+              "type": "string",
+              "enum": [
+                "monthly",
+                "annual"
+              ]
+            }
+          },
+          "required": [
+            "choice"
+          ]
+        }
+      }
+    ],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 5,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-chat",
+    "runId": "run-clarify",
+    "startedAt": 1,
+    "finishedAt": 4
+  }
+}

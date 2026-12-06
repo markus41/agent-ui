@@ -1,0 +1,200 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+}
+
+/* The loading silhouette is laid over the real bar (`reservesReadyBox`), so
+   its two lines share the bar's box: the first takes the label row, the
+   second is the track -- its own thickness at each size, and its capsule.
+   Written at the shared keep rule's specificity, later in the cascade, so the
+   track line keeps its size where that rule would have stretched it. */
+.state-keep > .state[data-kind='loading'] .sk-line:last-child {
+  flex: none;
+  border-radius: var(--aui-radius-lg, 14px);
+}
+:host([size='sm']) .state-keep > .state[data-kind='loading'] .sk-line:last-child {
+  block-size: var(--aui-space-1, 4px);
+}
+:host([size='md']) .state-keep > .state[data-kind='loading'] .sk-line:last-child {
+  block-size: var(--aui-space-2, 8px);
+}
+:host([size='lg']) .state-keep > .state[data-kind='loading'] .sk-line:last-child {
+  block-size: var(--aui-space-3, 12px);
+}
+
+/* Label and figure share one line, so the bar below stays a bar rather than
+   becoming a three-row block at every size. */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+}
+
+.label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Tabular figures, so a count ticking 8% -> 9% -> 10% does not shuffle the
+   label beside it on every update. */
+.value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.track {
+  position: relative;
+  overflow: hidden;
+  inline-size: 100%;
+  background: var(--aui-palette-muted, rgba(255, 255, 255, 0.08));
+  border-radius: var(--aui-radius-lg, 14px);
+}
+
+/* Absolutely positioned inside the track, so the indeterminate sweep below
+   moves an out-of-flow box: its offset cannot reflow anything else on the
+   surface, which an in-flow margin animation would do on every frame. */
+.indicator {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  background: var(--aui-palette-solid, #7f91a5);
+  border-radius: inherit;
+  transition: inline-size var(--aui-dur-base, 220ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* ---------------------------------------------------------------------------
+   Indeterminate.
+
+   `inset-inline-start`, never `translateX`: the sweep has to run from the
+   track's START edge to its END edge, and in an RTL surface those are the
+   opposite physical sides. A transform would sweep the wrong way round while
+   the determinate fill beside it (which grows from `inset-inline-start: 0`)
+   swept the right way — the two halves of one component disagreeing about
+   which end is the beginning.
+
+   `alternate` rather than a wrap-around: the timing tokens are three
+   cubic-beziers with no linear among them, so an eased one-way loop snaps
+   back to the start at full speed once per cycle. Bouncing turns the same
+   easing into the honest shape of the motion — it slows at each end because
+   it really does stop there.
+   --------------------------------------------------------------------------- */
+:host([data-indeterminate]) .indicator {
+  inline-size: 40%;
+  /* The determinate transition would otherwise fight the keyframes for the
+     same property the frame the value goes unknown. */
+  transition: none;
+  animation: sweep calc(var(--aui-dur-slow, 360ms) * 5) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1))
+    infinite alternate;
+}
+
+@keyframes sweep {
+  from {
+    inset-inline-start: -10%;
+  }
+  to {
+    inset-inline-start: 70%;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis 1 — size.
+
+   The bar thickens on the space scale, so a host that changes --aui-density
+   moves all three together rather than stranding one.
+   --------------------------------------------------------------------------- */
+:host([size='sm']) .track {
+  block-size: var(--aui-space-1, 4px);
+}
+:host([size='sm']) .head {
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+:host([size='md']) .track {
+  block-size: var(--aui-space-2, 8px);
+}
+:host([size='md']) .head {
+  font-size: var(--aui-fs-body, 16px);
+}
+
+:host([size='lg']) .track {
+  block-size: var(--aui-space-3, 12px);
+}
+:host([size='lg']) .head {
+  font-size: var(--aui-fs-title, 20px);
+}
+
+/* Recipe axis 2 — tone, via [data-palette] on the host. Every rule above
+   resolves to a --aui-palette-* role, so the five colourways cost nothing
+   here: root.css re-points the roles and this stylesheet never learns which
+   palette it got. */
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion.
+
+   `animation: none` ALONE would strand the sweeping bar wherever the last
+   frame left it — a 40%-wide block sitting a third of the way along, which is
+   a determinate reading of a value nobody has. So the indeterminate bar stops
+   sweeping AND fills the whole track as a static hatch: a texture no
+   determinate fill ever wears, which says "running, extent unknown" without
+   claiming a position. The determinate fill needs no block here — its width
+   comes from a transition, which the duration tokens already flatten.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .indicator {
+    transition: none;
+  }
+
+  :host([data-indeterminate]) .indicator {
+    animation: none;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--aui-palette-solid, #7f91a5) 0,
+      var(--aui-palette-solid, #7f91a5) var(--aui-space-2, 8px),
+      var(--aui-palette-emphasized, rgba(255, 255, 255, 0.14)) var(--aui-space-2, 8px),
+      var(--aui-palette-emphasized, rgba(255, 255, 255, 0.14)) var(--aui-space-4, 16px)
+    );
+  }
+}
+
+/* System colours preserve both the track boundary and the moving/static fill
+   when a forced-colour theme removes authored backgrounds. */
+@media (forced-colors: active) {
+  .track {
+    border: var(--aui-border-width-hairline, 1px) solid CanvasText;
+  }
+
+  .indicator {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  :host([data-indeterminate]) .indicator {
+    background-color: Canvas;
+    background-image: repeating-linear-gradient(
+      135deg,
+      CanvasText 0,
+      CanvasText var(--aui-space-2, 8px),
+      Canvas var(--aui-space-2, 8px),
+      Canvas var(--aui-space-4, 16px)
+    );
+  }
+}

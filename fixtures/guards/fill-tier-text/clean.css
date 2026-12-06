@@ -1,0 +1,28 @@
+/*
+ * Every correct use of the fill tier, so the guard is proven to stay quiet on
+ * them rather than only proven to fire. The fill tier AS a fill is the whole
+ * point of the tier: only `color:` is the rule's business.
+ *
+ * The commented-out declaration below is deliberate — a rule written out
+ * inside a comment must not count as a violation:
+ *   color: var(--aui-color-warning);
+ */
+.mark {
+  color: var(--aui-color-warning-text);
+}
+
+.bar {
+  background: var(--aui-color-warning);
+  border-color: var(--aui-color-warning, #f2b544);
+  border-inline-start-color: var(--aui-color-warning);
+  outline-color: var(--aui-color-warning);
+  caret-color: var(--aui-color-warning);
+}
+
+.unenforced-tiers {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.also-unenforced {
+  color: var(--aui-color-success, #48c78e);
+}

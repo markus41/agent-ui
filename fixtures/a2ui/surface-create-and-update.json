@@ -1,0 +1,146 @@
+{
+  "name": "surface-create-and-update",
+  "layer": "runtime",
+  "description": "The happy path: a surface is created with a theme, seeded with a data model, bound to a ToolCallCard by JSON Pointer, then one data field is updated in place without redeclaring the component tree.",
+  "messages": [
+    {
+      "version": "v0.9",
+      "createSurface": {
+        "surfaceId": "surface",
+        "catalogId": "aui://agent-ui/v1",
+        "theme": {
+          "density": "compact"
+        }
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateDataModel": {
+        "surfaceId": "surface",
+        "path": "/tool",
+        "value": {
+          "id": "call-1",
+          "name": "issue_refund",
+          "summary": "Refund the double-charged invoice.",
+          "input": {
+            "amount": 120
+          }
+        }
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "surface",
+        "components": [
+          {
+            "id": "root",
+            "component": "ToolCallCard",
+            "toolName": {
+              "path": "/tool/name"
+            },
+            "phase": "awaiting-approval",
+            "summary": {
+              "path": "/tool/summary"
+            },
+            "input": {
+              "path": "/tool/input"
+            },
+            "state": "ready",
+            "accessibility": {
+              "label": "Pending tool approval",
+              "description": "Review the refund before it runs.",
+              "hidden": false,
+              "live": "polite"
+            },
+            "action": {
+              "event": {
+                "name": "tool-decision",
+                "context": {
+                  "toolCallId": {
+                    "path": "/tool/id"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateDataModel": {
+        "surfaceId": "surface",
+        "path": "/tool/summary",
+        "value": "Refund the double-charged invoice, verified against the ledger."
+      }
+    }
+  ],
+  "expected": {
+    "revision": 4,
+    "surfaces": [
+      {
+        "id": "surface",
+        "version": "v0.9",
+        "catalog": "aui://agent-ui/v1",
+        "sendData": false,
+        "theme": {
+          "density": "compact"
+        },
+        "data": {
+          "tool": {
+            "id": "call-1",
+            "input": {
+              "amount": 120
+            },
+            "name": "issue_refund",
+            "summary": "Refund the double-charged invoice, verified against the ledger."
+          }
+        },
+        "nodes": [
+          {
+            "id": "root",
+            "type": "ToolCallCard",
+            "props": {
+              "input": {
+                "path": "/tool/input"
+              },
+              "phase": "awaiting-approval",
+              "state": "ready",
+              "summary": {
+                "path": "/tool/summary"
+              },
+              "toolName": {
+                "path": "/tool/name"
+              }
+            },
+            "accessibility": {
+              "description": "Review the refund before it runs.",
+              "hidden": false,
+              "label": "Pending tool approval",
+              "live": "polite"
+            },
+            "slots": {},
+            "action": {
+              "kind": "event",
+              "name": "tool-decision",
+              "context": {
+                "toolCallId": {
+                  "path": "/tool/id"
+                }
+              },
+              "wantResponse": false
+            }
+          }
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "expectedResults": [
+    true,
+    true,
+    true,
+    true
+  ]
+}

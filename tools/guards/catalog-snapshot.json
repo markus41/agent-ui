@@ -1,0 +1,5430 @@
+{
+  "catalogId": "aui://agent-ui/v1",
+  "entries": {
+    "Accordion": {
+      "props": {
+        "items": {
+          "optional": false
+        },
+        "multiple": {
+          "optional": true
+        },
+        "open": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Toggled": {
+          "browserName": "aui-accordion-toggled"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "item",
+        "panel",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "trigger"
+      ]
+    },
+    "ActionCard": {
+      "props": {
+        "phase": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "statusCopy": {
+          "optional": true
+        },
+        "summary": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "actions",
+        "header",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "summary"
+      ]
+    },
+    "ActivityLine": {
+      "props": {
+        "activity": {
+          "optional": false
+        },
+        "detail": {
+          "optional": true
+        },
+        "phase": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "activity",
+        "detail",
+        "mark",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "AgentForm": {
+      "props": {
+        "cancelLabel": {
+          "optional": true
+        },
+        "description": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "showCancel": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "submitLabel": {
+          "optional": true
+        },
+        "submitting": {
+          "optional": true
+        },
+        "validationErrors": {
+          "optional": true
+        }
+      },
+      "events": {
+        "CancelRequested": {
+          "browserName": "aui-agent-form-cancel-requested"
+        },
+        "SubmitRequested": {
+          "browserName": "aui-agent-form-submit-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "cancel",
+        "description",
+        "fields",
+        "heading",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "submit",
+        "validation"
+      ]
+    },
+    "AnswerCard": {
+      "props": {
+        "answerId": {
+          "optional": true
+        },
+        "correction": {
+          "optional": true
+        },
+        "correctionBusy": {
+          "optional": true
+        },
+        "correctionStatus": {
+          "optional": true
+        },
+        "correctionTargetId": {
+          "optional": true
+        },
+        "correctionTargetLabel": {
+          "optional": true
+        },
+        "feedback": {
+          "optional": true
+        },
+        "feedbackBusy": {
+          "optional": true
+        },
+        "feedbackStatus": {
+          "optional": true
+        },
+        "groundingNote": {
+          "optional": true
+        },
+        "lead": {
+          "optional": true
+        },
+        "rating": {
+          "optional": true
+        },
+        "sources": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        },
+        "wide": {
+          "optional": true
+        }
+      },
+      "events": {
+        "CorrectionRequested": {
+          "browserName": "aui-answer-correction-requested"
+        },
+        "Rated": {
+          "browserName": "aui-answer-rated"
+        },
+        "SourceActivated": {
+          "browserName": "aui-answer-source-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "body",
+        "caret",
+        "feedback",
+        "feedback-button",
+        "feedback-prompt",
+        "feedback-status",
+        "lead",
+        "root",
+        "source-item",
+        "source-link",
+        "source-unavailable",
+        "sources",
+        "sources-list",
+        "sources-summary",
+        "state",
+        "state-action",
+        "state-glyph",
+        "text",
+        "trailer"
+      ]
+    },
+    "AppHost": {
+      "props": {
+        "allowedCapabilities": {
+          "optional": true
+        },
+        "appName": {
+          "optional": false
+        },
+        "appSource": {
+          "optional": true
+        },
+        "capabilityLabels": {
+          "optional": true
+        },
+        "mode": {
+          "optional": true
+        },
+        "requestedCapabilities": {
+          "optional": true
+        },
+        "resourceUri": {
+          "optional": false
+        },
+        "sandbox": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "AuditRecorded": {
+          "browserName": "aui-app-audit-recorded"
+        },
+        "CapabilityRequested": {
+          "browserName": "aui-app-capability-requested"
+        },
+        "LoadFailed": {
+          "browserName": "aui-app-load-failed"
+        },
+        "OpenExternallyRequested": {
+          "browserName": "aui-app-open-externally-requested"
+        },
+        "ReloadRequested": {
+          "browserName": "aui-app-reload-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "app-name",
+        "app-resource",
+        "app-source",
+        "capabilities",
+        "capability",
+        "capability-mark",
+        "disclosure",
+        "failure",
+        "frame",
+        "identity",
+        "open-externally-button",
+        "reload-button",
+        "root",
+        "skeleton",
+        "state",
+        "state-action",
+        "state-glyph",
+        "structured"
+      ]
+    },
+    "ApprovalCard": {
+      "props": {
+        "checkpointId": {
+          "optional": true
+        },
+        "decision": {
+          "optional": false
+        },
+        "description": {
+          "optional": false
+        },
+        "editing": {
+          "optional": true
+        },
+        "effects": {
+          "optional": false
+        },
+        "evidence": {
+          "optional": true
+        },
+        "execution": {
+          "optional": true
+        },
+        "handoff": {
+          "optional": true
+        },
+        "hitlMode": {
+          "optional": true
+        },
+        "rationale": {
+          "optional": true
+        },
+        "reviewReason": {
+          "optional": true
+        },
+        "risk": {
+          "optional": false
+        },
+        "riskTier": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "title": {
+          "optional": false
+        }
+      },
+      "events": {
+        "AutoApplied": {
+          "browserName": "aui-approval-auto-applied"
+        },
+        "ControlReturned": {
+          "browserName": "aui-approval-control-returned"
+        },
+        "EditsProposed": {
+          "browserName": "aui-approval-edits-proposed"
+        },
+        "QueueRecorded": {
+          "browserName": "aui-approval-queued"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "boundary",
+        "decision",
+        "description",
+        "edits",
+        "effects",
+        "evidence",
+        "execution",
+        "footer",
+        "handoff",
+        "heading",
+        "recovery",
+        "risk",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
+      ]
+    },
+    "ArtifactPreview": {
+      "props": {
+        "artifactContext": {
+          "optional": true
+        },
+        "artifactType": {
+          "optional": false
+        },
+        "description": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "downloadable": {
+          "optional": true
+        },
+        "expandable": {
+          "optional": true
+        },
+        "sizeLabel": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": false
+        },
+        "title": {
+          "optional": false
+        }
+      },
+      "events": {
+        "DownloadRequested": {
+          "browserName": "aui-artifact-download-requested"
+        },
+        "Expanded": {
+          "browserName": "aui-artifact-preview-expand-requested"
+        },
+        "OpenRequested": {
+          "browserName": "aui-artifact-open-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "content",
+        "description",
+        "download-button",
+        "expand",
+        "metadata",
+        "open-button",
+        "preview",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "title"
+      ]
+    },
+    "AspectRatio": {
+      "props": {
+        "fit": {
+          "optional": true
+        },
+        "label": {
+          "optional": true
+        },
+        "ratio": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "AttachmentChip": {
+      "props": {
+        "busy": {
+          "optional": true
+        },
+        "copyBusy": {
+          "optional": true
+        },
+        "copyLabel": {
+          "optional": true
+        },
+        "failed": {
+          "optional": true
+        },
+        "itemKey": {
+          "optional": false
+        },
+        "kind": {
+          "optional": false
+        },
+        "name": {
+          "optional": false
+        },
+        "recoveryBusy": {
+          "optional": true
+        },
+        "recoveryLabel": {
+          "optional": true
+        },
+        "removable": {
+          "optional": true
+        },
+        "sizeBytes": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "statusText": {
+          "optional": true
+        }
+      },
+      "events": {
+        "RecoverRequested": {
+          "browserName": "aui-attachment-recover-requested"
+        },
+        "RemoveRequested": {
+          "browserName": "aui-attachment-remove-requested"
+        },
+        "StoreCopyRequested": {
+          "browserName": "aui-attachment-store-copy-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "copy",
+        "copy-button",
+        "meta",
+        "name",
+        "preview",
+        "recovery-button",
+        "remove-button",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status"
+      ]
+    },
+    "AudioPlayback": {
+      "props": {
+        "cues": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "durationSeconds": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "playing": {
+          "optional": true
+        },
+        "positionSeconds": {
+          "optional": true
+        },
+        "state": {
+          "optional": true
+        }
+      },
+      "events": {
+        "SeekRequested": {
+          "browserName": "aui-audio-playback-seek-requested"
+        },
+        "ToggleRequested": {
+          "browserName": "aui-audio-playback-toggle-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "controls",
+        "cue",
+        "label",
+        "playback",
+        "position",
+        "root",
+        "seek",
+        "state",
+        "state-action",
+        "state-glyph",
+        "transcript"
+      ]
+    },
+    "AvailabilityPicker": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "proposal": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-availability-change-requested"
+        },
+        "SelectionRequested": {
+          "browserName": "aui-availability-selection-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "root",
+        "slot",
+        "slots",
+        "state",
+        "state-action",
+        "state-glyph",
+        "summary"
+      ]
+    },
+    "Avatar": {
+      "props": {
+        "imageUrl": {
+          "optional": true
+        },
+        "name": {
+          "optional": false
+        },
+        "shape": {
+          "optional": true
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "image",
+        "initials",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Badge": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Banner": {
+      "props": {
+        "actionLabel": {
+          "optional": true
+        },
+        "dismissible": {
+          "optional": true
+        },
+        "message": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ActionActivated": {
+          "browserName": "aui-banner-action-activated"
+        },
+        "Dismissed": {
+          "browserName": "aui-banner-dismissed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "dismiss",
+        "mark",
+        "message",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Box": {
+      "props": {
+        "bordered": {
+          "optional": true
+        },
+        "pad": {
+          "optional": true
+        },
+        "radius": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "surface": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Breadcrumb": {
+      "props": {
+        "items": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ItemActivated": {
+          "browserName": "aui-breadcrumb-item-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "item",
+        "list",
+        "root",
+        "separator",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Button": {
+      "props": {
+        "accessibleLabel": {
+          "optional": true
+        },
+        "block": {
+          "optional": true
+        },
+        "busy": {
+          "optional": true
+        },
+        "controls": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "expanded": {
+          "optional": true
+        },
+        "iconPlacement": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "opensInBrowser": {
+          "optional": true
+        },
+        "pressed": {
+          "optional": true
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        },
+        "type": {
+          "optional": true
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Activated": {
+          "browserName": "aui-button-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "icon",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Callout": {
+      "props": {
+        "state": {
+          "optional": false
+        },
+        "title": {
+          "optional": true
+        },
+        "tone": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "body",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
+      ]
+    },
+    "Canvas": {
+      "props": {
+        "dismissible": {
+          "optional": true
+        },
+        "heading": {
+          "optional": false
+        },
+        "measure": {
+          "optional": true
+        },
+        "open": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "subheading": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Dismissed": {
+          "browserName": "aui-canvas-dismissed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "head",
+        "heading",
+        "panel",
+        "root",
+        "sheet",
+        "state",
+        "state-action",
+        "state-glyph",
+        "subheading",
+        "tools"
+      ]
+    },
+    "CapabilityChecklist": {
+      "props": {
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Remedy": {
+          "browserName": "aui-remedy"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "fallback",
+        "group",
+        "group-label",
+        "item",
+        "items",
+        "label",
+        "mark",
+        "meter",
+        "name",
+        "reason",
+        "remedy",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "summary"
+      ]
+    },
+    "Card": {
+      "props": {
+        "heading": {
+          "optional": true
+        },
+        "interactive": {
+          "optional": true
+        },
+        "padding": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Activated": {
+          "browserName": "aui-card-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "body",
+        "footer",
+        "heading",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Center": {
+      "props": {
+        "inline": {
+          "optional": true
+        },
+        "minHeight": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "ChangePreview": {
+      "props": {
+        "applyLabel": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "discardLabel": {
+          "optional": true
+        },
+        "hunks": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "mode": {
+          "optional": false
+        },
+        "sheetColumns": {
+          "optional": true
+        },
+        "sheetRows": {
+          "optional": true
+        },
+        "sourceColumns": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "targetColumns": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Apply": {
+          "browserName": "aui-change-preview-apply-requested"
+        },
+        "Discard": {
+          "browserName": "aui-change-preview-discard-requested"
+        },
+        "HunkToggle": {
+          "browserName": "aui-change-preview-hunk-toggle-requested"
+        },
+        "MappingChange": {
+          "browserName": "aui-change-preview-mapping-change-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "accept-button",
+        "actions",
+        "apply-button",
+        "decision",
+        "discard-button",
+        "hunk",
+        "hunks",
+        "issue",
+        "mapping",
+        "mappings",
+        "root",
+        "sheet",
+        "skip-button",
+        "state",
+        "state-action",
+        "state-glyph",
+        "summary",
+        "warning"
+      ]
+    },
+    "ChannelMessagePreview": {
+      "props": {
+        "attachments": {
+          "optional": true
+        },
+        "authorImageUrl": {
+          "optional": true
+        },
+        "authorName": {
+          "optional": false
+        },
+        "blockedReason": {
+          "optional": true
+        },
+        "channelName": {
+          "optional": true
+        },
+        "destinationKind": {
+          "optional": false
+        },
+        "disabled": {
+          "optional": true
+        },
+        "importance": {
+          "optional": true
+        },
+        "participants": {
+          "optional": true
+        },
+        "replyTo": {
+          "optional": true
+        },
+        "segments": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "subject": {
+          "optional": true
+        },
+        "teamName": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Edit": {
+          "browserName": "aui-channel-message-preview-edit-requested"
+        },
+        "Send": {
+          "browserName": "aui-channel-message-preview-send-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "attachments",
+        "author",
+        "avatar",
+        "blocked-reason",
+        "body",
+        "destination",
+        "edit-button",
+        "importance",
+        "mention",
+        "post",
+        "reply-to",
+        "root",
+        "send-button",
+        "state",
+        "state-action",
+        "state-glyph",
+        "subject"
+      ]
+    },
+    "Chart": {
+      "props": {
+        "categories": {
+          "optional": false
+        },
+        "categoryKind": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "expandable": {
+          "optional": true
+        },
+        "kind": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "note": {
+          "optional": true
+        },
+        "referenceLines": {
+          "optional": true
+        },
+        "series": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Expanded": {
+          "browserName": "aui-chart-expand-requested"
+        },
+        "SelectionRequested": {
+          "browserName": "aui-chart-selection-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "expand",
+        "legend",
+        "plot",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
+      ]
+    },
+    "Checkbox": {
+      "props": {
+        "checked": {
+          "optional": false
+        },
+        "disabled": {
+          "optional": true
+        },
+        "indeterminate": {
+          "optional": true
+        },
+        "invalid": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "readOnly": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CheckedChanged": {
+          "browserName": "aui-checked-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "control",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "ChoiceRow": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "multiple": {
+          "optional": true
+        },
+        "options": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ChoiceChange": {
+          "browserName": "aui-choice-change"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "chip",
+        "chips",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "CitationChip": {
+      "props": {
+        "claim": {
+          "optional": true
+        },
+        "ordinal": {
+          "optional": false
+        },
+        "source": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CitationActivated": {
+          "browserName": "aui-citation-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "marker",
+        "panel",
+        "panel-claim",
+        "panel-excerpt",
+        "panel-kind",
+        "panel-metadata",
+        "panel-note",
+        "panel-provenance",
+        "panel-reason",
+        "panel-support",
+        "panel-title",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Clipboard": {
+      "props": {
+        "copied": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CopyRequested": {
+          "browserName": "aui-clipboard-copy-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "confirmation",
+        "copy",
+        "field",
+        "heading",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "value"
+      ]
+    },
+    "CollisionResolver": {
+      "props": {
+        "classification": {
+          "optional": false
+        },
+        "collisionKey": {
+          "optional": false
+        },
+        "evidence": {
+          "optional": false
+        },
+        "itemName": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "actions",
+        "classification",
+        "comparison",
+        "evidence",
+        "evidence-item",
+        "evidence-strength",
+        "item-name",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "summary"
+      ]
+    },
+    "CommandPalette": {
+      "props": {
+        "filtering": {
+          "optional": true
+        },
+        "groups": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "open": {
+          "optional": false
+        },
+        "placeholder": {
+          "optional": true
+        },
+        "query": {
+          "optional": true
+        },
+        "recent": {
+          "optional": true
+        },
+        "recentLabel": {
+          "optional": true
+        },
+        "shortcut": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Dismissed": {
+          "browserName": "aui-command-palette-dismissed"
+        },
+        "Query": {
+          "browserName": "aui-command-palette-query-changed"
+        },
+        "Select": {
+          "browserName": "aui-command-palette-command-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "backdrop",
+        "group",
+        "group-label",
+        "groups",
+        "input",
+        "keys",
+        "match",
+        "option",
+        "option-description",
+        "option-label",
+        "option-shortcut",
+        "panel",
+        "results",
+        "root",
+        "search",
+        "shortcut",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Container": {
+      "props": {
+        "gutter": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "width": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "ConversationMap": {
+      "props": {
+        "current": {
+          "optional": true
+        },
+        "filter": {
+          "optional": true
+        },
+        "label": {
+          "optional": true
+        },
+        "runActions": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "turns": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Jump": {
+          "browserName": "aui-jump"
+        },
+        "RunActionRequested": {
+          "browserName": "aui-run-action-requested"
+        },
+        "Undo": {
+          "browserName": "aui-undo"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "at",
+        "detail",
+        "filter",
+        "filters",
+        "jump",
+        "kind",
+        "mark",
+        "output",
+        "outputs",
+        "phase",
+        "root",
+        "run-action",
+        "state",
+        "state-action",
+        "state-glyph",
+        "turn",
+        "turns",
+        "undo"
+      ]
+    },
+    "DataGrid": {
+      "props": {
+        "columns": {
+          "optional": false
+        },
+        "continuation": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "expandable": {
+          "optional": true
+        },
+        "formatting": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "rowActivation": {
+          "optional": true
+        },
+        "rowKey": {
+          "optional": true
+        },
+        "rows": {
+          "optional": false
+        },
+        "selectable": {
+          "optional": true
+        },
+        "selectedKeys": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Expanded": {
+          "browserName": "aui-data-grid-expand-requested"
+        },
+        "PageRequested": {
+          "browserName": "aui-data-grid-page-requested"
+        },
+        "RowActivate": {
+          "browserName": "aui-data-grid-row-activated"
+        },
+        "SelectionChange": {
+          "browserName": "aui-selection-change"
+        },
+        "Sort": {
+          "browserName": "aui-sort"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "badge",
+        "cell",
+        "expand",
+        "head",
+        "root",
+        "row",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "DateDurationInput": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "timeZones": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-date-duration-change-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "duration",
+        "occurrences",
+        "resolved",
+        "root",
+        "start",
+        "state",
+        "state-action",
+        "state-glyph",
+        "timezone"
+      ]
+    },
+    "DecisionCard": {
+      "props": {
+        "decision": {
+          "optional": false
+        },
+        "execution": {
+          "optional": true
+        },
+        "question": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "statusCopy": {
+          "optional": true
+        },
+        "summary": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [
+        "actions",
+        "details",
+        "fields",
+        "headline",
+        "notice",
+        "preview",
+        "recovery"
+      ],
+      "parts": [
+        "actions",
+        "decided",
+        "disclosure",
+        "disclosure-summary",
+        "execution",
+        "execution-label",
+        "execution-value",
+        "fields",
+        "footer",
+        "heading",
+        "headline",
+        "notice",
+        "preview",
+        "question",
+        "recovery",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "summary"
+      ]
+    },
+    "DecisionLog": {
+      "props": {
+        "decisions": {
+          "optional": false
+        },
+        "groupBy": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "newestFirst": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "timeZone": {
+          "optional": true
+        }
+      },
+      "events": {
+        "SourceOpenRequested": {
+          "browserName": "aui-decision-log-source-open-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "decision",
+        "group",
+        "group-heading",
+        "label",
+        "marker",
+        "meta",
+        "replaced-by",
+        "root",
+        "source",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "text"
+      ]
+    },
+    "DeckBuilder": {
+      "props": {
+        "artifactContext": {
+          "optional": true
+        },
+        "deck": {
+          "optional": false
+        },
+        "disabled": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "expandable": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-deck-builder-change-requested"
+        },
+        "Expanded": {
+          "browserName": "aui-deck-builder-expand-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "canvas",
+        "expand",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "DestinationBatchPicker": {
+      "props": {
+        "actionLabel": {
+          "optional": false
+        },
+        "destinationKey": {
+          "optional": false
+        },
+        "destinations": {
+          "optional": false
+        },
+        "disabled": {
+          "optional": true
+        },
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "page": {
+          "optional": false
+        },
+        "pageCount": {
+          "optional": false
+        },
+        "path": {
+          "optional": false
+        },
+        "selectedItemCount": {
+          "optional": false
+        },
+        "selectedKeys": {
+          "optional": false
+        },
+        "selectionMode": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "totalItemCount": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ActionRequested": {
+          "browserName": "aui-batch-action-requested"
+        },
+        "DestinationPathRequested": {
+          "browserName": "aui-destination-path-requested"
+        },
+        "DestinationRequested": {
+          "browserName": "aui-destination-requested"
+        },
+        "ItemSelectionRequested": {
+          "browserName": "aui-batch-item-selection-requested"
+        },
+        "PageRequested": {
+          "browserName": "aui-batch-page-requested"
+        },
+        "SelectionModeRequested": {
+          "browserName": "aui-batch-selection-mode-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "batch",
+        "destination",
+        "item",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Dialog": {
+      "props": {
+        "describedBy": {
+          "optional": true
+        },
+        "description": {
+          "optional": true
+        },
+        "dismissible": {
+          "optional": true
+        },
+        "heading": {
+          "optional": false
+        },
+        "initialFocusId": {
+          "optional": true
+        },
+        "labelledBy": {
+          "optional": true
+        },
+        "open": {
+          "optional": false
+        },
+        "panelId": {
+          "optional": true
+        },
+        "placement": {
+          "optional": true
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Dismissed": {
+          "browserName": "aui-dialog-dismissed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "backdrop",
+        "body",
+        "description",
+        "heading",
+        "panel",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "DiffView": {
+      "props": {
+        "afterLabel": {
+          "optional": true
+        },
+        "afterText": {
+          "optional": false
+        },
+        "beforeLabel": {
+          "optional": true
+        },
+        "beforeText": {
+          "optional": false
+        },
+        "currency": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "editable": {
+          "optional": true
+        },
+        "expandable": {
+          "optional": true
+        },
+        "fieldChanges": {
+          "optional": true
+        },
+        "locale": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Expanded": {
+          "browserName": "aui-diff-expand-requested"
+        },
+        "FieldDecisionRequested": {
+          "browserName": "aui-diff-field-decision-requested"
+        },
+        "ProposalChange": {
+          "browserName": "aui-diff-proposal-change"
+        },
+        "ProposalInput": {
+          "browserName": "aui-diff-proposal-input"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "expand",
+        "field-change",
+        "field-comparison",
+        "pane",
+        "pane-label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "DocumentBuilder": {
+      "props": {
+        "artifactContext": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "document": {
+          "optional": false
+        },
+        "expandable": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-document-builder-change-requested"
+        },
+        "Expanded": {
+          "browserName": "aui-document-builder-expand-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "canvas",
+        "expand",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Drawer": {
+      "props": {
+        "dismissible": {
+          "optional": true
+        },
+        "heading": {
+          "optional": false
+        },
+        "open": {
+          "optional": false
+        },
+        "side": {
+          "optional": true
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Dismissed": {
+          "browserName": "aui-drawer-dismissed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "backdrop",
+        "body",
+        "heading",
+        "panel",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "EmptyState": {
+      "props": {
+        "actionLabel": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "title": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ActionActivated": {
+          "browserName": "aui-empty-state-action-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "detail",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
+      ]
+    },
+    "Eyebrow": {
+      "props": {
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "FactGrid": {
+      "props": {
+        "facts": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "fact",
+        "facts",
+        "note",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "term",
+        "value"
+      ]
+    },
+    "Field": {
+      "props": {
+        "error": {
+          "optional": true
+        },
+        "hint": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "required": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "error",
+        "hint",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "FileUpload": {
+      "props": {
+        "accept": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "errorMessage": {
+          "optional": true
+        },
+        "help": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "multiple": {
+          "optional": true
+        },
+        "selectedFiles": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ClearRequested": {
+          "browserName": "aui-file-clear-requested"
+        },
+        "DropRequested": {
+          "browserName": "aui-file-drop-requested"
+        },
+        "SelectionRequested": {
+          "browserName": "aui-file-selection-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "browse",
+        "clear",
+        "dropzone",
+        "error",
+        "file",
+        "file-error",
+        "file-meta",
+        "file-name",
+        "file-status",
+        "files",
+        "heading",
+        "help",
+        "input",
+        "label",
+        "prompt",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "FilingDestination": {
+      "props": {
+        "allowOverwrite": {
+          "optional": true
+        },
+        "confirmLabel": {
+          "optional": true
+        },
+        "conflictResolution": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "expandedKeys": {
+          "optional": true
+        },
+        "fields": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "locationKey": {
+          "optional": true
+        },
+        "locations": {
+          "optional": false
+        },
+        "name": {
+          "optional": true
+        },
+        "nameStatus": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "suggestedName": {
+          "optional": true
+        },
+        "values": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Confirm": {
+          "browserName": "aui-filing-destination-confirm-requested"
+        },
+        "ConflictChoice": {
+          "browserName": "aui-filing-destination-conflict-choice-requested"
+        },
+        "FieldChange": {
+          "browserName": "aui-filing-destination-field-change-requested"
+        },
+        "LocationExpand": {
+          "browserName": "aui-filing-destination-location-expand-requested"
+        },
+        "LocationSelect": {
+          "browserName": "aui-filing-destination-location-select-requested"
+        },
+        "NameChange": {
+          "browserName": "aui-filing-destination-name-change-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "blocker",
+        "confirm-button",
+        "details",
+        "field",
+        "fields",
+        "location",
+        "name-status",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "summary"
+      ]
+    },
+    "FilterBar": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": true
+        },
+        "options": {
+          "optional": false
+        },
+        "selected": {
+          "optional": false
+        },
+        "showCounts": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "FilterSelected": {
+          "browserName": "aui-filter-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "count",
+        "option",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Flex": {
+      "props": {
+        "align": {
+          "optional": true
+        },
+        "direction": {
+          "optional": true
+        },
+        "gap": {
+          "optional": true
+        },
+        "justify": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "wrap": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Flow": {
+      "props": {
+        "allowBack": {
+          "optional": true
+        },
+        "blockedReason": {
+          "optional": true
+        },
+        "canAdvance": {
+          "optional": false
+        },
+        "current": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "steps": {
+          "optional": false
+        }
+      },
+      "events": {
+        "FlowNavigate": {
+          "browserName": "aui-flow-navigate"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "back",
+        "blocked-reason",
+        "continue",
+        "heading",
+        "marker",
+        "panel",
+        "root",
+        "sequence",
+        "state",
+        "state-action",
+        "state-glyph",
+        "step",
+        "steps"
+      ]
+    },
+    "Grid": {
+      "props": {
+        "align": {
+          "optional": true
+        },
+        "columns": {
+          "optional": true
+        },
+        "gap": {
+          "optional": true
+        },
+        "min": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "HonestState": {
+      "props": {
+        "actionLabel": {
+          "optional": true
+        },
+        "emptyCopy": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": false
+        },
+        "unavailableCopy": {
+          "optional": true
+        },
+        "unwiredCopy": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ActionActivated": {
+          "browserName": "aui-honest-state-action-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "label",
+        "note",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "value"
+      ]
+    },
+    "InspectionSummary": {
+      "props": {
+        "counts": {
+          "optional": true
+        },
+        "kind": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "previewLines": {
+          "optional": true
+        },
+        "readOutcome": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "unreadableReason": {
+          "optional": true
+        },
+        "warnings": {
+          "optional": true
+        },
+        "worksheets": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "count",
+        "count-label",
+        "count-value",
+        "counts",
+        "head",
+        "kind",
+        "mark",
+        "note",
+        "outcome",
+        "preview",
+        "preview-lines",
+        "reason",
+        "root",
+        "sample",
+        "state",
+        "state-action",
+        "state-glyph",
+        "warning",
+        "warning-detail",
+        "warnings",
+        "worksheet",
+        "worksheet-head",
+        "worksheet-name",
+        "worksheets"
+      ]
+    },
+    "InterruptPrompt": {
+      "props": {
+        "allowFreeText": {
+          "optional": true
+        },
+        "busy": {
+          "optional": true
+        },
+        "canSubmit": {
+          "optional": false
+        },
+        "cancelLabel": {
+          "optional": true
+        },
+        "choices": {
+          "optional": false
+        },
+        "context": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "promptId": {
+          "optional": true
+        },
+        "question": {
+          "optional": false
+        },
+        "responsePhase": {
+          "optional": true
+        },
+        "selected": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "submitLabel": {
+          "optional": true
+        }
+      },
+      "events": {
+        "CancelRequested": {
+          "browserName": "aui-interrupt-cancel-requested"
+        },
+        "ChoiceRequested": {
+          "browserName": "aui-interrupt-choice-requested"
+        },
+        "SubmitRequested": {
+          "browserName": "aui-interrupt-submit-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "cancel",
+        "choice",
+        "choices",
+        "context",
+        "free-text",
+        "heading",
+        "indicator",
+        "question",
+        "response-status",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "submit"
+      ]
+    },
+    "ItemSelector": {
+      "props": {
+        "actionLabel": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "itemPlural": {
+          "optional": true
+        },
+        "itemSingular": {
+          "optional": true
+        },
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "selectedKeys": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ClearRequested": {
+          "browserName": "aui-item-selector-clear-requested"
+        },
+        "SelectAllRequested": {
+          "browserName": "aui-item-selector-select-all-requested"
+        },
+        "ToggleRequested": {
+          "browserName": "aui-item-selector-toggle-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "checkbox",
+        "clear",
+        "count",
+        "item",
+        "legend",
+        "list",
+        "root",
+        "select-all",
+        "shortcuts",
+        "state",
+        "state-action",
+        "state-glyph",
+        "summary",
+        "tools"
+      ]
+    },
+    "Kanban": {
+      "props": {
+        "columns": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CardMove": {
+          "browserName": "aui-kanban-card-move-requested"
+        },
+        "ColumnToggleRequested": {
+          "browserName": "aui-kanban-column-toggle-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "announcer",
+        "card",
+        "cards",
+        "column",
+        "column-collapsed",
+        "column-count",
+        "column-header",
+        "column-limit",
+        "column-title",
+        "column-toggle",
+        "columns",
+        "empty",
+        "grab",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "KeyChord": {
+      "props": {
+        "keys": {
+          "optional": true
+        },
+        "kind": {
+          "optional": true
+        },
+        "state": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "key",
+        "root",
+        "separator",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "ListRow": {
+      "props": {
+        "actions": {
+          "optional": true
+        },
+        "datetime": {
+          "optional": true
+        },
+        "href": {
+          "optional": true
+        },
+        "leading": {
+          "optional": true
+        },
+        "leadingLabel": {
+          "optional": true
+        },
+        "menuItems": {
+          "optional": true
+        },
+        "menuOpen": {
+          "optional": true
+        },
+        "meta": {
+          "optional": true
+        },
+        "rowState": {
+          "optional": true
+        },
+        "selected": {
+          "optional": true
+        },
+        "snippet": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "time": {
+          "optional": true
+        },
+        "title": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ActionActivated": {
+          "browserName": "aui-list-row-action"
+        },
+        "Activated": {
+          "browserName": "aui-list-row-activated"
+        },
+        "MenuRequested": {
+          "browserName": "aui-list-row-menu"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "actions",
+        "leading",
+        "menu",
+        "meta",
+        "root",
+        "select",
+        "snippet",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "time",
+        "title"
+      ]
+    },
+    "MeetingBrief": {
+      "props": {
+        "brief": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "FollowUpToggleRequested": {
+          "browserName": "aui-meeting-brief-follow-up-toggle-requested"
+        },
+        "ItemOpenRequested": {
+          "browserName": "aui-meeting-brief-item-open-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "agenda",
+        "agenda-item",
+        "attendee",
+        "attendees",
+        "facts",
+        "follow-up",
+        "follow-ups",
+        "header",
+        "item-button",
+        "related",
+        "response",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
+      ]
+    },
+    "MeetingList": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "meetings": {
+          "optional": false
+        },
+        "range": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CancelRequested": {
+          "browserName": "aui-meeting-list-cancel-requested"
+        },
+        "DeclineRequested": {
+          "browserName": "aui-meeting-list-decline-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "meeting",
+        "meetings",
+        "outcome",
+        "role",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "subject",
+        "summary",
+        "summary-text",
+        "time"
+      ]
+    },
+    "MembersTable": {
+      "props": {
+        "label": {
+          "optional": true
+        },
+        "members": {
+          "optional": true
+        },
+        "menuLabel": {
+          "optional": true
+        },
+        "nameLabel": {
+          "optional": true
+        },
+        "roleLabel": {
+          "optional": true
+        },
+        "standingLabel": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "MenuRequested": {
+          "browserName": "aui-members-table-menu-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "avatar",
+        "cell",
+        "email",
+        "head",
+        "menu-button",
+        "name",
+        "role",
+        "root",
+        "row",
+        "standing",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Menu": {
+      "props": {
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": true
+        },
+        "labelledBy": {
+          "optional": true
+        },
+        "open": {
+          "optional": false
+        },
+        "panelId": {
+          "optional": true
+        },
+        "placement": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Dismissed": {
+          "browserName": "aui-menu-dismissed"
+        },
+        "ItemSelected": {
+          "browserName": "aui-menu-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "item",
+        "label",
+        "panel",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "MessageComposer": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "draft": {
+          "optional": false
+        },
+        "requestingSend": {
+          "optional": true
+        },
+        "saving": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "AttachmentsRequested": {
+          "browserName": "aui-message-composer-attachments-requested"
+        },
+        "ChangeRequested": {
+          "browserName": "aui-message-composer-change-requested"
+        },
+        "SaveDraftRequested": {
+          "browserName": "aui-message-composer-save-draft-requested"
+        },
+        "SendRequested": {
+          "browserName": "aui-message-composer-send-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "canvas",
+        "fields",
+        "preview",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "MessageThread": {
+      "props": {
+        "draft": {
+          "optional": true
+        },
+        "hideReplyActions": {
+          "optional": true
+        },
+        "messages": {
+          "optional": false
+        },
+        "recipientWarnings": {
+          "optional": true
+        },
+        "sendBlockedReason": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "subject": {
+          "optional": false
+        }
+      },
+      "events": {
+        "EditDraft": {
+          "browserName": "aui-message-thread-edit-draft-requested"
+        },
+        "Forward": {
+          "browserName": "aui-message-thread-forward-requested"
+        },
+        "Reply": {
+          "browserName": "aui-message-thread-reply-requested"
+        },
+        "ReplyAll": {
+          "browserName": "aui-message-thread-reply-all-requested"
+        },
+        "SendDraft": {
+          "browserName": "aui-message-thread-send-draft-requested"
+        }
+      },
+      "slots": [
+        "draft"
+      ],
+      "parts": [
+        "attachment-count",
+        "attachments",
+        "body",
+        "count",
+        "draft",
+        "draft-actions",
+        "draft-body",
+        "edit-draft-button",
+        "expand-all",
+        "forward-button",
+        "message",
+        "message-actions",
+        "message-body",
+        "message-header",
+        "messages",
+        "quote-toggle",
+        "quoted",
+        "recipient-warnings",
+        "recipients",
+        "reply-all-button",
+        "reply-button",
+        "root",
+        "send-blocked-reason",
+        "send-draft-button",
+        "snippet",
+        "state",
+        "state-action",
+        "state-glyph",
+        "subject",
+        "time",
+        "unread"
+      ]
+    },
+    "NavItem": {
+      "props": {
+        "active": {
+          "optional": true
+        },
+        "chevron": {
+          "optional": true
+        },
+        "count": {
+          "optional": true
+        },
+        "href": {
+          "optional": true
+        },
+        "icon": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "level": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Activated": {
+          "browserName": "aui-nav-item-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "chevron",
+        "count",
+        "icon",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "NumberInput": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "error": {
+          "optional": true
+        },
+        "help": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "max": {
+          "optional": true
+        },
+        "min": {
+          "optional": true
+        },
+        "readOnly": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "step": {
+          "optional": true
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "DecrementRequested": {
+          "browserName": "aui-number-input-decrement-requested"
+        },
+        "IncrementRequested": {
+          "browserName": "aui-number-input-increment-requested"
+        },
+        "InputRequested": {
+          "browserName": "aui-number-input-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "control",
+        "decrement",
+        "error",
+        "help",
+        "increment",
+        "input",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "OutputTray": {
+      "props": {
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": true
+        },
+        "max": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ItemOpenRequested": {
+          "browserName": "aui-output-item-open-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "chip",
+        "chip-meta",
+        "chip-note",
+        "chip-title",
+        "chip-type",
+        "chips",
+        "label",
+        "overflow",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "PageHeader": {
+      "props": {
+        "badges": {
+          "optional": true
+        },
+        "eyebrow": {
+          "optional": true
+        },
+        "headingLevel": {
+          "optional": true
+        },
+        "meta": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "title": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "actions",
+        "badges",
+        "eyebrow",
+        "meta",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
+      ]
+    },
+    "Pagination": {
+      "props": {
+        "page": {
+          "optional": false
+        },
+        "pageCount": {
+          "optional": false
+        },
+        "siblingCount": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "PageRequested": {
+          "browserName": "aui-page-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "control",
+        "ellipsis",
+        "list",
+        "page",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "PersonProfile": {
+      "props": {
+        "contactActions": {
+          "optional": true
+        },
+        "department": {
+          "optional": true
+        },
+        "email": {
+          "optional": true
+        },
+        "imageUrl": {
+          "optional": true
+        },
+        "jobTitle": {
+          "optional": true
+        },
+        "managers": {
+          "optional": true
+        },
+        "maxMemberships": {
+          "optional": true
+        },
+        "memberships": {
+          "optional": true
+        },
+        "name": {
+          "optional": false
+        },
+        "personId": {
+          "optional": false
+        },
+        "presence": {
+          "optional": true
+        },
+        "recentItems": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Contact": {
+          "browserName": "aui-contact"
+        },
+        "OpenItem": {
+          "browserName": "aui-open-item"
+        },
+        "OpenPerson": {
+          "browserName": "aui-open-person"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "avatar",
+        "contact",
+        "contacts",
+        "department",
+        "details",
+        "email",
+        "item",
+        "manager",
+        "managers",
+        "membership",
+        "memberships",
+        "name",
+        "overflow",
+        "presence",
+        "presence-dot",
+        "recent",
+        "root",
+        "source",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
+      ]
+    },
+    "Popover": {
+      "props": {
+        "dismissible": {
+          "optional": true
+        },
+        "heading": {
+          "optional": true
+        },
+        "open": {
+          "optional": false
+        },
+        "placement": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Dismissed": {
+          "browserName": "aui-popover-dismissed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "body",
+        "heading",
+        "panel",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "ProcessMap": {
+      "props": {
+        "interactive": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "steps": {
+          "optional": false
+        }
+      },
+      "events": {
+        "SourceRequested": {
+          "browserName": "aui-process-map-source-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "root",
+        "source",
+        "state",
+        "state-action",
+        "state-glyph",
+        "step",
+        "step-detail",
+        "step-title",
+        "steps"
+      ]
+    },
+    "Progress": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "max": {
+          "optional": true
+        },
+        "showValue": {
+          "optional": true
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "indicator",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "track",
+        "value"
+      ]
+    },
+    "PromptComposer": {
+      "props": {
+        "busy": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "disclaimer": {
+          "optional": true
+        },
+        "label": {
+          "optional": true
+        },
+        "maxlength": {
+          "optional": true
+        },
+        "placeholder": {
+          "optional": true
+        },
+        "sendLabel": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "InputChanged": {
+          "browserName": "aui-composer-input-changed"
+        },
+        "Submitted": {
+          "browserName": "aui-composer-submitted"
+        }
+      },
+      "slots": [
+        "attachments",
+        "send-glyph",
+        "toolbar"
+      ],
+      "parts": [
+        "actions",
+        "attachments",
+        "disclaimer",
+        "field",
+        "root",
+        "send",
+        "send-glyph",
+        "send-label",
+        "state",
+        "state-action",
+        "state-glyph",
+        "toolbar"
+      ]
+    },
+    "QuickPromptChips": {
+      "props": {
+        "chips": {
+          "optional": false
+        },
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": true
+        },
+        "max": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Activated": {
+          "browserName": "aui-quick-prompt-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "chip",
+        "chip-steps",
+        "chips",
+        "label",
+        "overflow",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "RadioGroup": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "name": {
+          "optional": false
+        },
+        "options": {
+          "optional": false
+        },
+        "orientation": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "SelectionChanged": {
+          "browserName": "aui-radio-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "control",
+        "label",
+        "option",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "visual"
+      ]
+    },
+    "ReasoningPanel": {
+      "props": {
+        "detail": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "open": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "summary": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Toggled": {
+          "browserName": "aui-reasoning-toggled"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "chevron",
+        "detail",
+        "heading",
+        "label",
+        "mark",
+        "omission",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "summary",
+        "trigger"
+      ]
+    },
+    "RecordEditor": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "record": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-record-editor-change-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "canvas",
+        "editor",
+        "heading",
+        "preview",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "RecordHeader": {
+      "props": {
+        "actionDisabled": {
+          "optional": true
+        },
+        "actionLabel": {
+          "optional": true
+        },
+        "headingLevel": {
+          "optional": true
+        },
+        "label": {
+          "optional": true
+        },
+        "leading": {
+          "optional": true
+        },
+        "leadingLabel": {
+          "optional": true
+        },
+        "meta": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "statusLabel": {
+          "optional": true
+        },
+        "title": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ActionActivated": {
+          "browserName": "aui-record-header-action"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "label",
+        "leading",
+        "meta",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "title"
+      ]
+    },
+    "RecordList": {
+      "props": {
+        "emptyNote": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "records": {
+          "optional": false
+        },
+        "selectable": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Activated": {
+          "browserName": "aui-record-list-activated"
+        },
+        "SelectionChanged": {
+          "browserName": "aui-record-list-selection-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "kind",
+        "meta",
+        "note",
+        "omission",
+        "record",
+        "records",
+        "root",
+        "select",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
+      ]
+    },
+    "RenderedPageViewer": {
+      "props": {
+        "acceptedRevision": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "expandable": {
+          "optional": true
+        },
+        "page": {
+          "optional": false
+        },
+        "pages": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "updateStatus": {
+          "optional": false
+        },
+        "view": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Expanded": {
+          "browserName": "aui-rendered-page-viewer-expand-requested"
+        },
+        "PageRequested": {
+          "browserName": "aui-rendered-page-requested"
+        },
+        "ViewRequested": {
+          "browserName": "aui-rendered-page-view-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "canvas",
+        "expand",
+        "inspect",
+        "page",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "thumbnail"
+      ]
+    },
+    "ResizeHandle": {
+      "props": {
+        "edge": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "max": {
+          "optional": true
+        },
+        "min": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Reset": {
+          "browserName": "aui-resize-handle-reset"
+        },
+        "Resized": {
+          "browserName": "aui-resize-handle-resized"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "grip",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "RichComposer": {
+      "props": {
+        "busy": {
+          "optional": true
+        },
+        "countCopy": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "html": {
+          "optional": false
+        },
+        "label": {
+          "optional": true
+        },
+        "maxVisibleLength": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Changed": {
+          "browserName": "aui-rich-composer-changed"
+        },
+        "Submitted": {
+          "browserName": "aui-rich-composer-submitted"
+        }
+      },
+      "slots": [
+        "toolbar"
+      ],
+      "parts": [
+        "count",
+        "field",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "tool",
+        "toolbar"
+      ]
+    },
+    "ScheduleGrid": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "schedule": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "SlotSelectRequested": {
+          "browserName": "aui-schedule-grid-slot-select-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "attendee",
+        "attendee-row",
+        "cell",
+        "grid",
+        "legend",
+        "root",
+        "scroller",
+        "slot-head",
+        "state",
+        "state-action",
+        "state-glyph",
+        "suggestion",
+        "suggestions",
+        "summary"
+      ]
+    },
+    "SearchProgress": {
+      "props": {
+        "activity": {
+          "optional": false
+        },
+        "cancellable": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "elapsedSeconds": {
+          "optional": true
+        },
+        "outcome": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CancelRequested": {
+          "browserName": "aui-search-progress-cancel-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "body",
+        "cancel-button",
+        "cancel-slot",
+        "detail",
+        "indicator",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status"
+      ]
+    },
+    "Select": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "invalid": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "multiple": {
+          "optional": true
+        },
+        "options": {
+          "optional": false
+        },
+        "placeholder": {
+          "optional": true
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "SelectionChanged": {
+          "browserName": "aui-select-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "control",
+        "option",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "SendCard": {
+      "props": {
+        "attachments": {
+          "optional": false
+        },
+        "banner": {
+          "optional": false
+        },
+        "bcc": {
+          "optional": false
+        },
+        "body": {
+          "optional": false
+        },
+        "bodyFormat": {
+          "optional": false
+        },
+        "bodyMaxLength": {
+          "optional": true
+        },
+        "cc": {
+          "optional": false
+        },
+        "channel": {
+          "optional": false
+        },
+        "docked": {
+          "optional": false
+        },
+        "heading": {
+          "optional": false
+        },
+        "kicker": {
+          "optional": false
+        },
+        "phase": {
+          "optional": false
+        },
+        "replyOrigin": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "statusCopy": {
+          "optional": false
+        },
+        "subject": {
+          "optional": false
+        },
+        "to": {
+          "optional": false
+        }
+      },
+      "events": {
+        "BodyChangeRequested": {
+          "browserName": "aui-send-card-body-change-requested"
+        },
+        "RecipientAddRequested": {
+          "browserName": "aui-send-card-recipient-add-requested"
+        },
+        "RecipientRemoveRequested": {
+          "browserName": "aui-send-card-recipient-remove-requested"
+        },
+        "SubjectChangeRequested": {
+          "browserName": "aui-send-card-subject-change-requested"
+        },
+        "SubmitRequested": {
+          "browserName": "aui-send-card-submit-requested"
+        }
+      },
+      "slots": [
+        "actions"
+      ],
+      "parts": [
+        "actions",
+        "addressing",
+        "attachments",
+        "banner",
+        "body",
+        "body-read",
+        "footer",
+        "heading",
+        "kicker",
+        "progress",
+        "recipients",
+        "recipients-bcc",
+        "recipients-label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subject"
+      ]
+    },
+    "Separator": {
+      "props": {
+        "label": {
+          "optional": true
+        },
+        "orientation": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "SimpleGrid": {
+      "props": {
+        "columns": {
+          "optional": true
+        },
+        "gap": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Skeleton": {
+      "props": {
+        "lines": {
+          "optional": true
+        },
+        "shape": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "line",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Slider": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "max": {
+          "optional": false
+        },
+        "min": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "step": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        },
+        "valueText": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-slider-change-requested"
+        },
+        "InputRequested": {
+          "browserName": "aui-slider-input-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "control",
+        "fill",
+        "heading",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "thumb",
+        "track",
+        "value"
+      ]
+    },
+    "SourceChips": {
+      "props": {
+        "label": {
+          "optional": true
+        },
+        "max": {
+          "optional": true
+        },
+        "sources": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "SourceActivated": {
+          "browserName": "aui-source-activated"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "chip",
+        "chips",
+        "label",
+        "overflow",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Spacer": {
+      "props": {
+        "axis": {
+          "optional": true
+        },
+        "grow": {
+          "optional": true
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state"
+      ]
+    },
+    "Spinner": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "indicator",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "SplitShell": {
+      "props": {
+        "collapsed": {
+          "optional": true
+        },
+        "collapsedWidth": {
+          "optional": true
+        },
+        "handleEdge": {
+          "optional": true
+        },
+        "handleLabel": {
+          "optional": true
+        },
+        "max": {
+          "optional": true
+        },
+        "min": {
+          "optional": true
+        },
+        "primaryWidth": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CollapsedChanged": {
+          "browserName": "aui-split-shell-collapsed-changed"
+        },
+        "Resized": {
+          "browserName": "aui-split-shell-resized"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "handle",
+        "primary",
+        "root",
+        "secondary",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Stack": {
+      "props": {
+        "align": {
+          "optional": true
+        },
+        "direction": {
+          "optional": true
+        },
+        "gap": {
+          "optional": true
+        },
+        "justify": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "wrap": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "StatTile": {
+      "props": {
+        "caption": {
+          "optional": true
+        },
+        "delta": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "polarity": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "trend": {
+          "optional": true
+        },
+        "unit": {
+          "optional": true
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "delta",
+        "label",
+        "root",
+        "spark",
+        "state",
+        "state-action",
+        "state-glyph",
+        "value"
+      ]
+    },
+    "StatePanel": {
+      "props": {
+        "changes": {
+          "optional": false
+        },
+        "conflict": {
+          "optional": false
+        },
+        "fields": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "change",
+        "change-entry",
+        "conflict",
+        "field",
+        "fields",
+        "history",
+        "history-list",
+        "history-trigger",
+        "label",
+        "path",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "time",
+        "value"
+      ]
+    },
+    "StatusPill": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "label",
+        "mark",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Stepper": {
+      "props": {
+        "current": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "steps": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "marker",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "step",
+        "steps"
+      ]
+    },
+    "StreamingText": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "caret",
+        "content",
+        "heading",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "text",
+        "truncation"
+      ]
+    },
+    "SuggestedActions": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "suggestions": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Pressed": {
+          "browserName": "aui-suggested-action-pressed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "alt-prefix",
+        "chip",
+        "chip-alternative",
+        "root",
+        "row",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "SurfaceShell": {
+      "props": {
+        "displayMode": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "stateDetail": {
+          "optional": true
+        },
+        "toolName": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ToolInput": {
+          "browserName": "aui-tool-input"
+        },
+        "ToolResult": {
+          "browserName": "aui-tool-result"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Tabs": {
+      "props": {
+        "current": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "tabs": {
+          "optional": false
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {
+        "TabSelected": {
+          "browserName": "aui-tab-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "list",
+        "panel",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "tab"
+      ]
+    },
+    "Tag": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "TaskEditor": {
+      "props": {
+        "board": {
+          "optional": false
+        },
+        "disabled": {
+          "optional": true
+        },
+        "owners": {
+          "optional": false
+        },
+        "selectedTaskId": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-task-editor-change-requested"
+        },
+        "SelectionRequested": {
+          "browserName": "aui-task-editor-selection-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "canvas",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "TaskList": {
+      "props": {
+        "current": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "tasks": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "assignee",
+        "content",
+        "description",
+        "label",
+        "marker",
+        "omission",
+        "progress",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "task",
+        "tasks",
+        "title"
+      ]
+    },
+    "TerminalOutput": {
+      "props": {
+        "firstLine": {
+          "optional": true
+        },
+        "label": {
+          "optional": true
+        },
+        "lines": {
+          "optional": true
+        },
+        "state": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "failure",
+        "line",
+        "line-number",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "viewport"
+      ]
+    },
+    "TextInput": {
+      "props": {
+        "autocomplete": {
+          "optional": true
+        },
+        "describedBy": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "inputId": {
+          "optional": true
+        },
+        "invalid": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "maxlength": {
+          "optional": true
+        },
+        "placeholder": {
+          "optional": true
+        },
+        "readOnly": {
+          "optional": true
+        },
+        "spellcheck": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "type": {
+          "optional": true
+        },
+        "value": {
+          "optional": false
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {
+        "CancelRequested": {
+          "browserName": "aui-input-cancel-requested"
+        },
+        "CommitRequested": {
+          "browserName": "aui-input-commit-requested"
+        },
+        "InputChanged": {
+          "browserName": "aui-input-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "input",
+        "leading",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "trailing"
+      ]
+    },
+    "Textarea": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "error": {
+          "optional": true
+        },
+        "help": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "maxlength": {
+          "optional": true
+        },
+        "placeholder": {
+          "optional": true
+        },
+        "readOnly": {
+          "optional": true
+        },
+        "required": {
+          "optional": true
+        },
+        "resizable": {
+          "optional": true
+        },
+        "rows": {
+          "optional": true
+        },
+        "spellcheck": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-textarea-change-requested"
+        },
+        "InputRequested": {
+          "browserName": "aui-textarea-input-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "control",
+        "error",
+        "help",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Timeline": {
+      "props": {
+        "entries": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "order": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "windowSize": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "actor",
+        "content",
+        "detail",
+        "entries",
+        "entry",
+        "label",
+        "marker",
+        "omission",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "time",
+        "title"
+      ]
+    },
+    "Toast": {
+      "props": {
+        "actionLabel": {
+          "optional": true
+        },
+        "dismissible": {
+          "optional": true
+        },
+        "message": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ActionActivated": {
+          "browserName": "aui-toast-action-activated"
+        },
+        "Dismissed": {
+          "browserName": "aui-toast-dismissed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "dismiss",
+        "mark",
+        "message",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Toggle": {
+      "props": {
+        "checked": {
+          "optional": false
+        },
+        "description": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "offLabel": {
+          "optional": true
+        },
+        "onLabel": {
+          "optional": true
+        },
+        "readOnly": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ToggleChange": {
+          "browserName": "aui-toggle-change"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "description",
+        "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "switch",
+        "thumb",
+        "track"
+      ]
+    },
+    "ToolCallCard": {
+      "props": {
+        "durationMs": {
+          "optional": true
+        },
+        "errorText": {
+          "optional": true
+        },
+        "input": {
+          "optional": true
+        },
+        "output": {
+          "optional": true
+        },
+        "phase": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "summary": {
+          "optional": true
+        },
+        "toolName": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Action": {
+          "browserName": "aui-tool-action"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "error",
+        "headline",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "summary"
+      ]
+    },
+    "Tooltip": {
+      "props": {
+        "placement": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "bubble",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "trigger"
+      ]
+    },
+    "Transcript": {
+      "props": {
+        "entries": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "content",
+        "entries",
+        "entry",
+        "heading",
+        "label",
+        "meta",
+        "omission",
+        "root",
+        "speaker",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "time"
+      ]
+    },
+    "TranscriptViewer": {
+      "props": {
+        "actions": {
+          "optional": true
+        },
+        "currentTime": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "followPlayback": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "query": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "turns": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ActionRequested": {
+          "browserName": "aui-transcript-viewer-action-requested"
+        },
+        "SeekRequested": {
+          "browserName": "aui-transcript-viewer-seek-requested"
+        },
+        "SelectionChanged": {
+          "browserName": "aui-transcript-viewer-selection-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "actions",
+        "clear-selection",
+        "match",
+        "match-count",
+        "match-next",
+        "match-previous",
+        "root",
+        "search",
+        "speaker",
+        "state",
+        "state-action",
+        "state-glyph",
+        "text",
+        "time",
+        "turn",
+        "turns"
+      ]
+    },
+    "TreeView": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "expandedKeys": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "nodes": {
+          "optional": false
+        },
+        "selectedKeys": {
+          "optional": true
+        },
+        "selectionMode": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Expand": {
+          "browserName": "aui-tree-view-expand-changed"
+        },
+        "Select": {
+          "browserName": "aui-tree-view-selection-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "icon",
+        "item",
+        "label",
+        "reason",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "toggle"
+      ]
+    },
+    "UndoReceipt": {
+      "props": {
+        "actionSummary": {
+          "optional": false
+        },
+        "completedAt": {
+          "optional": false
+        },
+        "phase": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "statusCopy": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "actions",
+        "fact",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "summary",
+        "timestamp"
+      ]
+    },
+    "UnreadDot": {
+      "props": {
+        "count": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "UserCard": {
+      "props": {
+        "email": {
+          "optional": true
+        },
+        "imageUrl": {
+          "optional": true
+        },
+        "menuLabel": {
+          "optional": true
+        },
+        "menuOpen": {
+          "optional": true
+        },
+        "name": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "MenuRequested": {
+          "browserName": "aui-user-card-menu-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "avatar",
+        "email",
+        "menu",
+        "name",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "WorkItemCard": {
+      "props": {
+        "actionDisabled": {
+          "optional": true
+        },
+        "actionLabel": {
+          "optional": true
+        },
+        "facts": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "note": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "statusLabel": {
+          "optional": true
+        },
+        "title": {
+          "optional": false
+        },
+        "unavailableFields": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ActionActivated": {
+          "browserName": "aui-work-item-card-action"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "fact",
+        "fact-label",
+        "fact-value",
+        "facts",
+        "header",
+        "label",
+        "note",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "title",
+        "unavailable"
+      ]
+    },
+    "WorkbookBuilder": {
+      "props": {
+        "artifactContext": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "expandable": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "workbook": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-workbook-builder-change-requested"
+        },
+        "Expanded": {
+          "browserName": "aui-workbook-builder-expand-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "canvas",
+        "expand",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Wrap": {
+      "props": {
+        "align": {
+          "optional": true
+        },
+        "gap": {
+          "optional": true
+        },
+        "justify": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    }
+  }
+}

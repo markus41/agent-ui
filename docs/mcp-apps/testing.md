@@ -1,0 +1,65 @@
+# Testing the embedded mode
+
+Every claim on the other pages has a proof. This page names each proof and
+the command that runs it, so a change to the embedded mode can be checked at
+the right level rather than by running everything.
+
+## Unit proofs (`vitest`, part of `pnpm gate`)
+
+| File | Proves |
+|---|---|
+| `packages/mcp-apps/src/protocol.test.ts` | Parsing, cloning and limits: prototype keys, accessors, depth, non-finite numbers, host-context merge. |
+| `packages/mcp-apps/src/bridge.test.ts` | The handshake, timeouts, capability gating per method and modality, app-tool concurrency, generation fencing, teardown in every state. |
+| `packages/mcp-apps/src/json-schema.test.ts` | The keyword subset, rejection of unsupported keywords, `$ref` resolution and cycle rejection. |
+| `packages/mcp-apps/src/server.test.ts` | `createUiResource` and the validators, CSP and `allow` builders, capability helpers. |
+| `packages/mcp-apps/src/sandbox.test.ts` | The two handshake notifications, the relay's forwarding, source authentication, pre-initialize reporting. |
+| `packages/mcp-apps/src/*.fixture.test.ts` | Each recorded host context in `fixtures/mcp-apps/` parses, and a capability matrix runs every gated method against each host. |
+| `packages/core/src/components/surface-shell/host-protocol.test.ts` | The boundary parser returns `null` for every malformed input, including ones that throw while read. |
+| `packages/core/src/components/surface-shell/host-bridge.test.ts` | The single listener, the passive path for legacy hosts, no double delivery. |
+| `packages/core/src/components/surface-shell/embedded/widget-entry.test.ts` | Context application, partial-input coalescing, size reporting, the diagnostics buffer, disposal. |
+| `packages/core/src/components/surface-shell/embedded/bind-structured-content.test.ts` | Binding only to declared properties; no `innerHTML`, no prototype members. |
+| `packages/core/src/components/surface-shell/embedded/build-widget.test.ts` | The document shape, the hash CSP, `</script` escaping. |
+
+Run one file with `pnpm vitest run <path>` after `pnpm build:packages`.
+
+## Guards (`vitest`, part of `pnpm gate`)
+
+| Guard | Proves |
+|---|---|
+| `tools/guards/widget-csp.test.ts` | The real widget entry, bundled, runs under the default CSP with `lit` inlined and no external reference. |
+| `tools/guards/protocol-isolation.test.ts` | Boundary P1: no component or package file outside its permitted site mentions protocol vocabulary. |
+| `tools/guards/adapters.test.ts` | The tokens adapter reads only standardized host variables and carries byte-exact fallbacks. |
+| `tools/guards/state-completeness.test.ts` | `aui-surface-shell` renders all five states. |
+
+## Script tests (`pnpm test:package-cli`, part of `pnpm gate`)
+
+`scripts/build-widgets.test.mts` proves the build assertions on
+[Publishing](publishing.md#the-build) and the manifest shape without a
+browser.
+
+## Built-document smoke (`pnpm smoke:widgets`)
+
+Builds the widgets and loads one from `file://` under the default CSP in
+Chromium:
+
+| Test | Proves |
+|---|---|
+| Manifest points at a real document | `ui://aui/<id>`, the MCP App MIME type, a doctype on disk. |
+| Runs from `file://` with no console errors | The state region renders with `role="status"` under the real policy. |
+| A tool result binds | `structuredContent` reaches the slotted component's properties and never its `innerHTML`. |
+
+It is deliberately not part of the visual suite: it records no baseline, and
+folding it in would make `pnpm visual` depend on the widget build. It is not
+run in CI; run it before a release that changes the embedded mode. An image
+with its own Chromium sets `AUI_CHROMIUM_EXECUTABLE`.
+
+## Visual (`pnpm visual`, CI's visual matrix)
+
+`aui-surface-shell` has visual baselines for every state and variant like
+any other catalog component. Its entry declares a `preview` payload so the
+harness renders real state copy rather than sample strings.
+
+## Related
+
+- [Diagnostics](diagnostics.md) — the runtime signals the tests assert on.
+- [Contributing: gates](../contributing/gates.md) — what runs in CI and in what order.

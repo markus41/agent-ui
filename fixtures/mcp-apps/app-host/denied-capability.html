@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Denied capability fixture</title>
+  </head>
+  <body>
+    <main id="body">Ready to write the corrected expense lines.</main>
+    <script>
+      // Asks for a capability no host in the harness has granted. The host must
+      // hand the request OUT as an event and record the denial; it must not
+      // draw a control that decides, and it must not grant.
+      window.parent.postMessage({ channel: 'aui-app-host', kind: 'ready' }, '*');
+      window.parent.postMessage(
+        {
+          channel: 'aui-app-host',
+          kind: 'capability-request',
+          capability: 'commit-edits-on-grant',
+          requestId: 'fixture-denied-1',
+          reason: 'write the corrected expense lines back',
+        },
+        '*',
+      );
+    </script>
+  </body>
+</html>

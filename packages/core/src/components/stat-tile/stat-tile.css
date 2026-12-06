@@ -1,0 +1,161 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  font-family: var(--aui-font-sans, system-ui);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.tile {
+  /* The containing block for the arrival states' overlay (`.state-keep` in
+     state-styles.css); this element does not reflect `state` to its host, so
+     the shared `:host([state])` rule cannot do it. */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-4, 16px) var(--aui-space-5, 24px) var(--aui-space-5, 24px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  /* The resting rung of the elevation ladder: sm = a surface sitting ON the
+     page, md = a layer floating over it, lg = a top-layer overlay. Every rung
+     is two stops after U1 -- a contact shadow of 3px or less under a wide
+     ambient one -- so this reads as a lifted edge rather than as haze. */
+  box-shadow: var(--aui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
+  block-size: 100%;
+  box-sizing: border-box;
+  transition: border-color var(--aui-dur-base, 220ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.label {
+  font-size: var(--aui-fs-body, 16px);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-text-soft, #b9c5d2);
+  overflow-wrap: anywhere;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px);
+  flex-wrap: wrap;
+}
+
+/* The hero number: the one thing a person reads from across the room. */
+.value {
+  font-size: var(--aui-fs-display, 40px);
+  font-weight: var(--aui-weight-strong, 650);
+  letter-spacing: var(--aui-tracking-tight, -0.02em);
+  line-height: var(--aui-leading-tight, 1.2);
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.unit {
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text-soft, #b9c5d2);
+  overflow-wrap: anywhere;
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  font-variant-numeric: tabular-nums;
+  color: var(--aui-text-soft, #b9c5d2);
+  border-radius: var(--aui-radius-sm, 4px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.delta[data-tone='success'] {
+  color: var(--aui-color-success, #48c78e);
+}
+
+.delta[data-tone='danger'] {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+@container (max-width: 20rem) {
+  .tile {
+    padding-inline: var(--aui-space-4, 16px);
+  }
+
+  .value {
+    font-size: var(--aui-fs-title, 20px);
+  }
+}
+
+/* The delta is read by a sighted person as arrow + number; a screen reader
+   gets "up 4.2%" instead of a glyph it would announce as punctuation. */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.caption {
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-muted, #7f91a5);
+  overflow-wrap: anywhere;
+}
+
+.spark {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--aui-space-6, 32px);
+  overflow: visible;
+}
+
+.spark-line {
+  fill: none;
+  stroke: var(--aui-series-1, #3987e5);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spark-fill {
+  fill: var(--aui-series-1, #3987e5);
+  opacity: 0.14;
+  stroke: none;
+}
+
+/* The last point is the one that matters — it is where the number came from.
+
+   Drawn as the round CAP of a zero-length subpath rather than as a <circle>:
+   the SVG stretches x and y by different factors, so a circle came out an
+   ellipse, while a non-scaling stroke's cap is generated in screen space and
+   stays round. Two stacked paths, because one element cannot carry both the
+   halo and the dot: the halo is the wider stroke underneath, which is what
+   keeps the marker legible where it lands on top of its own line. */
+.spark-end-halo {
+  fill: none;
+  stroke: var(--aui-surface-raised, #0b1521);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.spark-end {
+  fill: none;
+  stroke: var(--aui-series-1, #3987e5);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.state[hidden],
+.body[hidden] {
+  display: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+}

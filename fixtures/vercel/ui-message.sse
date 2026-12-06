@@ -1,0 +1,25 @@
+data: {"type":"start","messageId":"review"}
+
+data: {"type":"reasoning-start","id":"outline"}
+
+data: {"type":"reasoning-delta","id":"outline","delta":"Checking the open review before proposing a change."}
+
+data: {"type":"reasoning-end","id":"outline"}
+
+data: {"type":"tool-input-available","toolCallId":"lookup","toolName":"Read review","input":{"id":"review-42"}}
+
+data: {"type":"tool-output-available","toolCallId":"lookup","output":{"status":"open"}}
+
+data: {"type":"text-start","id":"answer"}
+
+data: {"type":"text-delta","id":"answer","delta":"Review 42 is open. I can archive it after you approve."}
+
+data: {"type":"text-end","id":"answer"}
+
+data: {"type":"tool-input-available","toolCallId":"archive","toolName":"Archive review","input":{"id":"review-42"}}
+
+data: {"type":"tool-approval-request","toolCallId":"archive","approvalId":"approval-42","reason":"Archiving removes it from the active queue."}
+
+data: {"type":"finish"}
+
+data: [DONE]

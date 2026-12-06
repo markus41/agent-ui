@@ -1,0 +1,73 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+}
+
+.label {
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+/* The asterisk is decoration, not information: it is aria-hidden and the fact
+   it stands for reaches assistive technology as aria-required ON THE PROJECTED
+   CONTROL, where a person actually meets it. A visual marker that is the only
+   carrier of "you must answer this" is unreadable to anyone who never sees it. */
+.required {
+  margin-inline-start: var(--aui-space-1, 4px);
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.hint {
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+/* The error is the one line here that is allowed to shout. It keeps full
+   weight as well as the danger colour, because colour alone would leave a
+   reader who cannot see it with a hint and an error that look identical. */
+.error {
+  margin: 0;
+  color: var(--aui-color-danger, #ea8270);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.label[hidden],
+.required[hidden],
+.hint[hidden],
+.error[hidden] {
+  display: none;
+}
+
+/* The loading silhouette, sized to the layout it stands in for. Left at the
+   shared defaults it draws a full-width label and a 64px panel, neither of
+   which is the shape of a label above one control — and a placeholder only
+   earns its place if it is the size of the thing it replaces. */
+.state-skeleton .sk-line {
+  inline-size: 40%;
+}
+
+/* The measurement field.css used to have to guess — the slot holds a control
+   Field never sizes, so the block used to be pinned to the default
+   single-line control height regardless of what actually filled the slot.
+   `reservesReadyBox` (below, in field.ts) replaces the guess with the real
+   thing: the loading silhouette is laid OVER the real `renderReady()` output
+   (`docs/components/states.md`, "Reserved size"), slot included, so the
+   block is exactly as tall as whatever control the host projected, at every
+   size. The label line (and the hint line, when this field has one) keeps
+   its own thickness instead of splitting the box evenly with the control
+   placeholder; the last line takes what is left. Written at the shared keep
+   rule's specificity, later in the cascade, so it wins where that rule would
+   otherwise stretch every line the same amount. */
+.state-keep > .state[data-kind='loading'] .sk-line:not(:last-child) {
+  flex: none;
+  block-size: var(--aui-space-3, 12px);
+}

@@ -1,0 +1,123 @@
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--aui-surface-base);
+  color: var(--aui-text);
+  font: var(--aui-fs-body)/1.55 var(--aui-font-sans);
+}
+::selection { background: var(--aui-color-primary); color: var(--aui-color-on-primary); }
+:focus-visible { outline: var(--aui-focus-width) solid var(--aui-focus-ring); outline-offset: var(--aui-focus-offset); }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { letter-spacing: var(--aui-tracking-tight); line-height: var(--aui-leading-tight); }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+h2 { font-size: var(--aui-fs-title-lg); }
+h3 { font-size: var(--aui-fs-title); }
+a { color: inherit; text-underline-offset: .25em; }
+button, select, textarea { font: inherit; color: inherit; }
+button, select, textarea {
+  min-block-size: 44px;
+  background: var(--aui-surface-base);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  padding: var(--aui-space-2) var(--aui-space-3);
+}
+button, select, summary { cursor: pointer; }
+button:hover:not([aria-disabled='true']), select:hover, textarea:hover { border-color: var(--aui-text-soft); }
+.shell { max-inline-size: 72rem; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
+.chrome { border-block-end: 1px solid var(--aui-line-subtle); }
+.chrome .shell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aui-space-3);
+  min-block-size: 60px;
+}
+.chrome span { color: var(--aui-text-soft); font-size: var(--aui-fs-caption); }
+main { padding-block: clamp(24px, 5vw, 52px); }
+.page-heading { margin-block-end: var(--aui-space-5); }
+.page-heading p { max-inline-size: 62ch; color: var(--aui-text-soft); margin-block-start: var(--aui-space-2); }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.72fr);
+  align-items: start;
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface-raised);
+}
+#bank-panel { min-inline-size: 0; padding: var(--aui-space-4); }
+.bank-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--aui-space-2); }
+.bank-header label, .edit-field label { font-weight: var(--aui-weight-strong); }
+.question-list { list-style: none; padding: 0; margin-block-start: var(--aui-space-3); }
+.question-list li + li { border-block-start: 1px solid var(--aui-line-subtle); }
+.question-row {
+  display: grid;
+  gap: var(--aui-space-2);
+  inline-size: 100%;
+  padding: var(--aui-space-3);
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.question-row[aria-current='true'] { background: var(--aui-surface-base); border-color: var(--aui-text-soft); }
+.row-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--aui-space-1) var(--aui-space-2); }
+.row-meta > span { font-size: var(--aui-fs-caption); color: var(--aui-text-soft); }
+.row-prompt { font-weight: var(--aui-weight-strong); }
+.bank-empty { margin-block-start: var(--aui-space-3); }
+#question-editor { min-inline-size: 0; padding: clamp(16px, 3vw, 32px); border-inline-start: 1px solid var(--aui-line-subtle); }
+.back-button { display: none; }
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--aui-space-2); }
+.editor-heading p { color: var(--aui-text-soft); margin-block: var(--aui-space-2) var(--aui-space-4); max-inline-size: 65ch; }
+#question-editor form, .edit-field { display: grid; gap: var(--aui-space-3); }
+.edit-field { gap: var(--aui-space-1); }
+textarea { display: block; inline-size: 100%; min-inline-size: 0; resize: vertical; caret-color: var(--aui-text); }
+aui-source-chips::part(chip) { min-block-size: 44px; }
+.save-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--aui-space-2) var(--aui-space-3); }
+.primary { background: var(--aui-color-primary); color: var(--aui-color-on-primary); border-color: transparent; }
+.primary[aria-disabled='true'] { background: var(--aui-surface-base); color: var(--aui-text-soft); border-color: var(--aui-line-subtle); cursor: default; }
+.save-message { font-size: var(--aui-fs-caption); color: var(--aui-text-soft); }
+.save-message[data-failed='true'] { color: var(--aui-color-warning); }
+.session-note { margin-block-start: var(--aui-space-4); font-size: var(--aui-fs-caption); }
+.session-note, .scenario { color: var(--aui-text-soft); }
+.scenario summary { min-block-size: 44px; inline-size: fit-content; padding-block: var(--aui-space-2); }
+.scenario label { display: flex; align-items: center; gap: var(--aui-space-2); min-block-size: 44px; }
+.scenario input { accent-color: var(--aui-color-primary); }
+#source-excerpt {
+  margin: 0 0 0 auto;
+  inline-size: min(100%, 34rem);
+  max-inline-size: 100%;
+  block-size: 100%;
+  max-block-size: 100%;
+  background: var(--aui-surface-raised);
+  color: var(--aui-text);
+  border: 0;
+  border-inline-start: 1px solid var(--aui-line-subtle);
+  padding: clamp(16px, 4vw, 32px);
+  overflow: auto;
+}
+#source-excerpt::backdrop { background: color-mix(in srgb, var(--aui-surface-base) 75%, transparent); }
+.source-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--aui-space-3); }
+#source-body { border-block-start: 1px solid var(--aui-line-subtle); padding-block-start: var(--aui-space-4); margin-block-start: var(--aui-space-4); }
+.source-section { color: var(--aui-text-soft); }
+blockquote {
+  padding: var(--aui-space-3) var(--aui-space-4);
+  margin: var(--aui-space-3) 0;
+  background: var(--aui-surface-base);
+  border-radius: var(--aui-radius-sm);
+  font-size: var(--aui-fs-title);
+}
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+@media (max-width: 720px) {
+  .workspace { display: block; }
+  #question-editor { border-inline-start: 0; }
+  body[data-question-view='bank'] #question-editor,
+  body[data-question-view='editor'] #bank-panel { display: none; }
+  .back-button { display: inline-block; margin-block-end: var(--aui-space-3); }
+}

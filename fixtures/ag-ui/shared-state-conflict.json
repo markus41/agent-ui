@@ -1,0 +1,113 @@
+{
+  "$comment": "Wave-1 scenario 'shared-state conflict' (2026-09-02-agent-workbench-lanes.md, L5). Distinct from the pre-existing state-delta-out-of-order.json: that fixture's single delta is stale from the start, while this one shows TWO writers racing — the first STATE_DELTA's optimistic-concurrency test op succeeds and advances the revision, and the second writer's delta, built against the same pre-write revision, then fails its own test op against the now-advanced state. json-patch.ts applies each delta atomically (packages/ag-ui/src/json-patch.ts's applyJsonPatch), so the rejected second delta leaves the document exactly as the first writer left it. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "shared-state-conflict",
+  "description": "Two STATE_DELTA patches race against the same revision; the first wins and the second's stale revision test is rejected whole, leaving the document at the first writer's value.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-doc",
+      "runId": "run-state-conflict",
+      "timestamp": 1
+    },
+    {
+      "type": "STATE_SNAPSHOT",
+      "snapshot": {
+        "revision": 5,
+        "document": {
+          "title": "Q3 Plan",
+          "wordCount": 200
+        }
+      }
+    },
+    {
+      "type": "STATE_DELTA",
+      "delta": [
+        {
+          "op": "test",
+          "path": "/revision",
+          "value": 5
+        },
+        {
+          "op": "replace",
+          "path": "/document/wordCount",
+          "value": 210
+        },
+        {
+          "op": "replace",
+          "path": "/revision",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "type": "STATE_DELTA",
+      "delta": [
+        {
+          "op": "test",
+          "path": "/revision",
+          "value": 5
+        },
+        {
+          "op": "replace",
+          "path": "/document/wordCount",
+          "value": 225
+        },
+        {
+          "op": "replace",
+          "path": "/revision",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-doc",
+      "runId": "run-state-conflict",
+      "timestamp": 5,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "state": {
+      "revision": 6,
+      "document": {
+        "title": "Q3 Plan",
+        "wordCount": 210
+      }
+    },
+    "messages": [],
+    "toolCalls": [],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [
+      {
+        "code": "invalid-patch",
+        "message": "Test operation failed at \"/revision\".",
+        "path": [
+          0,
+          "/revision"
+        ],
+        "eventType": "STATE_DELTA"
+      }
+    ],
+    "usage": [],
+    "eventCount": 5,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-doc",
+    "runId": "run-state-conflict",
+    "startedAt": 1,
+    "finishedAt": 5
+  }
+}

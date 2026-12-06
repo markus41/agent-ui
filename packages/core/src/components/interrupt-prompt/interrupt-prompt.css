@@ -1,0 +1,225 @@
+:host {
+  display: block;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.root {
+  position: relative;
+  overflow: hidden;
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  box-shadow: var(--aui-shadow-md, 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 34px rgba(0, 0, 0, 0.36));
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-5, 24px);
+  border-block-end: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.eyebrow {
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+  letter-spacing: var(--aui-tracking-wide, 0.08em);
+  text-transform: uppercase;
+}
+
+.question {
+  margin: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-size: var(--aui-fs-title, 20px);
+  line-height: var(--aui-leading-snug, 1.3);
+  overflow-wrap: anywhere;
+}
+
+.context {
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  line-height: var(--aui-leading-relaxed, 1.6);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.state-notice {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--aui-space-3, 12px);
+  inset-inline-end: var(--aui-space-3, 12px);
+  max-inline-size: 45%;
+  padding: var(--aui-space-2, 8px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.choices {
+  display: grid;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-4, 16px) var(--aui-space-5, 24px);
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: var(--aui-space-5, 24px) minmax(0, 1fr);
+  gap: var(--aui-space-3, 12px);
+  align-items: center;
+  inline-size: 100%;
+  padding: var(--aui-space-3, 12px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: transparent;
+  color: var(--aui-text, #f7f9fc);
+  font: inherit;
+  text-align: start;
+  cursor: var(--aui-cursor-button, pointer);
+  transition:
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.choice:hover:not(:disabled) {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.choice[aria-checked='true'] {
+  border-color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+.indicator {
+  box-sizing: border-box;
+  display: inline-flex;
+  inline-size: var(--aui-space-5, 24px);
+  block-size: var(--aui-space-5, 24px);
+  border: var(--aui-border-width-thin, 2px) solid var(--aui-text-muted, #7f91a5);
+  border-radius: var(--aui-radius-lg, 14px);
+}
+
+.choice[aria-checked='true'] .indicator {
+  border: calc(var(--aui-border-width-thin, 2px) * 3) solid var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+}
+
+.choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+}
+
+.choice-label {
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.choice-description {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  overflow-wrap: anywhere;
+}
+
+.free-text {
+  padding: 0 var(--aui-space-5, 24px) var(--aui-space-4, 16px);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-4, 16px) var(--aui-space-5, 24px);
+  border-block-start: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.actions button {
+  min-block-size: var(--aui-space-6, 32px);
+  padding: var(--aui-space-2, 8px) var(--aui-space-4, 16px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  font: inherit;
+  font-weight: var(--aui-weight-strong, 650);
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+.cancel {
+  background: transparent;
+  color: var(--aui-text, #f7f9fc);
+}
+
+.submit {
+  border-color: transparent;
+  background: var(--aui-color-primary, #3dd6d0);
+  color: var(--aui-color-on-primary, #000000);
+}
+
+button:disabled {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (max-width: 480px) {
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions button {
+    inline-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.choice:not(:disabled):active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .choice:not(:disabled):active {
+    transform: none;
+  }
+}
+
+.response-status { margin: 0; padding: 0 var(--aui-space-5, 24px) var(--aui-space-3, 12px); color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); line-height: var(--aui-leading-relaxed, 1.6); overflow-wrap: anywhere; }

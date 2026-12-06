@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+.root {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px) var(--aui-space-4, 16px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+}
+legend {
+  padding-inline: var(--aui-space-2, 8px);
+  font-weight: var(--aui-weight-strong, 650);
+}
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--aui-space-3, 12px);
+}
+label { display: grid; gap: var(--aui-space-1, 4px); min-inline-size: 0; }
+input, select, button {
+  box-sizing: border-box;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--aui-surface-base, #060b14);
+  border: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-sm, 4px);
+  padding: var(--aui-space-2, 8px);
+}
+input, select { inline-size: 100%; }
+button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+input[aria-invalid='true'] { border-color: var(--aui-color-danger, #ea8270); }
+.fold, .result { margin-block-start: var(--aui-space-4, 16px); }
+.fold p, .result p { margin: 0; }
+.options { display: flex; flex-wrap: wrap; gap: var(--aui-space-2, 8px); margin-block-start: var(--aui-space-2, 8px); }
+button[aria-pressed='true'] {
+  color: var(--aui-color-on-primary, #000000);
+  background: var(--aui-color-primary, #3dd6d0);
+  border-color: var(--aui-color-primary, #3dd6d0);
+}
+.resolved {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--aui-space-3, 12px);
+  margin: 0;
+  border-block-start: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  padding-block-start: var(--aui-space-3, 12px);
+}
+.resolved dt { color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); }
+.resolved dd { margin-inline-start: 0; overflow-wrap: anywhere; }

@@ -1,0 +1,68 @@
+{
+  "name": "unknown-component-text-fallback",
+  "layer": "runtime",
+  "description": "onUnknownComponent is opted into 'text-fallback': a reference to an unregistered component is substituted with the catalog's own HonestState entry rather than rejecting the whole message, and the substitution names what it stood in for.",
+  "runtimeOptions": {
+    "onUnknownComponent": "text-fallback"
+  },
+  "messages": [
+    {
+      "version": "v0.9",
+      "createSurface": {
+        "surfaceId": "surface",
+        "catalogId": "aui://agent-ui/v1"
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "surface",
+        "components": [
+          {
+            "id": "root",
+            "component": "MysteryWidget"
+          }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "revision": 2,
+    "surfaces": [
+      {
+        "id": "surface",
+        "version": "v0.9",
+        "catalog": "aui://agent-ui/v1",
+        "sendData": false,
+        "data": {},
+        "nodes": [
+          {
+            "id": "root",
+            "type": "HonestState",
+            "fallbackFor": "MysteryWidget",
+            "props": {
+              "label": "Unsupported component: MysteryWidget",
+              "state": "ready",
+              "status": "unavailable",
+              "unavailableCopy": "The payload asked for a component named \"MysteryWidget\", which this catalog does not register. It carried no text to show instead."
+            },
+            "slots": {}
+          }
+        ],
+        "errors": [
+          {
+            "code": "INVALID_COMPONENT",
+            "message": "component MysteryWidget is not registered; a text fallback was rendered instead",
+            "path": "/components/root/component",
+            "surfaceId": "surface",
+            "componentId": "root"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedResults": [
+    true,
+    true
+  ]
+}

@@ -1,0 +1,126 @@
+/* ---------------------------------------------------------------------------
+   Box — the surface primitive.
+
+   Stack and Grid arrange and paint nothing; Box paints and arranges nothing.
+   Keeping the two apart is what stops either becoming the component that does
+   everything and has to be configured for every use.
+
+   Values are set directly rather than through an intermediate custom property;
+   see stack.css for why.
+--------------------------------------------------------------------------- */
+
+:host {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* The arrival states lay the silhouette and the live indicator OVER the box
+   the children will occupy (`.state-keep` in state-styles.css), so neither
+   adds height. Absolute positioning needs a containing block, and the host is
+   it -- scoped to the two states so nothing else about this element's
+   positioning changes. */
+:host([state='loading']),
+:host([state='streaming']) {
+  position: relative;
+}
+
+/* A box with no children yet is close to its own padding, not the shared
+   skeleton's generic two-space-step block; this loads after `stateStyles` in
+   `static styles`, so it wins the tie on cascade order (both are a single
+   class selector) without needing to touch the shared primitive. */
+.sk-block {
+  block-size: var(--aui-space-6, 32px);
+}
+
+.root {
+  padding: var(--aui-space-4, 16px);
+  border-radius: var(--aui-radius-md, 10px);
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: 100%;
+  box-sizing: border-box;
+}
+
+/* See stack.css. */
+slot {
+  display: contents;
+}
+
+/* A wide replaced element or unbroken generated value must not enlarge a
+   narrow embedded host. */
+.root ::slotted(*) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+/* --- padding ------------------------------------------------------------- */
+
+:host([pad='none']) .root {
+  padding: 0;
+}
+:host([pad='1']) .root {
+  padding: var(--aui-space-1, 4px);
+}
+:host([pad='2']) .root {
+  padding: var(--aui-space-2, 8px);
+}
+:host([pad='3']) .root {
+  padding: var(--aui-space-3, 12px);
+}
+:host([pad='4']) .root {
+  padding: var(--aui-space-4, 16px);
+}
+:host([pad='5']) .root {
+  padding: var(--aui-space-5, 24px);
+}
+:host([pad='6']) .root {
+  padding: var(--aui-space-6, 32px);
+}
+
+/* --- surface -------------------------------------------------------------
+   Named for the ROLE the surface plays, never the colour it happens to be, so
+   a theme moves every one of them at once. */
+
+:host([surface='none']) .root {
+  background: transparent;
+}
+:host([surface='base']) .root {
+  background: var(--aui-surface-base, #060b14);
+}
+:host([surface='raised']) .root {
+  background: var(--aui-surface-raised, #0b1521);
+}
+:host([surface='soft']) .root {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+:host([surface='strong']) .root {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+/* --- border -------------------------------------------------------------- */
+
+:host([bordered]) .root {
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+/* --- radius -------------------------------------------------------------- */
+
+:host([radius='none']) .root {
+  border-radius: 0;
+}
+:host([radius='sm']) .root {
+  border-radius: var(--aui-radius-sm, 4px);
+}
+:host([radius='md']) .root {
+  border-radius: var(--aui-radius-md, 10px);
+}
+:host([radius='lg']) .root {
+  border-radius: var(--aui-radius-lg, 14px);
+}

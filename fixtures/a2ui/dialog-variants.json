@@ -1,0 +1,89 @@
+{
+  "name": "dialog-variants",
+  "layer": "runtime",
+  "description": "A model-selectable Dialog accepts bounded alert and anchored contracts without gaining executable content or control over the host-owned open state.",
+  "messages": [
+    {
+      "version": "v0.9",
+      "createSurface": {
+        "surfaceId": "dialog-surface",
+        "catalogId": "aui://agent-ui/v1"
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "dialog-surface",
+        "components": [
+          {
+            "id": "root",
+            "component": "Dialog",
+            "open": true,
+            "heading": "Delete this project?",
+            "description": "This action cannot be undone.",
+            "variant": "alert",
+            "panelId": "delete-panel",
+            "initialFocusId": "keep-project",
+            "dismissible": true,
+            "state": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "dialog-surface",
+        "components": [
+          {
+            "id": "root",
+            "component": "Dialog",
+            "open": true,
+            "heading": "Account settings",
+            "variant": "anchored",
+            "placement": "bottom",
+            "panelId": "account-panel",
+            "labelledBy": "account-trigger",
+            "dismissible": true,
+            "state": "ready"
+          }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "revision": 3,
+    "surfaces": [
+      {
+        "id": "dialog-surface",
+        "version": "v0.9",
+        "catalog": "aui://agent-ui/v1",
+        "sendData": false,
+        "data": {},
+        "nodes": [
+          {
+            "id": "root",
+            "type": "Dialog",
+            "props": {
+              "dismissible": true,
+              "heading": "Account settings",
+              "labelledBy": "account-trigger",
+              "open": true,
+              "panelId": "account-panel",
+              "placement": "bottom",
+              "state": "ready",
+              "variant": "anchored"
+            },
+            "slots": {}
+          }
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "expectedResults": [
+    true,
+    true,
+    true
+  ]
+}

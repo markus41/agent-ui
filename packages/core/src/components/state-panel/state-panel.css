@@ -1,0 +1,259 @@
+:host {
+  display: block;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-4, 16px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-2, 8px);
+}
+
+.label-text {
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+/* The arrival notice must occupy NO MORE of the label row than the label
+   itself, or `loading` and `streaming` push every sibling below this panel
+   down the page at the exact moment the record is being read
+   (tools/visual/geometry-stability.spec.ts). Three things hold that:
+
+   - `flex: none` + `min-inline-size: 0` + `max-inline-size: 50%`: `.label`
+     is `flex-wrap: wrap`, so a notice allowed to claim its full intrinsic
+     width wraps onto a second line at narrow container widths and adds a
+     whole row.
+   - `.notice-title`'s single-line ellipsis below: the notice titles differ in
+     length per state ("Loading the shared state" vs "The shared state is
+     still changing"), and a wrapping title grows the row by a line even when
+     the notice itself stays on the label's line. The full copy is never lost
+     -- the notice carries title AND detail in its `aria-label`, which is what
+     a screen reader reads.
+   - the `:not(.state-notice)` on the state BLOCK rule further down. Both
+     selectors are one class, so the later `.state` won on source order and
+     handed this inline notice the block's `display: flex` and
+     `padding: var(--aui-space-5, 24px) 0` -- 48px of vertical padding on a 17px
+     caption, measured as the panel growing 402px -> 447px in both arrival
+     states. Same guard `transcript.css` already carries. */
+.state-notice {
+  display: inline-flex;
+  flex: none;
+  min-inline-size: 0;
+  max-inline-size: 50%;
+  gap: var(--aui-space-1, 4px);
+  padding: 0;
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.notice-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state-notice[data-kind='offline'] {
+  color: var(--aui-color-warning-text, #f2b544);
+}
+
+.conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aui-space-1, 4px);
+  margin: 0;
+  padding: var(--aui-space-2, 8px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-color-danger, #ea8270);
+  border-radius: var(--aui-radius-sm, 4px);
+  color: var(--aui-color-danger, #ea8270);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.conflict-word {
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.fields {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+/* `thead th`, not `th`: each row's first cell is a `th[scope=row]`, and a bare
+   `.fields th` (0,1,1) outranks `.path` (0,1,0) — which would paint every row
+   header in the COLUMN header's muted colour and, worse, give it the strong
+   divider while the cells beside it keep the subtle one, so each row's rule
+   changed weight halfway across the table. No guard sees it: axe reads a
+   legitimate text token and the unit tests assert text, not cascade. */
+.fields thead th {
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  border-block-end: var(--aui-border-width-hairline, 1px) solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  text-align: start;
+}
+
+.field td,
+.field th {
+  padding: var(--aui-space-2, 8px);
+  border-block-end: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
+  /* A row header is a label, not a heading: undo the UA's bold and centring
+     rather than leaving the first column shouting. */
+  text-align: start;
+  font-weight: var(--aui-weight-regular, 400);
+}
+
+.field:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  /* Inward, not outward: a table row's outline is clipped by the surrounding
+     cells in every engine, so a positive offset draws a focus ring nobody
+     sees. The magnitude is still the token's. */
+  outline-offset: calc(var(--aui-focus-offset, 2px) * -1);
+}
+
+.path {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-family: var(--aui-font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}
+
+.change-cell {
+  white-space: nowrap;
+}
+
+.change {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aui-space-1, 4px);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.mark {
+  display: inline-block;
+  min-inline-size: 1em;
+  font-weight: var(--aui-weight-strong, 650);
+  text-align: center;
+}
+
+.field[data-change='added'] .change {
+  color: var(--aui-color-success, #48c78e);
+}
+
+.field[data-change='changed'] .change {
+  color: var(--aui-color-info, #9c91ff);
+}
+
+.field[data-change='removed'] .change {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.field[data-conflict] .row-conflict {
+  color: var(--aui-color-danger, #ea8270);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.history-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  padding: var(--aui-space-1, 4px) 0;
+  border: none;
+  background: none;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  cursor: pointer;
+}
+
+.history-trigger:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.change-path {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-family: var(--aui-font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
+  overflow-wrap: anywhere;
+}
+
+.change-time,
+.change-summary {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+/* The designed state BLOCK only -- never the inline arrival notice, which
+   carries `.state` too. See the note on `.state-notice` above. */
+.state:not(.state-notice) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-5, 24px) 0;
+}
+
+.state-title {
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.state-detail {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.state-action {
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.state[data-kind='error'] .state-title {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

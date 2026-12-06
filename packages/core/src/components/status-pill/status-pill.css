@@ -1,0 +1,57 @@
+:host {
+  display: inline-block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* The neutral look, written WITHOUT the palette roles on purpose.
+   `neutral` is the absence of a palette, not a palette named "neutral", so the
+   host carries no [data-palette] for it — and if these rules read
+   --aui-palette-* they would quietly pick up whatever palette an ancestor
+   had set and render a neutral pill in someone else's colour. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-3, 12px);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+/* All five colourways, authored once. The host reflects its tone as
+   [data-palette], the token layer repoints the eight palette roles for that
+   subtree, and this component never learns which colour it was handed. */
+:host([data-palette]) .pill {
+  border-color: var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+  background: var(--aui-palette-muted, rgba(255, 255, 255, 0.08));
+  color: var(--aui-text, #f7f9fc);
+}
+
+:host([data-palette]) .mark {
+  color: var(--aui-palette-fg, #b9c5d2);
+}
+
+/* The glyph differs per tone, so the pills stay distinguishable in greyscale,
+   under every form of colour blindness, and in a screenshot printed in black
+   and white. It is aria-hidden because the WORD beside it already says it. */
+.mark {
+  flex: none;
+  line-height: var(--aui-leading-tight, 1.2);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.label {
+  white-space: nowrap;
+}
+
+/* The loading silhouette is laid over the real pill (`reservesReadyBox`), so
+   it is the pill's size already; the pill's radius makes it the pill's shape. */
+.sk-line {
+  border-radius: var(--aui-radius-lg, 14px);
+}

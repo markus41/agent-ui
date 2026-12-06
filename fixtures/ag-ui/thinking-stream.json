@@ -1,0 +1,73 @@
+{
+  "name": "thinking-stream",
+  "description": "The deprecated thinking vocabulary. Every frame is rewritten onto the reasoning model before reduction, so this snapshot equals its reasoning twin except for shimmedThinkingEventCount.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-reasoning",
+      "runId": "run-reasoning",
+      "timestamp": 1
+    },
+    {
+      "type": "THINKING_START",
+      "title": "Planning"
+    },
+    {
+      "type": "THINKING_TEXT_MESSAGE_START"
+    },
+    {
+      "type": "THINKING_TEXT_MESSAGE_CONTENT",
+      "delta": "Checking "
+    },
+    {
+      "type": "THINKING_TEXT_MESSAGE_CONTENT",
+      "delta": "the balance."
+    },
+    {
+      "type": "THINKING_TEXT_MESSAGE_END"
+    },
+    {
+      "type": "THINKING_END"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-reasoning",
+      "runId": "run-reasoning",
+      "timestamp": 7,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "twin": "reasoning-stream",
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "messages": [],
+    "toolCalls": [],
+    "activities": [],
+    "reasoning": [
+      {
+        "id": "legacy-thinking:run-reasoning",
+        "summary": "Checking the balance.",
+        "status": "complete"
+      }
+    ],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 8,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 5,
+    "threadId": "thread-reasoning",
+    "runId": "run-reasoning",
+    "startedAt": 1,
+    "finishedAt": 7
+  }
+}

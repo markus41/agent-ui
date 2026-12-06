@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compose a shift handoff · Agent UI Kit</title>
+  <script src="../assets/example-theme.js"></script>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./recipes.css">
+  <script type="module" src="./recipe.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="chrome"><nav class="shell" aria-label="Example navigation"><a href="../../index.html">Agent UI Kit</a><a href="../recipes/">Working examples</a></nav></header>
+  <main class="shell" id="content" tabindex="-1">
+    <h1>Compose a shift handoff</h1>
+    <p class="lead">See who handled the dock check, then prepare a handoff with a suggested prompt, an attachment, or a mention. This example uses fictional data and keeps it in the browser.</p>
+    <div class="handoff-layout">
+      <section class="handoff-main" aria-labelledby="handoff-heading">
+        <h2 id="handoff-heading">West dock conversation</h2>
+        <aui-transcript label="West dock messages"></aui-transcript>
+        <form class="handoff-draft" aria-labelledby="draft-heading">
+          <h2 id="draft-heading">Your handoff</h2>
+          <aui-rich-composer label="Handoff draft" max-visible-length="1200"></aui-rich-composer>
+          <div class="handoff-actions">
+            <button id="handoff-picker" type="button" aria-keyshortcuts="Control+/ Meta+/">Insert command or mention</button>
+            <button class="primary" type="submit">Send sample</button>
+          </div>
+          <p class="muted" id="handoff-status" role="status"></p>
+        </form>
+      </section>
+      <aside class="handoff-support" aria-label="Tools for your handoff">
+        <section aria-labelledby="suggestions-heading">
+          <h2 id="suggestions-heading">Suggested prompts</h2>
+          <div class="handoff-context">
+            <label for="handoff-area">Work area</label>
+            <select id="handoff-area"><option value="west dock">West dock</option><option value="north gate">North gate</option></select>
+          </div>
+          <aui-quick-prompt-chips max="2"></aui-quick-prompt-chips>
+          <div id="handoff-prompt"></div>
+        </section>
+        <section aria-labelledby="attachments-heading">
+          <h2 id="attachments-heading">Attachment</h2>
+          <aui-file-upload label="Choose an attachment" help="PDF or plain text, up to 2 MB."></aui-file-upload>
+          <div class="handoff-actions">
+            <button type="button" id="handoff-sample">Inspect sample file</button>
+            <button type="button" id="handoff-rejected">Try rejected file</button>
+          </div>
+          <div id="handoff-attachment"></div>
+          <p id="handoff-attachment-status" class="sr-only" role="status"></p>
+        </section>
+      </aside>
+    </div>
+    <aui-command-palette label="Insert into handoff" placeholder="Find people, commands, surfaces, or files"></aui-command-palette>
+  </main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+:host {
+  display: inline-flex;
+  max-inline-size: 100%;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+/* The pill shape every badge shares. As with Button, nothing here decides
+   colour — the three variant rules below resolve to --aui-palette-* roles,
+   and the tone attribute re-points those roles for the whole subtree. */
+.root {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  max-inline-size: 100%;
+  min-block-size: var(--aui-space-5, 24px);
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-2, 8px);
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-tight, 1.2);
+  border-style: solid;
+  border-width: var(--aui-border-width-hairline, 1px);
+  border-color: transparent;
+  border-radius: var(--aui-radius-lg, 14px);
+}
+
+.label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   The recipe layer — variant.
+
+   Three weights of the same badge, each written once against the palette
+   roles. This is why status-pill, callout and alert are not three separate
+   components: they were three colourways and two border treatments.
+   --------------------------------------------------------------------------- */
+:host([variant='solid']) .root {
+  background: var(--aui-palette-solid, #7f91a5);
+  color: var(--aui-palette-contrast, #060b14);
+  border-color: transparent;
+}
+
+:host([variant='subtle']) .root {
+  background: var(--aui-palette-subtle, rgba(255, 255, 255, 0.04));
+  color: var(--aui-palette-fg, #b9c5d2);
+  border-color: transparent;
+}
+
+/* Outline carries the tone entirely in a hairline, so it stays legible on a
+   surface that already has a fill of its own. */
+:host([variant='outline']) .root {
+  background: transparent;
+  color: var(--aui-palette-fg, #b9c5d2);
+  border-color: var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+}
+
+/* The loading silhouette is laid over the real pill (`reservesReadyBox`), so
+   it is the pill's size already; the pill's radius makes it the pill's shape. */
+.sk-line {
+  border-radius: var(--aui-radius-lg, 14px);
+}
+
+/* A badge is not focusable, but a host may wrap one in something that is, and
+   ::part(root) is a legitimate place to hang a ring. Scoped to
+   :focus-visible so the ring never appears on a mouse press — which reads as
+   a bug and trains people to delete focus styling altogether.
+
+   Note for anyone editing this file: the guard in
+   tools/guards/keyboard.test.ts scans the stylesheet that reaches the shadow
+   root, comments included, so naming the unscoped pseudo-class even in prose
+   fails it. Say "unscoped" instead. */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (forced-colors: active) {
+  .root {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "$comment": "Wave-1 scenario 'MCP Apps permission denial' (2026-09-02-agent-workbench-lanes.md, L5), at the AG-UI run-model layer. This is a companion to, not a substitute for, the real MCP-Apps-layer fixture: fixtures/mcp-apps/app-host/denied-capability.html plus its 'denied-capability' entry in fixtures/mcp-apps/app-host/scenarios.json, proven end to end in a real browser by tools/visual/app-host.spec.ts's 'an app is denied by default' test (aui-app-host requests 'commit-edits-on-grant', the host denies by default, the denial is recorded, and no decision control is drawn). That corpus is host-element behavior over a framed document; this fixture is what the same concept looks like reduced into an agent run's view model, using CUSTOM as the run-level extension point (protocol.ts's CUSTOM event, reduced straight into AgentRunViewModel.sideband) — a host wiring aui-app-host's 'aui-app-audit-recorded' event into its own AG-UI event stream is one plausible way this shape would actually be produced, not a claim this library makes on the host's behalf. The two event names ('mcp-app.permission-request' / 'mcp-app.permission-denied') are this fixture's own convention, not one the MCP Apps spec, the AG-UI spec, or the host element defines. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "mcp-app-permission-denied",
+  "description": "An embedded app requests the camera permission mid-tool-call; the host denies it and the tool call still completes in a degraded mode rather than failing the run.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-app",
+      "runId": "run-app-permission",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "open_embedded_app"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"appId\":\"expense-scanner\"}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "CUSTOM",
+      "name": "mcp-app.permission-request",
+      "value": {
+        "appId": "expense-scanner",
+        "permission": "camera"
+      }
+    },
+    {
+      "type": "CUSTOM",
+      "name": "mcp-app.permission-denied",
+      "value": {
+        "appId": "expense-scanner",
+        "permission": "camera",
+        "reason": "user-declined"
+      }
+    },
+    {
+      "type": "TOOL_CALL_RESULT",
+      "messageId": "message-result",
+      "toolCallId": "call-1",
+      "content": "{\"appId\":\"expense-scanner\",\"degraded\":true,\"reason\":\"camera permission denied\"}"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-app",
+      "runId": "run-app-permission",
+      "timestamp": 8,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "messages": [
+      {
+        "id": "message-result",
+        "role": "tool",
+        "text": "{\"appId\":\"expense-scanner\",\"degraded\":true,\"reason\":\"camera permission denied\"}",
+        "content": "{\"appId\":\"expense-scanner\",\"degraded\":true,\"reason\":\"camera permission denied\"}",
+        "status": "complete",
+        "toolCallIds": [
+          "call-1"
+        ]
+      }
+    ],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "open_embedded_app",
+        "argumentsText": "{\"appId\":\"expense-scanner\"}",
+        "status": "completed",
+        "arguments": {
+          "appId": "expense-scanner"
+        },
+        "result": "{\"appId\":\"expense-scanner\",\"degraded\":true,\"reason\":\"camera permission denied\"}",
+        "resultMessageId": "message-result"
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [
+      {
+        "kind": "custom",
+        "name": "mcp-app.permission-request",
+        "value": {
+          "appId": "expense-scanner",
+          "permission": "camera"
+        }
+      },
+      {
+        "kind": "custom",
+        "name": "mcp-app.permission-denied",
+        "value": {
+          "appId": "expense-scanner",
+          "permission": "camera",
+          "reason": "user-declined"
+        }
+      }
+    ],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 8,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-app",
+    "runId": "run-app-permission",
+    "startedAt": 1,
+    "finishedAt": 8
+  }
+}

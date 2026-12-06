@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP App library · Agent UI Kit</title>
+  <script src="../assets/example-theme.js"></script>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./recipes.css">
+  <script type="module" src="./gallery.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="chrome"><nav class="shell" aria-label="Example navigation"><a href="../recipes/">Working examples</a><a href="../../docs/mcp-apps/index.html">MCP Apps docs</a></nav></header>
+  <main class="shell" id="content" tabindex="-1">
+    <h1>MCP App library</h1>
+    <p class="lead">Open a component or a working example in a sandbox. Each app includes the text answer sent to clients without MCP Apps.</p>
+    <div class="mcp-library">
+      <div class="mcp-chooser">
+        <label for="mcp-app-filter">Find an app</label>
+        <input id="mcp-app-filter" type="search" autocomplete="off" aria-describedby="mcp-app-count" disabled>
+        <p id="mcp-app-count" class="muted" role="status"></p>
+        <label for="mcp-app">App</label><select id="mcp-app" disabled></select>
+        <form id="mcp-search" hidden novalidate>
+          <label for="mcp-query">Document name or ID</label>
+          <div><input id="mcp-query" type="search" maxlength="80" required aria-describedby="mcp-query-error"><button type="submit">Search</button></div>
+          <p id="mcp-query-error" role="alert"></p>
+        </form>
+        <details class="mcp-settings">
+          <summary>Host settings</summary>
+          <div class="mcp-settings-fields">
+            <label for="mcp-theme">Host theme</label>
+            <select id="mcp-theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+            <label class="mcp-grant" hidden><input type="checkbox" id="mcp-access" checked> Allow read-only app updates</label>
+          </div>
+        </details>
+      </div>
+      <section class="mcp-stage" aria-label="Sandbox preview">
+        <h2 id="mcp-selected-app" hidden></h2>
+        <p class="mcp-status" id="mcp-status" role="status" aria-atomic="true"></p>
+        <div id="mcp-app-stage" data-theme="system"></div>
+        <details class="mcp-text" id="mcp-text" hidden>
+          <summary>Text answer</summary>
+          <p id="mcp-answer" class="mcp-answer"></p>
+        </details>
+        <details class="mcp-text" id="mcp-app-details" hidden>
+          <summary>About this app</summary>
+          <p id="mcp-app-description"></p>
+          <p id="mcp-workday-route" hidden><a id="mcp-workday-link" href="../dispatch-workday/">Open the workflow example</a></p>
+          <p class="muted">Resource <code id="mcp-resource"></code></p>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

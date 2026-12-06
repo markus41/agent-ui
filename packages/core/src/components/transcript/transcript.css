@@ -1,0 +1,175 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+}
+
+.label {
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  overflow-wrap: anywhere;
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.omission {
+  margin: 0 0 var(--aui-space-3, 12px);
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  overflow-wrap: anywhere;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  max-inline-size: calc(var(--aui-space-6, 32px) * 22);
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+.entry[data-speaker='user'] {
+  align-self: flex-end;
+  border-color: var(--aui-color-primary, #3dd6d0);
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+.entry[data-speaker='system'] {
+  max-inline-size: none;
+  border-style: dashed;
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.entry[data-status='streaming'] {
+  border-color: var(--aui-color-info, #9c91ff);
+}
+
+.entry[data-status='error'] {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px);
+  flex-wrap: wrap;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.speaker {
+  color: var(--aui-text, #f7f9fc);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin-inline-start: auto;
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.status[data-status='streaming'] {
+  color: var(--aui-color-info, #9c91ff);
+}
+
+.status[data-status='error'] {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.content {
+  margin: 0;
+  color: var(--aui-text, #f7f9fc);
+  line-height: var(--aui-leading-relaxed, 1.6);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The growing edge of the turn that is still being written. It reuses the
+   shared `aui-state-pulse` keyframes from the state stylesheet rather than
+   declaring a third animation: both sheets land in this shadow root, and an
+   animation name is resolved per tree. Info-toned to match the streaming
+   turn's own border. */
+.caret {
+  display: inline-block;
+  inline-size: var(--aui-border-width-thin, 2px);
+  block-size: 1em;
+  margin-inline-start: var(--aui-space-1, 4px);
+  vertical-align: text-bottom;
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-color-info, #9c91ff);
+  animation: aui-state-pulse calc(var(--aui-dur-slow, 360ms) * 3)
+    var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite;
+}
+
+.caret[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.state-notice {
+  display: inline-flex;
+  flex: none;
+  max-inline-size: 50%;
+  min-inline-size: 0;
+  padding: 0;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.notice-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-detail,
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .entry {
+    max-inline-size: none;
+  }
+}

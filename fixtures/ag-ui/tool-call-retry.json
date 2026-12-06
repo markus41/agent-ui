@@ -1,0 +1,149 @@
+{
+  "$comment": "Wave-1 scenario 'tool retry' (2026-09-02-agent-workbench-lanes.md, L5). AG-UI has no wire-level retry linkage between two attempts at the same operation: a retried call is just a second TOOL_CALL_START with a new toolCallId, since a duplicate id on the first would be rejected as an overlapping start (reducer.ts's TOOL_CALL_START case). The CUSTOM sideband event is this fixture's own convention for recording the retry decision for a UI to narrate; it is not a standardized AG-UI event name. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "tool-call-retry",
+  "description": "A tool call fails with a retryable error; the agent records the retry as a CUSTOM sideband event and re-issues the call under a new id, which then succeeds.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-tool",
+      "runId": "run-tool-retry",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "charge_card"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"amount\":42}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "TOOL_CALL_RESULT",
+      "messageId": "message-result-1",
+      "toolCallId": "call-1",
+      "content": "{\"error\":\"gateway_timeout\"}"
+    },
+    {
+      "type": "CUSTOM",
+      "name": "agent.tool-retry",
+      "value": {
+        "retryOf": "call-1",
+        "attempt": 2,
+        "reason": "gateway_timeout"
+      }
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-2",
+      "toolCallName": "charge_card"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-2",
+      "delta": "{\"amount\":42}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-2"
+    },
+    {
+      "type": "TOOL_CALL_RESULT",
+      "messageId": "message-result-2",
+      "toolCallId": "call-2",
+      "content": "{\"charged\":true}"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-tool",
+      "runId": "run-tool-retry",
+      "timestamp": 12,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "messages": [
+      {
+        "id": "message-result-1",
+        "role": "tool",
+        "text": "{\"error\":\"gateway_timeout\"}",
+        "content": "{\"error\":\"gateway_timeout\"}",
+        "status": "complete",
+        "toolCallIds": [
+          "call-1"
+        ]
+      },
+      {
+        "id": "message-result-2",
+        "role": "tool",
+        "text": "{\"charged\":true}",
+        "content": "{\"charged\":true}",
+        "status": "complete",
+        "toolCallIds": [
+          "call-2"
+        ]
+      }
+    ],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "charge_card",
+        "argumentsText": "{\"amount\":42}",
+        "status": "completed",
+        "arguments": {
+          "amount": 42
+        },
+        "result": "{\"error\":\"gateway_timeout\"}",
+        "resultMessageId": "message-result-1"
+      },
+      {
+        "id": "call-2",
+        "name": "charge_card",
+        "argumentsText": "{\"amount\":42}",
+        "status": "completed",
+        "arguments": {
+          "amount": 42
+        },
+        "result": "{\"charged\":true}",
+        "resultMessageId": "message-result-2"
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [
+      {
+        "kind": "custom",
+        "name": "agent.tool-retry",
+        "value": {
+          "retryOf": "call-1",
+          "attempt": 2,
+          "reason": "gateway_timeout"
+        }
+      }
+    ],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 11,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-tool",
+    "runId": "run-tool-retry",
+    "startedAt": 1,
+    "finishedAt": 12
+  }
+}

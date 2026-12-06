@@ -1,0 +1,277 @@
+/* Why `.root` is content-sized here and `:host` is not.
+
+   A host that is a FLEX ITEM has its display blockified -- `inline-flex`
+   becomes `flex` -- and a parent with the default `align-items: normal` then
+   stretches it on the cross axis. `inline-size: fit-content` on `:host` DOES
+   suppress that stretch; what it cannot do is HOLD it, because a `:host`
+   declaration is outranked by any rule a consumer's own document writes on
+   `aui-button`. `.root` sits behind the shadow boundary, where no consumer
+   stylesheet reaches. The spec citations and the measurements are in
+   `button.ts`, where a comment costs no bundle bytes.
+
+   `[block]` is the reflected opt-in for the full-width case. */
+:host {
+  display: inline-flex;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+/* The shape every button shares. Nothing here decides colour or scale — those
+   are the two recipe axes below, and keeping them out of this rule is what
+   lets one element serve a toolbar, a dialog footer and a full-width mobile
+   action without a second component. */
+.root {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  font: inherit;
+  font-weight: var(--aui-weight-medium, 500);
+  text-align: center;
+  border-style: solid;
+  border-width: var(--aui-border-width-hairline, 1px);
+  border-color: transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-button, pointer);
+  transition:
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    opacity var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* The full-width button, opted into rather than inherited. */
+:host([block]) {
+  display: flex;
+}
+
+:host([block]) .root {
+  inline-size: 100%;
+}
+
+.label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  color: currentColor;
+  pointer-events: none;
+}
+
+.icon[hidden] {
+  display: none;
+}
+
+.icon svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  stroke: currentColor;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (forced-colors: active) {
+  .icon,
+  .icon svg {
+    color: ButtonText;
+    stroke: ButtonText;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis 1 — variant.
+
+   Every rule resolves to a --aui-palette-* role, never to a named colour, so
+   the five tones below cost nothing to add: the tone attribute re-points the
+   eight roles and these three rules re-render in the new colourway unchanged.
+   --------------------------------------------------------------------------- */
+:host([variant='solid']) .root {
+  background: var(--aui-palette-solid, #7f91a5);
+  color: var(--aui-palette-contrast, #060b14);
+  border-color: transparent;
+}
+
+:host([variant='outline']) .root {
+  background: transparent;
+  color: var(--aui-palette-fg, #b9c5d2);
+  border-color: var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+}
+
+:host([variant='ghost']) .root {
+  background: transparent;
+  color: var(--aui-palette-fg, #b9c5d2);
+  border-color: transparent;
+}
+
+/* Solid darkens toward its OWN contrast colour rather than a fixed overlay, so
+   a light tone (warning) and a dark one (info) both deepen on hover instead of
+   one washing out. */
+:host([variant='solid']) .root:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--aui-palette-solid, #7f91a5) 86%,
+    var(--aui-palette-contrast, #060b14)
+  );
+}
+
+:host([variant='outline']) .root:hover:not(:disabled),
+:host([variant='ghost']) .root:hover:not(:disabled) {
+  background: var(--aui-palette-muted, rgba(255, 255, 255, 0.08));
+  border-color: var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis 2 — size.
+
+   A 32/40/48 control ladder built from the space scale, so a host that changes
+   --aui-density moves all three together rather than stranding one.
+   --------------------------------------------------------------------------- */
+:host([size='sm']) .root {
+  font-size: var(--aui-fs-caption, 14px);
+  min-block-size: var(--aui-space-6, 32px);
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-3, 12px);
+  gap: var(--aui-space-1, 4px);
+}
+
+:host([size='md']) .root {
+  font-size: var(--aui-fs-body, 16px);
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-2, 8px));
+  padding-block: var(--aui-space-2, 8px);
+  padding-inline: var(--aui-space-4, 16px);
+  gap: var(--aui-space-2, 8px);
+}
+
+:host([size='lg']) .root {
+  font-size: var(--aui-fs-body, 16px);
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-4, 16px));
+  padding-block: var(--aui-space-3, 12px);
+  padding-inline: var(--aui-space-5, 24px);
+  gap: var(--aui-space-3, 12px);
+}
+
+/* Disabled fades the FILL and the label, never the boundary. `opacity` on the
+   whole control took the border with it, so a disabled outline button lost the
+   only thing identifying it as a control at all — and 1.4.11 governs exactly
+   that boundary whether the control is available or not. The edge therefore
+   stays on the line ladder and the interior is what recedes. */
+:host([disabled]) .root {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+  border-color: var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+:host([disabled]) .root > *,
+:host([disabled]) .root::before {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+:host([disabled]) .label {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+/* Busy is drawn BESIDE the label, never in its place: the accessible name has
+   to survive the wait, and a control that becomes a bare spinner has no name
+   left to announce. A pseudo-element, so the wait costs no DOM node and axe
+   sees the same tree busy or not. */
+:host([busy]) .root::before {
+  content: '';
+  flex: none;
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: currentColor;
+  animation: breathe var(--aui-dur-slow, 360ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
+}
+
+:host([busy]) .root {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+@keyframes breathe {
+  to {
+    opacity: var(--aui-opacity-disabled, 0.4);
+  }
+}
+
+/* The ring follows the palette too, so an outline danger button is not ringed
+   in the product accent. */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* The loading silhouette is laid over the real control (`reservesReadyBox`),
+   so its size is the button's own at every size and every --aui-density and
+   nothing here has to restate the ladder; only the corner radius, so the
+   placeholder is the shape of the control it stands in for. */
+.state-skeleton .sk-block {
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+
+  :host([busy]) .root::before {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.root:not(:disabled):active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .root:not(:disabled):active {
+    transform: none;
+  }
+}

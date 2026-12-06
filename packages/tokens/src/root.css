@@ -1,0 +1,923 @@
+/*
+ * The complete --aui-* set. Two rules, deliberately:
+ *
+ * 1. The base block targets :root AND [data-theme].
+ *    A var() inside a custom property resolves at the element where it is
+ *    DECLARED, so aliases pinned only to :root freeze at the default theme
+ *    while a themed descendant changes nothing. Declaring on the themed
+ *    element is what makes per-surface theming work at all. A brand-strength
+ *    attribute deliberately inherits instead: resetting the complete token set
+ *    there would make inherit-host unable to receive a host's values.
+ *
+ * 2. Theme blocks override only what changes, never the whole set, so a
+ *    token's definition always exists locally before a host touches it.
+ */
+
+/*
+ * THE PUBLISHED LAYER ORDER.
+ *
+ * Everything this package ships is layered; nothing a host writes has to be.
+ * Later layers win over earlier ones, and UNLAYERED CSS WINS OVER EVERY
+ * LAYER — so a consumer overrides a token by writing an ordinary rule, with
+ * no load-order trick and no !important. The adapter stylesheets
+ * (adapters/*.css) are deliberately NOT layered for that same reason: a host
+ * adapter has to win over this file whichever order the two are loaded in.
+ *
+ * Declaring the order here, before any rule, is what fixes it: a layer named
+ * later cannot be reordered by the order a host happens to import things in.
+ * See docs/tokens/layers.md.
+ */
+@layer aui.tokens, aui.components;
+
+/* Everything below is one layer. The body is left at column 0 rather than
+   re-indented under the wrapper, so the layer stays a two-line diff over a
+   file whose every declaration carries a sourced comment. */
+@layer aui.tokens {
+
+:root,
+[data-theme] {
+  --aui-surface-base: #060b14;
+  --aui-surface-raised: #0b1521;
+  --aui-surface-soft: rgba(255, 255, 255, 0.03);
+  --aui-surface-strong: rgba(255, 255, 255, 0.10);
+  /* The rung BELOW base -- a recessed well: an input, a search field's
+     interior, a code block, a log pane. The ladder ran base -> raised -> two
+     washes, so "set INTO the page" had no token and a well was painted with
+     --aui-surface-soft, which is a wash meant to sit ON TOP and lightens
+     rather than recesses on a light ground.
+
+     FILL-ONLY, and stated as such rather than left to be discovered. A recess
+     is a luminance step, not a boundary, and no usable step reaches 1.4.11's
+     3:1 against the surface it is cut into -- measured with this package's
+     contrastRatio(): 1.02:1 on --aui-surface-base here, 1.06:1 in light,
+     1.06:1 in dark, 1.00:1 in truedark. What IDENTIFIES the well is its EDGE,
+     and that is held to the floor on this ground exactly as it is on base and
+     raised: --aui-line-subtle composited over the sunken ground measures
+     3.46:1 here, 3.70:1 light, 4.98:1 dark, 4.89:1 truedark, while
+     --aui-line-hairline stays under 3:1 on it (1.20:1 here) so the ornament
+     rung remains an ornament. tools/guards/non-text-contrast.test.ts carries
+     the sunken ground alongside base and raised -- each also under both
+     washes, which is where the depth of the light well was actually decided
+     (see that theme's own comment) -- so these are re-derived rather than
+     trusted. No component consumes it yet. */
+  --aui-surface-sunken: #03070d;
+
+  --aui-text: #f7f9fc;
+  --aui-text-soft: #b9c5d2;
+  --aui-text-muted: #7f91a5;
+
+  --aui-color-primary: #3dd6d0;
+  --aui-color-on-primary: #000000;
+  --aui-color-primary-text: light-dark(#0d6f6a, #3dd6d0);
+  --aui-color-success: #48c78e;
+  --aui-color-danger: #ea8270; /* 5.33:1 on the strongest dark badge ground */
+  --aui-color-warning: #f2b544;
+  --aui-color-info: #9c91ff;
+  /* The legible text weight of the warning role. See contract.ts. */
+  --aui-color-warning-text: #f2b544; /* 5.32:1 on the strongest dark badge ground */
+
+  --aui-series-1: #3987e5;
+  --aui-series-2: #d95926;
+  --aui-series-3: #199e70;
+  --aui-series-4: #c98500;
+  --aui-series-5: #d55181;
+  --aui-series-6: #9085e9;
+
+  /* ---- the line ladder, three rungs and only two of them are boundaries ----
+
+     WCAG 1.4.11 asks 3:1 of the visual information needed to IDENTIFY a
+     component or a state; it exempts pure ornament. Before the 2026-09-07
+     uplift this file had one decorative value serving both jobs, so every UI
+     boundary in every theme sat under the floor and nothing could say so:
+     measured with this package's own contrastRatio(), all 80 (theme x palette
+     x ground) boundary cells failed, light --aui-line-subtle #d8cfbc worst
+     at 1.44:1 on --aui-surface-base. tools/guards/non-text-contrast.test.ts
+     re-derives every one of those numbers rather than trusting this comment.
+
+     hairline  ornament -- a rule between two rows, a gridline. EXEMPT, and
+               asserted to STAY under 3:1 so the system keeps a real ornament
+               rung instead of drawing every divider as a control edge. This
+               is the value line-subtle used to carry, unchanged, so a
+               consumer repointing an ornament here gets exactly what it drew
+               before.
+     subtle    the CONTROL boundary -- an input's edge, a card's edge, a
+               table's frame. >= 3:1 on base AND raised.
+     strong    emphasis, and the colour --aui-shadow-ring resolves through.
+               >= line-subtle in every theme. */
+  --aui-line-hairline: rgba(255, 255, 255, 0.09);
+  --aui-line-subtle: rgba(255, 255, 255, 0.38);   /* 3.36:1 worst ground */
+  --aui-line-strong: rgba(255, 255, 255, 0.50);   /* 4.73:1 worst ground */
+
+  --aui-text-scale: 1;
+  --aui-fs-eyebrow: calc(0.6875rem * var(--aui-text-scale, 1));
+  --aui-fs-caption: calc(0.8125rem * var(--aui-text-scale, 1));
+  --aui-fs-body: calc(1rem * var(--aui-text-scale, 1));
+  --aui-fs-title: calc(1.25rem * var(--aui-text-scale, 1));
+  /* The two rungs that close the 20px -> 33px hole. Measured at 1440px the
+     ramp used to jump title 20.2 -> display 33.28 with nothing between, so
+     every title in the catalog -- page-header, dialog, drawer, card,
+     empty-state, data-grid -- reached for the same --aui-fs-title and the
+     system had one heading size. Stable rem rungs now fill the gap at
+     24px and 28px with a 16px browser root. They scale with browser font
+     preferences and --aui-text-scale, independently of viewport size.
+
+     WHICH RUNG A HEADING TAKES -- the mapping the ramp exists to make sayable:
+       display   a numeric READOUT, never a heading. Its two consumers today
+                 (stat-tile, honest-state) are both figures, which is what it
+                 is for.
+       heading   the page title. One per surface.
+       title-lg  a section title inside a page.
+       title     a card / dialog / drawer / panel title.
+       body      a sub-heading, at --aui-weight-strong rather than a size.
+       caption   supporting copy. It is a caption again, not the default.
+       eyebrow   the kicker above a heading. */
+  --aui-fs-title-lg: calc(1.5rem * var(--aui-text-scale, 1));
+  --aui-fs-heading: calc(1.75rem * var(--aui-text-scale, 1));
+  --aui-fs-display: calc(2.125rem * var(--aui-text-scale, 1));
+  --aui-font-sans: "Public Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --aui-font-mono: "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Byte-identical to --aui-font-sans's default -- see contract.ts. */
+  --aui-font-display: "Public Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --aui-weight-regular: 400;
+  --aui-weight-medium: 500;
+  --aui-weight-strong: 650;
+  --aui-weight-eyebrow: 800;
+  /* Vertical rhythm, decided once instead of per stylesheet. 48 hard-coded
+     line-height declarations across 8 distinct values (1, 1.2, 1.25, 1.3,
+     1.4, 1.5, 1.55, 1.6) were shipping before these existed, which is the
+     same drift --aui-opacity-wash was introduced to end. Four rungs, each
+     derived from what the component layer already paints rather than
+     invented: tight absorbs 1/1.2/1.25, snug 1.3, normal 1.4/1.5, relaxed
+     1.55/1.6.
+       tight    display and heading rungs, and any single-line control label
+       snug     title and title-lg rungs
+       normal   body copy
+       relaxed  long-form prose and captions set in a column */
+  --aui-leading-tight: 1.2;
+  --aui-leading-snug: 1.3;
+  --aui-leading-normal: 1.5;
+  --aui-leading-relaxed: 1.6;
+  /* Tracking that moves with size, which is the half of a ratio system this
+     package was missing: --aui-tracking-eyebrow was the only tracking token
+     and had ONE consumer, while 12 raw letter-spacing literals across 5
+     values shipped beside it and the docs site hard-coded -0.02em on every
+     heading because no token offered it.
+       tight   display / heading / title-lg -- large type needs closing up
+       normal  body and below; the explicit zero, so "no tracking" is a
+               decision a stylesheet can state rather than an omission
+       wide    the small-caps register: eyebrow.css's own default hard-codes
+               0.08em today
+     --aui-tracking-eyebrow (0.16em) stays as the widest, ratified rung. */
+  --aui-tracking-tight: -0.02em;
+  --aui-tracking-normal: 0em;
+  --aui-tracking-wide: 0.08em;
+  --aui-tracking-eyebrow: 0.16em;
+
+  --aui-density: 1;
+  --aui-space-1: calc(4px * var(--aui-density, 1));
+  --aui-space-2: calc(8px * var(--aui-density, 1));
+  --aui-space-3: calc(12px * var(--aui-density, 1));
+  --aui-space-4: calc(16px * var(--aui-density, 1));
+  --aui-space-5: calc(24px * var(--aui-density, 1));
+  --aui-space-6: calc(32px * var(--aui-density, 1));
+  /* The LAYOUT tier. The scale used to stop at 32px, so the same rung that
+     separates a card's own children also separated two page sections and
+     nothing above component scale could be expressed in tokens at all.
+     THE RATIO IS THE ONE ALREADY RUNNING: 16 -> 24 is 3:2, 24 -> 32 is 4:3,
+     and these continue it exactly -- 32 -> 48 (3:2), 48 -> 64 (4:3),
+     64 -> 96 (3:2), 96 -> 128 (4:3). Nothing new is invented; the existing
+     alternation is simply not stopped at 6. */
+  --aui-space-7: calc(48px * var(--aui-density, 1));
+  --aui-space-8: calc(64px * var(--aui-density, 1));
+  --aui-space-9: calc(96px * var(--aui-density, 1));
+  --aui-space-10: calc(128px * var(--aui-density, 1));
+
+  /* The rung BELOW sm. 4px is already a soft corner on a 32px control, but on
+     a chip, a tag, an inline code span or a small swatch it reads as a rounded
+     box where the design wants a barely-eased square -- so those sites either
+     took `sm` and looked wrong or wrote a raw 2px and left the system.
+     2px is half of sm: 4 -> 10 -> 14 is not a ratio, so continuing the ladder
+     downward by halving its smallest rung invents nothing. Not
+     density-multiplied -- no radius rung is, because a corner is a shape
+     constant rather than a spacing decision. No component consumes it yet. */
+  --aui-radius-xs: 2px;
+  --aui-radius-sm: 4px;
+  --aui-radius-md: 10px;
+  --aui-radius-lg: 14px;
+  /* The pill/circle rung. Without it the scale could not express "round", so
+     six components invented one: unread-dot.css:33 and :62 use
+     var(--aui-space-4, 16px) as a BORDER-RADIUS -- a spacing token in a
+     radius slot, which passes the token guard because it is a --aui- var
+     with a literal fallback -- and avatar, banner, skeleton and slider each
+     write a raw `border-radius: 50%`. 9999px rather than 50%: it produces a
+     stadium on a non-square box instead of an ellipse, which is what a pill
+     control needs, and it degrades to a circle on a square one. */
+  --aui-radius-full: 9999px;
+
+  --aui-dur-instant: 80ms;
+  --aui-dur-fast: 140ms;
+  --aui-dur-base: 220ms;
+  --aui-dur-slow: 360ms;
+  --aui-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --aui-ease-entrance: cubic-bezier(0, 0, 0, 1);
+  --aui-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --aui-focus-ring: light-dark(#0d6f6a, #3dd6d0);
+  --aui-focus-width: 2px;
+  --aui-focus-offset: 2px;
+
+  /* ---- interaction states -------------------------------------------------
+
+     Counting only the components that render an interactive control, 39 of 47
+     declared no `:active` rule at all when these were introduced -- not
+     because pressed states were rejected but because there was no vocabulary
+     to build one from: no hover wash, no pressed wash, no selected wash, no
+     elevation-on-hover, no press scale. Five-sixths of the library's controls
+     therefore did nothing when pressed.
+
+     hover/pressed are neutral WASHES over whatever the control already
+     paints, so one rule works on a filled button, an outlined one and a bare
+     menu row. pressed is deliberately about twice hover: a press that reads
+     as the same weight as a hover is not felt.
+
+     selected is the odd one out and reads through --aui-color-primary
+     rather than the neutral ink, because selection is a semantic state and
+     the catalog currently answers it four different ways (a solid orange
+     fill, an orange border plus tint, a grey fill plus orange border, and a
+     coloured left rule). One wash is the answer those four converge on. */
+  --aui-state-hover: rgba(255, 255, 255, 0.06);
+  --aui-state-pressed: rgba(255, 255, 255, 0.12);
+  --aui-state-selected: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 14%, transparent);
+  /* 0.98, not 0.95: a press should be felt rather than watched, and the
+     scale runs at --aui-dur-instant (80ms), which is zeroed wholesale under
+     prefers-reduced-motion by the media query at the foot of this file. */
+  --aui-press-scale: 0.98;
+  /* The lift a control takes on hover. One rung between -sm and -md, layered
+     the same way, so a raised card and a hovered card are the same object at
+     two heights rather than two different treatments. */
+  --aui-elevation-hover: 0 1px 2px rgba(0, 0, 0, 0.34), 0 8px 20px rgba(0, 0, 0, 0.42);
+
+  /* The stacking ladder. Rationale and the gap-of-100 rule: contract.ts. */
+  --aui-z-hide: -1;
+  --aui-z-base: 0;
+  --aui-z-raised: 10;
+  --aui-z-sticky: 1100;
+  --aui-z-dropdown: 1200;
+  --aui-z-overlay: 1300;
+  --aui-z-modal: 1400;
+  --aui-z-popover: 1500;
+  --aui-z-toast: 1700;
+  --aui-z-tooltip: 1800;
+
+  --aui-ratio-square: 1 / 1;
+  --aui-ratio-landscape: 4 / 3;
+  --aui-ratio-wide: 16 / 9;
+  --aui-ratio-golden: 1.618 / 1;
+
+  /* Cursors as roles. Theme-independent, so no theme block restates them. */
+  --aui-cursor-button: pointer;
+  --aui-cursor-checkbox: pointer;
+  --aui-cursor-option: pointer;
+  --aui-cursor-menuitem: pointer;
+  --aui-cursor-slider: ew-resize;
+  --aui-cursor-text: text;
+  --aui-cursor-disabled: not-allowed;
+  --aui-cursor-grab: grab;
+  --aui-cursor-grabbing: grabbing;
+  --aui-cursor-zoom-in: zoom-in;
+
+  --aui-border-width-hairline: 1px;
+  --aui-border-width-thin: 2px;
+  --aui-border-width-thick: 4px;
+
+  --aui-opacity-wash: 0.16;
+  --aui-opacity-disabled: 0.4;
+  --aui-opacity-muted: 0.64;
+  --aui-opacity-overlay: 0.72;
+
+  /* ---- the scrim ----------------------------------------------------------
+
+     A modal's backdrop had an OPACITY token and no COLOUR token, so both
+     overlay components reached for the page's own --aui-surface-base at
+     --aui-opacity-overlay. In the light theme that made the "overlay" a 72%
+     PARCHMENT wash: it brightened the page it was supposed to push back, and
+     left the content behind it at unreadable mid-contrast -- the exact
+     inverse of the depth cue a modal exists for.
+
+     A scrim is dark in EVERY theme, including the light one, because its job
+     is to remove the surroundings from consideration rather than to match
+     them. Slightly desaturated toward blue rather than neutral grey, so it
+     reads as shadow over warm paper instead of as a grey sheet over it, and
+     never lighter than the surface it covers -- asserted, not asserted-by-
+     comment: tools/guards/scrim-and-elevation.test.ts composites it over both
+     surfaces in all five themes and fails if luminance goes up.
+
+     The blur is a separate token because backdrop-filter is not universally
+     cheap: a host that must not pay for it maps this to 0px and still gets
+     the dimming. */
+  --aui-color-scrim: rgba(2, 4, 7, 0.74);
+  --aui-backdrop-blur: 6px;
+
+  /* ---- elevation ----------------------------------------------------------
+
+     These base values are the ratified DARK set (installer theme.css:263-270);
+     each theme block below restates the ones that carry a colour. The ring
+     resolves through --aui-line-strong, so it follows a theme's hairline
+     without being restated.
+
+     EVERY RUNG IS TWO LAYERS: a tight CONTACT shadow (<= 3px blur, no spread)
+     under a wide AMBIENT one. -md and -lg used to be a single wide blur --
+     `0 14px 34px` and `0 24px 60px` alone -- and a single wide blur reads as
+     haze rather than lift, which is why the dialog dissolved into fog and the
+     drawer had no edge at all. The ambient halves are unchanged from the
+     ratified sets; the contact halves are what is new, so the change is
+     additive to a value someone ratified rather than a replacement for it.
+
+     -xs is the resting rung the ladder was missing: the smallest lift that
+     still separates a surface from its ground, for a card or a row that is
+     raised but not floating. */
+  --aui-shadow-ring: 0 0 0 1px var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  --aui-shadow-xs: 0 1px 1px rgba(0, 0, 0, 0.28);
+  --aui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38);
+  --aui-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 34px rgba(0, 0, 0, 0.36);
+  --aui-shadow-lg: 0 1px 3px rgba(0, 0, 0, 0.40), 0 24px 60px rgba(0, 0, 0, 0.48);
+  --aui-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  /* The neutral palette. See contract.ts for why these eight roles exist. */
+  --aui-palette-solid: #7f91a5;
+  --aui-palette-contrast: #060b14;
+  --aui-palette-fg: #b9c5d2;
+  --aui-palette-subtle: rgba(255, 255, 255, 0.04);
+  --aui-palette-muted: rgba(255, 255, 255, 0.08);
+  --aui-palette-emphasized: rgba(255, 255, 255, 0.14);
+  /* DERIVED from this palette's own fg, not from its fill, and that is the
+     whole fix. The border used to be the FILL colour at a 42% mix, and a fill
+     is chosen to be recognisable as an area against itself: the warning fill
+     at 42% measured 1.23:1 on parchment, and no weight of it reaches 3:1
+     because the opaque colour is only 1.64:1 to begin with. fg is already the
+     legible weight of the role (>= 4.5:1 as text on both grounds), so mixing
+     THAT is the re-sourcing this needed rather than a heavier mix of the
+     wrong colour. 80% is the shipped weight, derived by sweep rather than
+     chosen, against every ground a theme composites (base and raised, each
+     also under --aui-surface-soft and --aui-surface-strong): across all
+     five themes and all six palettes the worst of the thirty palette-border
+     cells is light/success on base-under-strong at 3.31:1, so the floor is
+     cleared with margin rather than sat on. */
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent);
+  --aui-palette-focus-ring: light-dark(#0d6f6a, #3dd6d0);
+}
+
+/* The virtual colour, one block per role palette.
+   [data-palette] on ANY ancestor re-points the eight roles for that subtree;
+   inheritance carries them across every shadow boundary below it, which is why
+   a component can be authored once and shipped in five colours.
+   The tinted steps are derived with color-mix rather than hand-picked, so a
+   tenant accent change re-derives the whole ladder instead of stranding five
+   literals. The solid/contrast pair stays explicit because contrast is a
+   legibility guarantee and must never be computed by accident. */
+[data-palette='primary'] {
+  --aui-palette-solid: var(--aui-color-primary, #3dd6d0);
+  --aui-palette-contrast: var(--aui-color-on-primary, #000000);
+  --aui-palette-fg: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  --aui-palette-subtle: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 10%, transparent);
+  --aui-palette-muted: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 18%, transparent);
+  --aui-palette-emphasized: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 28%, transparent);
+  /* Derived from this palette's fg -- see the base rule for why the FILL
+     tier could not serve as a border and why the weight is 80%. */
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, light-dark(#0d6f6a, #3dd6d0)) 80%, transparent);
+  --aui-palette-focus-ring: var(--aui-color-primary, #3dd6d0);
+}
+
+[data-palette='success'] {
+  --aui-palette-solid: var(--aui-color-success, #48c78e);
+  --aui-palette-contrast: #05130d;
+  --aui-palette-fg: var(--aui-color-success, #48c78e);
+  --aui-palette-subtle: color-mix(in srgb, var(--aui-color-success, #48c78e) 10%, transparent);
+  --aui-palette-muted: color-mix(in srgb, var(--aui-color-success, #48c78e) 18%, transparent);
+  --aui-palette-emphasized: color-mix(in srgb, var(--aui-color-success, #48c78e) 28%, transparent);
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #48c78e) 80%, transparent);
+  --aui-palette-focus-ring: var(--aui-color-success, #48c78e);
+}
+
+[data-palette='danger'] {
+  --aui-palette-solid: var(--aui-color-danger, #ea8270);
+  --aui-palette-contrast: #1b0705;
+  --aui-palette-fg: var(--aui-color-danger, #ea8270);
+  --aui-palette-subtle: color-mix(in srgb, var(--aui-color-danger, #ea8270) 10%, transparent);
+  --aui-palette-muted: color-mix(in srgb, var(--aui-color-danger, #ea8270) 18%, transparent);
+  --aui-palette-emphasized: color-mix(in srgb, var(--aui-color-danger, #ea8270) 28%, transparent);
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #ea8270) 80%, transparent);
+  --aui-palette-focus-ring: var(--aui-color-danger, #ea8270);
+}
+
+[data-palette='warning'] {
+  --aui-palette-solid: var(--aui-color-warning, #f2b544);
+  --aui-palette-contrast: #1a1103;
+  /* The TEXT weight, not the fill. `fg` is defined in contract.ts as "the
+     palette colour used as text on a normal surface", and --aui-color-warning
+     is a fill: axe measured a Badge rendering it at 1.55:1 on light parchment
+     (#ffb27d on #fbefe4). primary already pointed at its -text weight here;
+     warning did not, and it is the only one of the four that needed it —
+     success 5.68:1, danger 5.53:1 and info 6.25:1 all clear AA as text. */
+  --aui-palette-fg: var(--aui-color-warning-text, #f2b544);
+  --aui-palette-subtle: color-mix(in srgb, var(--aui-color-warning, #f2b544) 10%, transparent);
+  --aui-palette-muted: color-mix(in srgb, var(--aui-color-warning, #f2b544) 18%, transparent);
+  --aui-palette-emphasized: color-mix(in srgb, var(--aui-color-warning, #f2b544) 28%, transparent);
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #f2b544) 80%, transparent);
+  --aui-palette-focus-ring: var(--aui-color-warning, #f2b544);
+}
+
+[data-palette='info'] {
+  --aui-palette-solid: var(--aui-color-info, #9c91ff);
+  --aui-palette-contrast: #0b0820;
+  --aui-palette-fg: var(--aui-color-info, #9c91ff);
+  --aui-palette-subtle: color-mix(in srgb, var(--aui-color-info, #9c91ff) 10%, transparent);
+  --aui-palette-muted: color-mix(in srgb, var(--aui-color-info, #9c91ff) 18%, transparent);
+  --aui-palette-emphasized: color-mix(in srgb, var(--aui-color-info, #9c91ff) 28%, transparent);
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #9c91ff) 80%, transparent);
+  --aui-palette-focus-ring: var(--aui-color-info, #9c91ff);
+}
+
+/* Density and text scale are legitimate per-surface preferences. These
+   derived declarations must live on the shell too: custom-property var()
+   references resolve where the derived property is declared, so inheriting a
+   :root-computed --aui-space-* or --aui-fs-* value would freeze the root's
+   multipliers and ignore a shell-local override. Only the derived scale is
+   repeated here; host colours and structural tokens continue to inherit. */
+[data-brand-strength] {
+  --aui-fs-eyebrow: calc(0.6875rem * var(--aui-text-scale, 1));
+  --aui-fs-caption: calc(0.8125rem * var(--aui-text-scale, 1));
+  --aui-fs-body: calc(1rem * var(--aui-text-scale, 1));
+  --aui-fs-title: calc(1.25rem * var(--aui-text-scale, 1));
+  --aui-fs-title-lg: calc(1.5rem * var(--aui-text-scale, 1));
+  --aui-fs-heading: calc(1.75rem * var(--aui-text-scale, 1));
+  --aui-fs-display: calc(2.125rem * var(--aui-text-scale, 1));
+  --aui-space-1: calc(4px * var(--aui-density, 1));
+  --aui-space-2: calc(8px * var(--aui-density, 1));
+  --aui-space-3: calc(12px * var(--aui-density, 1));
+  --aui-space-4: calc(16px * var(--aui-density, 1));
+  --aui-space-5: calc(24px * var(--aui-density, 1));
+  --aui-space-6: calc(32px * var(--aui-density, 1));
+  --aui-space-7: calc(48px * var(--aui-density, 1));
+  --aui-space-8: calc(64px * var(--aui-density, 1));
+  --aui-space-9: calc(96px * var(--aui-density, 1));
+  --aui-space-10: calc(128px * var(--aui-density, 1));
+}
+
+/* `light-dark()` reads color-scheme, not data-theme. Keep that bridge on the
+   same elements that own the theme so a tenant accent's derived text colour
+   cannot resolve for the operating system's unrelated preference. */
+:root,
+[data-theme='dark'],
+[data-theme='truedark'] {
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* `system` — follow the operating system, which is what the word means.
+ *
+ * Map the system setting to the operating system preference so inherited
+ * color-scheme values cannot force the wrong half of light-dark().
+ *
+ * `color-scheme: light dark` alone was believed sufficient — the reasoning
+ * this comment used to give was that the base rule expresses every themed
+ * token as `light-dark(a, b)`, so handing the element both schemes would let
+ * the OS pick a half with nothing duplicated. That premise was wrong: only
+ * three tokens in the base rule (`--aui-color-primary-text`,
+ * `--aui-focus-ring`, `--aui-palette-focus-ring`) are actually
+ * `light-dark()` pairs. Every other themed token — surfaces, text, the status
+ * roles, the series, the shadows, the other seven palette roles — is a plain
+ * literal tuned for the DARK ground, because the base rule is this library's
+ * own untagged default (see the note above the light block). `color-scheme`
+ * only steers `light-dark()` and native form-control chrome; it cannot make a
+ * literal value repaint. `system` therefore rendered every one of those
+ * tokens dark regardless of the OS (U-162), which is the same bug the
+ * `light-dark()` premise was meant to prevent.
+ *
+ * FIX (U-162): redeclare the light block's token set under `[data-theme=
+ * 'system']`, scoped to `@media (prefers-color-scheme: light)` so it applies
+ * only when the OS actually prefers light — dark, and no preference, both
+ * fall through to the base rule's dark values, keeping dark the default this
+ * library has always shipped. This is exactly the "duplicated palette block"
+ * this comment used to warn against, and the installer's own `theme.css` hit
+ * the drift risk that warning describes: a copy that silently disagreed with
+ * Dark for one commit on 2026-08-18. `tools/guards/system-theme.test.ts`
+ * is what keeps this copy from doing the same — it parses both blocks and
+ * fails if a single token name or value differs, so drift is a red test, not
+ * a runtime bug. The `light-dark()` pairs above still need no restatement
+ * here: `color-scheme` below already resolves them correctly for both halves. */
+[data-theme='system'] {
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: light) {
+  /* Token-for-token identical to [data-theme='light'] above. See the comment
+     on that block for what each value is and where it is measured from;
+     tools/guards/system-theme.test.ts proves this copy never drifts from it. */
+  [data-theme='system'] {
+    --aui-surface-base: #faf6ef;
+    --aui-surface-raised: #ffffff;
+    --aui-surface-soft: rgba(29, 42, 58, 0.03);
+    --aui-surface-strong: rgba(29, 42, 58, 0.10);
+    --aui-surface-sunken: #f5efe6;
+    --aui-text: #1d2a3a;
+    --aui-text-soft: #4a4336;
+    --aui-line-hairline: #d8cfbc;
+    --aui-line-subtle: #867a5e;
+    --aui-line-strong: rgba(29, 42, 58, 0.66);
+    --aui-series-1: #2a78d6;
+    --aui-series-2: #eb6834;
+    --aui-series-3: #1baf7a;
+    --aui-series-4: #eda100;
+    --aui-series-5: #e87ba4;
+    --aui-series-6: #4a3aa7;
+    --aui-color-primary: #d96c2c;
+    --aui-color-primary-text: #a84516;
+    --aui-color-success: #2c6e49;
+    --aui-color-warning: #ffb27d;
+    --aui-color-warning-text: #7d5800;
+    --aui-color-info: #2e5f8a;
+    --aui-color-danger: #a84516;
+    --aui-text-muted: #586878;
+    --aui-color-on-primary: #161c27;
+    --aui-focus-ring: #2e5f8a;
+    --aui-color-scrim: rgba(12, 16, 22, 0.62);
+    --aui-shadow-xs: 0 1px 1px rgba(28, 39, 58, 0.05);
+    --aui-shadow-sm: 0 1px 2px rgba(28, 39, 58, 0.08), 0 4px 12px rgba(28, 39, 58, 0.08);
+    --aui-shadow-md: 0 1px 2px rgba(28, 39, 58, 0.10), 0 14px 34px rgba(28, 39, 58, 0.13);
+    --aui-shadow-lg: 0 1px 3px rgba(28, 39, 58, 0.12), 0 24px 60px rgba(28, 39, 58, 0.18);
+    --aui-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    --aui-elevation-hover: 0 1px 2px rgba(28, 39, 58, 0.10), 0 8px 20px rgba(28, 39, 58, 0.12);
+    --aui-state-hover: rgba(29, 42, 58, 0.05);
+    --aui-state-pressed: rgba(29, 42, 58, 0.10);
+    --aui-palette-solid: #8a6f4d;
+    --aui-palette-contrast: #faf6ef;
+    --aui-palette-fg: #4a4336;
+    --aui-palette-subtle: rgba(29, 42, 58, 0.04);
+    --aui-palette-muted: rgba(29, 42, 58, 0.08);
+    --aui-palette-emphasized: rgba(29, 42, 58, 0.14);
+    --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #4a4336) 80%, transparent);
+    --aui-palette-focus-ring: #2e5f8a;
+  }
+}
+
+/* Theme overrides stay on the element that owns data-theme. A branded child
+   inherits them, while a surface carrying a theme of its own receives a fresh
+   local set through the base rule above.
+
+   ---- the three themes are the three RATIFIED palettes (2026-08-18) --------
+
+   Each palette maps semantic roles for the canvas, text, borders and
+   accents. The same roles apply in all three themes.
+
+   WHICH PALETTE IS ON WHICH THEME moved on 2026-08-18, installer commit
+   fd2adcaf "Dark takes the near-black palette, True dark takes real black".
+   The cool near-black canvas is DARK now; truedark is the Agent UI Kit design
+   system's actual #000000 register. Anything describing the canvas set as
+   truedark predates that commit.
+
+   The base rule above is deliberately NOT moved to a product palette. Two
+   guards outside this package pin it — tools/guards/token-contract.test.ts:136
+   fixes `:root` to `color-scheme: dark`, and tools/guards/widget-csp.test.ts:93
+   asserts the widget document ships `--aui-surface-base: #060b14`. It stays
+   the library's own untagged default; the products read the theme blocks. */
+[data-theme='light'] {
+  /* Warm parchment. tokens.css:12 --paper / --card. */
+  --aui-surface-base: #faf6ef;
+  --aui-surface-raised: #ffffff;
+  /* Composed from --ink-rgb (tokens.css:13) rather than from this library's
+     old #060b14: a neutral wash over parchment reads cool grey and fights the
+     paper, which is the same reasoning theme.css:247-258 gives for its own
+     ladder. */
+  --aui-surface-soft: rgba(29, 42, 58, 0.03);
+  --aui-surface-strong: rgba(29, 42, 58, 0.10);
+  /* Parchment stepped DOWN, not an ink wash: a neutral wash over paper reads
+     cool grey and lightens the well instead of recessing it, which is the
+     whole reason this rung exists. Deeper paper in the same hue family as
+     tokens.css:12 --paper. FILL-ONLY: 1.06:1 against --paper and 1.14:1
+     against the card -- a recess a person sees, not a boundary 1.4.11 would
+     accept.
+     HOW DEEP IT CAN GO is decided by the EDGE, and light is the theme that
+     decides it: this is the only theme whose boundary is DARKER than its
+     ground, so every step down the well takes reduces the contrast of the
+     line that identifies it (in dark and truedark the line is lighter and
+     deepening helps). The binding ground is the well under the emphasised
+     wash, #dcd8cf-and-darker, where --aui-line-subtle #867a5e measures
+     3.07:1; #f1ebe0 was tried first and put that cell at 2.98:1, which
+     tools/guards/non-text-contrast.test.ts failed. On the plain sunken ground
+     the same line is 3.70:1 (3.93:1 on --paper) and --aui-line-strong is
+     4.58:1, while the ornament rung --aui-line-hairline stays under the
+     floor at 1.35:1. */
+  --aui-surface-sunken: #f5efe6;
+  /* tokens.css:13 --ink / --ink-soft / --ink-mut. 13.49:1 and 9.08:1 on the
+     parchment ground; --ink-mut is the exception, flagged below. */
+  --aui-text: #1d2a3a;
+  --aui-text-soft: #4a4336;
+  /* tokens.css:14 --line / --line2 are the RATIFIED values, and they are the
+     ORNAMENT weight: #d8cfbc measures 1.44:1 on --paper and the --line2 wash
+     1.75:1, both far under WCAG 1.4.11's 3:1 for a boundary that identifies a
+     control. They are kept, exactly, as --aui-line-hairline -- so nothing
+     ratified is discarded and a divider repointed there in U2 draws precisely
+     what it drew before. The two BOUNDARY rungs are re-tuned to clear the
+     floor on both light grounds, staying in the parchment hue family
+     (#8e8267 is tokens.css:14's --line at the same hue and a lower value,
+     not a cool grey dropped onto warm paper). */
+  --aui-line-hairline: #d8cfbc;
+  --aui-line-subtle: #867a5e;                   /* 3.93:1 on --paper, 4.23:1 on the card */
+  --aui-line-strong: rgba(29, 42, 58, 0.66);    /* 4.72:1 / 4.83:1 */
+  /* The same six hues stepped for the light surface, not an automatic flip.
+     Validated as a set against #ffffff, which is still this theme's RAISED
+     surface; the base moved #f7f9fc -> #faf6ef, a 1.4% luminance drop that
+     moves every ratio below by under 0.1. */
+  --aui-series-1: #2a78d6;
+  --aui-series-2: #eb6834;
+  --aui-series-3: #1baf7a;
+  --aui-series-4: #eda100;
+  --aui-series-5: #e87ba4;
+  --aui-series-6: #4a3aa7;
+
+  /* ---- the status roles ---------------------------------------------------
+
+     WHAT THIS BLOCK USED TO SAY, because it is still true and still the reason
+     the ratios below are recorded rather than assumed:
+
+       The base rule's values are tuned to sit on #060b14. Every one of them is
+       used as TEXT (surface-shell.css's .state-action and .state-title,
+       data-grid.css's badge tones, stat-tile.css's delta), and on a light
+       ground that is where they failed: axe, running on real pixels in
+       tools/visual/axe-layout.spec.ts, measured --aui-color-primary as body
+       text at 1.79:1 against #ffffff where WCAG AA wants 4.5. success came in
+       at 2.13, danger at 3.15, warning 1.74, info 3.07. Why it was invisible
+       until a browser ran: contrast.ts proves the pair it DERIVES — an accent
+       and the on-colour computed for that accent. It says nothing about an
+       accent used as text on some third colour, which is what every one of
+       those sites actually does.
+
+     That measurement produced a hand-tuned set (primary #0d6f6a 5.69:1,
+     success #0f7047 5.81, danger #b83218 5.68, warning #7d5800 6.09, info
+     #5343c9 6.61, text-muted #586878 5.32). The status values below now keep
+     their ratified fill/text split. Muted text keeps the measured text value:
+     unlike a fill or border, this semantic role always paints words and must
+     clear body-text AA on both surfaces.
+
+     The ratified role values replace it. Ratios below are measured with this
+     package's own contrastRatio() against the WORSE of the two light grounds
+     (#faf6ef base, #ffffff raised):
+
+       --aui-color-warning at 1.64:1 is the loud one, and it is a ROLE
+       mismatch rather than a bad colour. tokens.css:17 --amber is chosen to be
+       recognisable as a DOT or a FILL, judged against its own area; the
+       ratified system never writes words in it. theme.css:104-105 introduces
+       --app-warning-text-legible (a 60% mix toward --app-text) for exactly the
+       case this library has: --aui-color-warning IS painted as text, at the
+       three sites named above. --aui-color-warning-text below carries that
+       role without displacing the ratified fill.
+
+       tokens.css:13 --ink-mut remains the source system's tertiary neutral,
+       but at 4.37:1 it cannot serve this package's --aui-text-muted role.
+       #586878 is the package's existing measured text weight: 5.32:1 on paper
+       and 5.73:1 on the raised card. */
+  --aui-color-primary: #d96c2c;      /* tokens.css:15 --teal; 3.18:1 — a FILL
+                                          role, not a text role: the text half
+                                          is --aui-color-primary-text below,
+                                          and the pair is what tokens.css:15-16
+                                          separates --teal from --teal-text for */
+  --aui-color-primary-text: #a84516; /* tokens.css:16 --teal-text; 5.53:1 */
+  --aui-color-success: #2c6e49;      /* tokens.css:17 --violet (the GREEN); 5.68:1 */
+  --aui-color-warning: #ffb27d;      /* tokens.css:17 --amber; 1.64:1 — FILL role, see above */
+  /* The text weight parchment needs. 5.97:1 on --paper, 6.43:1 on the card —
+     measured, not chosen by eye. This is the value the hand-tuned set used
+     before the ratified palette landed; it returns here as the TEXT role
+     rather than displacing the ratified fill. */
+  --aui-color-warning-text: #7d5800;
+  --aui-color-info: #2e5f8a;         /* tokens.css:15 --cyan; 6.25:1 */
+  /* There is no red in the ratified light system, deliberately: theme.css:113-122
+     maps --status-blocked onto --teal-text, "the most severe colour the
+     ratified system has", and records that a true danger hue needs a founder
+     call. So danger and primary-text are one value here, by ruling. 5.53:1.
+     Splitting danger onto its own red IS that founder call, so it is parked
+     for a founder decision rather than taken here. */
+  --aui-color-danger: #a84516;
+  --aui-text-muted: #586878;         /* AA text weight; see role decision above */
+
+  /* tokens.css:16 --on-teal, the text that sits ON the accent fill. 4.99:1
+     against --teal, and load-bearing rather than cosmetic: tool-call-card.css
+     paints button.action[data-variant='primary'] with primary as its
+     BACKGROUND and on-primary as its text. */
+  --aui-color-on-primary: #161c27;
+
+  /* tokens.css:81 --focus-ring is `3px solid var(--cyan)` — the ring colour is
+     --cyan and NOT the accent, deliberately: a ring drawn in the same colour
+     as the primary button's own fill is a ring nobody can see. Only the colour
+     is taken; --aui-focus-width stays this library's 2px. */
+  --aui-focus-ring: #2e5f8a;
+
+  /* The dark scrim parchment needs. --aui-surface-base at
+     --aui-opacity-overlay -- what both overlay components reached for
+     before this token existed -- is a 72% PARCHMENT wash on this theme, so
+     the "overlay" brightened the page instead of pushing it back. This dims
+     it: composited over --paper it drops relative luminance 0.925 -> 0.135. */
+  --aui-color-scrim: rgba(12, 16, 22, 0.62);
+
+  /* tokens.css:19 and :72-73. The light set is tinted (rgba 28,39,58) rather
+     than black, and carries a white inset highlight that has no meaning on a
+     dark ground — which is why these are restated per theme.
+     The ambient halves are the ratified values, unchanged. The 1px CONTACT
+     halves on -md and -lg are new: a single 34px or 60px blur over warm paper
+     reads as haze, and the dialog and drawer frames in the 2026-09-07 audit
+     are exactly that -- a panel dissolving into fog with no edge where it
+     meets the page. */
+  --aui-shadow-xs: 0 1px 1px rgba(28, 39, 58, 0.05);
+  --aui-shadow-sm: 0 1px 2px rgba(28, 39, 58, 0.08), 0 4px 12px rgba(28, 39, 58, 0.08);
+  --aui-shadow-md: 0 1px 2px rgba(28, 39, 58, 0.10), 0 14px 34px rgba(28, 39, 58, 0.13);
+  --aui-shadow-lg: 0 1px 3px rgba(28, 39, 58, 0.12), 0 24px 60px rgba(28, 39, 58, 0.18);
+  --aui-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --aui-elevation-hover: 0 1px 2px rgba(28, 39, 58, 0.10), 0 8px 20px rgba(28, 39, 58, 0.12);
+
+  /* The interaction washes, composed from --ink-rgb like the surface ladder
+     above and for the same reason: a white wash over parchment is nothing at
+     all, so the base rule's white hover would leave every light-theme control
+     with no hover at all. */
+  --aui-state-hover: rgba(29, 42, 58, 0.05);
+  --aui-state-pressed: rgba(29, 42, 58, 0.10);
+
+  /* The NEUTRAL palette, restated because the base rule's washes are white and
+     a white wash on parchment is nothing at all — a neutral badge rendered as
+     an invisible fill on every light surface. Composed from --ink-rgb, the
+     same way the surface ladder above is. */
+  --aui-palette-solid: #8a6f4d;
+  --aui-palette-contrast: #faf6ef;
+  --aui-palette-fg: #4a4336;
+  --aui-palette-subtle: rgba(29, 42, 58, 0.04);
+  --aui-palette-muted: rgba(29, 42, 58, 0.08);
+  --aui-palette-emphasized: rgba(29, 42, 58, 0.14);
+  /* Derived from this theme's own palette-fg, as in the base rule. The old
+     ink wash at 0.18 measured 1.42:1 on both light grounds. */
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #4a4336) 80%, transparent);
+  --aui-palette-focus-ring: #2e5f8a;
+}
+
+/* Dark: the canvas near-black. theme.css:225-270, which took this palette from
+   True dark on 2026-08-18 by founder ruling ("what is true dark right now
+   should just be dark"), superseding the warm-parchment Dark of 2026-08-14.
+   Every status role clears AA on both grounds — the ratios are the worse of
+   #14181f (base) and #1a202a (raised). */
+[data-theme='dark'] {
+  --aui-surface-base: #14181f;       /* theme.css:225 --paper */
+  --aui-surface-raised: #1a202a;     /* theme.css:227 --card */
+  /* theme.css:259-261, composed from --ink-rgb (242,237,227) rather than from
+     white: a neutral-white wash over this paper reads cool grey. */
+  --aui-surface-soft: rgba(242, 237, 227, 0.03);
+  --aui-surface-strong: rgba(242, 237, 227, 0.10);
+  /* A step below theme.css:225 --paper in the same cool family. FILL-ONLY:
+     1.06:1 on --paper, 1.16:1 on the card. The edge holds --
+     --aui-line-subtle measures 4.98:1 on this ground, hairline 1.51:1. */
+  --aui-surface-sunken: #0d1116;
+  --aui-text: #f2ede3;               /* theme.css:228 --ink; 14.02:1 */
+  --aui-text-soft: #e7e2d8;          /* theme.css:230 --ink-soft; 12.67:1 */
+  --aui-text-muted: #9aa5b1;         /* theme.css:231 --ink-mut; 6.54:1 */
+  /* theme.css:235-236 --line / --line2 kept exactly, as the ORNAMENT rung
+     (1.30:1 and 2.17:1 on the worse ground); the two BOUNDARY rungs are
+     re-tuned to clear 1.4.11's 3:1 in the same cool hue family. */
+  --aui-line-hairline: #2c3440;      /* theme.css:235 --line */
+  --aui-line-subtle: #788493;        /* 4.68:1 on --paper, 4.30:1 on the card */
+  --aui-line-strong: rgba(242, 237, 227, 0.54); /* theme.css:236 --line2, re-weighted; 5.23:1 */
+  --aui-color-primary: #e8823f;      /* theme.css:239 --teal; 5.99:1 */
+  --aui-color-primary-text: #e8823f; /* theme.css:245 --teal-text; 5.99:1 */
+  --aui-color-on-primary: #161c27;   /* --on-teal, uninherited from tokens.css:16; 6.26:1 */
+  --aui-color-success: #6fae7f;      /* theme.css:243 --violet; 6.26:1 */
+  --aui-color-warning: #d9a545;      /* theme.css:241 --amber; 7.34:1 */
+  --aui-color-info: #7fb0dd;         /* theme.css:237 --cyan; 7.13:1 */
+  --aui-color-danger: #e8823f;       /* --status-blocked (theme.css:122); 5.99:1 */
+  --aui-focus-ring: #7fb0dd;         /* the --cyan ring, per tokens.css:81 */
+  /* The base rule already carries theme.css:263-270's shadow set (now with a
+     contact layer on every rung and an -xs resting rung), so this theme
+     inherits the whole ladder rather than restating it, --aui-elevation-hover
+     included. Only light and truedark differ. */
+  /* Composed from --ink-rgb (242,237,227) for the same reason the surface
+     ladder above is: a neutral-white wash over this paper reads cool grey. */
+  --aui-state-hover: rgba(242, 237, 227, 0.06);
+  --aui-state-pressed: rgba(242, 237, 227, 0.12);
+  --aui-color-scrim: rgba(4, 6, 10, 0.72);
+  --aui-palette-solid: #9aa5b1;
+  --aui-palette-contrast: #14181f;
+  --aui-palette-fg: #e7e2d8;
+  --aui-palette-subtle: rgba(242, 237, 227, 0.04);
+  --aui-palette-muted: rgba(242, 237, 227, 0.08);
+  --aui-palette-emphasized: rgba(242, 237, 227, 0.14);
+  /* Derived from this theme's palette-fg; the old ink wash at 0.18 was 1.66:1. */
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #e7e2d8) 80%, transparent);
+  --aui-palette-focus-ring: #7fb0dd;
+}
+
+/* True dark: the Agent UI Kit design system's OLED register, theme.css:336-396. Real
+   #000000 — the value an OLED panel switches off entirely — not a very dark
+   blue-grey. Surfaces, ink, borders and shadows come from that token set; the
+   ACCENT deliberately does not (theme.css:350-364, founder ruling 2026-08-18:
+   the design system's #3B82F6 made True dark the only theme that arrived blue
+   while every other one arrived orange, so switching theme silently changed a
+   choice the customer made elsewhere). */
+[data-theme='truedark'] {
+  --aui-surface-base: #000000;       /* theme.css:336 --paper */
+  --aui-surface-raised: #141414;     /* theme.css:338 --card */
+  /* theme.css:379-382: one step more separation per rung than Dark, because
+     with no ambient grey to judge against the eye needs a wider gap. */
+  --aui-surface-soft: rgba(229, 229, 229, 0.04);
+  --aui-surface-strong: rgba(229, 229, 229, 0.12);
+  /* theme.css:336 --paper is pure black, so this ladder has NO room below its
+     base and the well pins to the floor rather than inventing a colour that
+     would be a lift, not a recess: 1.00:1 against --paper by construction.
+     It still reads as sunken where a well actually sits -- inside the #141414
+     card, at 1.14:1 -- and, as everywhere else, the EDGE is what identifies
+     it: --aui-line-subtle 4.89:1 on this ground, hairline 1.46:1. */
+  --aui-surface-sunken: #000000;
+  --aui-text: #e5e5e5;               /* theme.css:339 --ink; 14.62:1 */
+  --aui-text-soft: #a3a3a3;          /* theme.css:341 --ink-soft; 7.30:1 */
+  /* theme.css:326-331's #737373 remains the source system's tertiary neutral,
+     but it measures 4.43:1 on black and 3.89:1 on the raised card. #808080 is
+     the nearest conventional neutral step with AA headroom on both grounds:
+     5.32:1 on black and 4.67:1 on #141414. */
+  --aui-text-muted: #808080;
+  /* theme.css:346-347 --line / --line2 kept exactly as the ORNAMENT rung
+     (1.28:1 and 1.64:1 on the worse ground); the two BOUNDARY rungs re-tuned
+     to clear 3:1. Neutral greys, matching this theme's own line family. */
+  --aui-line-hairline: #2a2a2a;      /* theme.css:346 --line */
+  --aui-line-subtle: #7a7a7a;        /* 4.89:1 on --paper, 4.29:1 on the card */
+  --aui-line-strong: rgba(229, 229, 229, 0.56); /* theme.css:347 --line2, re-weighted; 5.32:1 */
+  --aui-color-primary: #e8823f;      /* theme.css:365 --teal, held from Dark; 6.75:1 */
+  --aui-color-primary-text: #e8823f; /* theme.css:371 --teal-text; 6.75:1 */
+  --aui-color-on-primary: #161c27;   /* --on-teal, uninherited from tokens.css:16; 6.26:1 */
+  --aui-color-success: #22c55e;      /* theme.css:369 --violet; 8.08:1 */
+  --aui-color-warning: #f59e0b;      /* theme.css:367 --amber; 8.58:1 */
+  --aui-color-info: #22d3ee;         /* theme.css:348 --cyan; 10.19:1 */
+  --aui-color-danger: #e8823f;       /* --status-blocked (theme.css:122); 6.75:1 */
+  --aui-focus-ring: #22d3ee;         /* the --cyan ring, per tokens.css:81 */
+  /* theme.css:392-396. Deeper than Dark's on purpose: on true black a shadow
+     has no ambient grey to be judged against, so it must be darker to read as
+     depth at all rather than as a smear. */
+  --aui-shadow-xs: 0 1px 1px 0 rgba(0, 0, 0, 0.45);
+  --aui-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 4px 6px -1px rgba(0, 0, 0, 0.6);
+  --aui-shadow-md: 0 1px 2px 0 rgba(0, 0, 0, 0.6), 0 10px 15px -3px rgba(0, 0, 0, 0.7);
+  --aui-shadow-lg: 0 1px 3px 0 rgba(0, 0, 0, 0.7), 0 20px 25px -5px rgba(0, 0, 0, 0.8);
+  --aui-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  /* Blurs track this theme's own ladder, which runs tighter than the others
+     (theme.css:392-396 uses negative spread rather than a wide soft blur), so
+     the hover rung is 12px here and 20px elsewhere. */
+  --aui-elevation-hover: 0 1px 2px 0 rgba(0, 0, 0, 0.55), 0 8px 12px -2px rgba(0, 0, 0, 0.65);
+  /* One step more separation per rung than Dark, matching theme.css:379-382's
+     reasoning for the surface ladder: with no ambient grey to judge against
+     the eye needs a wider gap. */
+  --aui-state-hover: rgba(229, 229, 229, 0.07);
+  --aui-state-pressed: rgba(229, 229, 229, 0.14);
+  /* Real black is already the deepest ground there is; the scrim's job here is
+     to remove what is behind the modal from consideration, so it is opaque
+     black at a high coverage rather than a tint. */
+  --aui-color-scrim: rgba(0, 0, 0, 0.78);
+  --aui-palette-solid: #737373;
+  --aui-palette-contrast: #000000;
+  --aui-palette-fg: #a3a3a3;
+  --aui-palette-subtle: rgba(229, 229, 229, 0.04);
+  --aui-palette-muted: rgba(229, 229, 229, 0.08);
+  --aui-palette-emphasized: rgba(229, 229, 229, 0.14);
+  /* Derived from this theme's palette-fg; the old wash at 0.22 was 1.64:1. */
+  --aui-palette-border: color-mix(in srgb, var(--aui-palette-fg, #a3a3a3) 80%, transparent);
+  --aui-palette-focus-ring: #22d3ee;
+}
+
+/* Deprecated hue-named aliases. Components never read these. */
+:root,
+[data-theme] {
+  --accent-cyan: var(--aui-color-primary);
+  --accent-success: var(--aui-color-success);
+  --accent-alert: var(--aui-color-danger);
+  --accent-amber: var(--aui-color-warning);
+  --accent-violet: var(--aui-color-info);
+}
+
+/* Theme-bearing elements own the complete token cascade, including the
+   accessibility overrides. A brand-strength attribute intentionally does not:
+   inherit-host must be able to receive the host's tokens instead of resetting
+   them to this library's defaults. */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme] {
+    --aui-dur-instant: 0ms;
+    --aui-dur-fast: 0ms;
+    --aui-dur-base: 0ms;
+    --aui-dur-slow: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  [data-theme] {
+    --aui-line-subtle: CanvasText;
+    --aui-line-strong: CanvasText;
+    --aui-focus-ring: Highlight;
+  }
+}
+
+} /* @layer aui.tokens */

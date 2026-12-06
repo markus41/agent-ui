@@ -1,0 +1,49 @@
+:host { display: block; min-inline-size: 0; color: var(--aui-text, #f7f9fc); font-family: var(--aui-font-sans, system-ui); font-size: var(--aui-fs-body, 16px); }
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-4, 16px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+.leading { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; inline-size: var(--aui-space-6, 32px); block-size: var(--aui-space-6, 32px); border-radius: var(--aui-radius-md, 10px); background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10)); color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); font-weight: var(--aui-weight-medium, 500); }
+.leading-full { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.leading + .body {
+  /* Keep the record copy on the leading tile's row when the action wraps. */
+  max-inline-size: calc(100% - var(--aui-space-6, 32px) - var(--aui-space-3, 12px));
+}
+/* Mirrors aui-eyebrow's .root recipe exactly (colour/size/weight/tracking/
+   case) — not composed via <aui-eyebrow> to avoid pulling a second
+   component's registration into this bundle for five CSS properties. Keep
+   both in sync by hand if the kicker treatment ever changes. */
+.label { color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); font-weight: var(--aui-weight-strong, 650); letter-spacing: var(--aui-tracking-wide, 0.08em); text-transform: uppercase; }
+.line { display: flex; align-items: baseline; gap: var(--aui-space-2, 8px); flex-wrap: wrap; }
+.title { margin: 0; font-family: var(--aui-font-display, system-ui); font-size: var(--aui-fs-title, 20px); font-weight: var(--aui-weight-strong, 650); }
+.status { color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0)); font-size: var(--aui-fs-caption, 14px); font-weight: var(--aui-weight-medium, 500); }
+.meta { color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); }
+.action {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding-inline: var(--aui-space-3, 12px);
+  padding-block: var(--aui-space-2, 8px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-md, 10px);
+  background: transparent;
+  color: var(--aui-text, #f7f9fc);
+  font: inherit;
+  font-weight: var(--aui-weight-medium, 500);
+  cursor: var(--aui-cursor-button, pointer);
+}
+.action:disabled { opacity: var(--aui-opacity-disabled, 0.4); cursor: var(--aui-cursor-disabled, not-allowed); }
+.action:focus-visible { outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0)); outline-offset: var(--aui-focus-offset, 2px); }

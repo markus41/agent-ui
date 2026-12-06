@@ -1,0 +1,166 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  min-block-size: calc(
+    var(--aui-space-6, 32px) +
+    var(--aui-space-6, 32px) +
+    var(--aui-space-6, 32px) +
+    var(--aui-space-6, 32px) +
+    var(--aui-space-6, 32px) +
+    var(--aui-space-5, 24px) +
+    var(--aui-border-width-hairline, 1px) +
+    var(--aui-border-width-hairline, 1px)
+  );
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+}
+
+.label {
+  inline-size: fit-content;
+  overflow-wrap: anywhere;
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.required {
+  margin-inline-start: var(--aui-space-1, 4px);
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.help,
+.error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.help {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.error {
+  color: var(--aui-color-danger, #ea8270);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.required[hidden],
+.help[hidden],
+.error[hidden] {
+  display: none;
+}
+
+.control-frame {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  /* Keep token chrome outside the native scrolling control, as TextInput
+     does. Native rounded borders can rasterize differently after repaint. */
+  /* A recess, not a lift. --aui-surface-raised put this field's interior on
+     the same rung as the card it sits in, so the control read as a panel.
+     --aui-surface-sunken is the rung U1 added for exactly this -- an input,
+     a search field's interior, a code block, a log pane. The EDGE still
+     identifies the control: tools/guards/non-text-contrast.test.ts measures
+     --aui-line-subtle on the sunken ground as well as on base and raised. */
+  background: var(--aui-surface-sunken, #03070d);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-text, text);
+  transition:
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    background-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.control {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  resize: none;
+  cursor: var(--aui-cursor-text, text);
+}
+
+:host([resizable]) .control {
+  resize: vertical;
+}
+
+.control::placeholder {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.control-frame:hover:has(.control:enabled:read-write:not([aria-invalid='true'])) {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.control-frame:has(.control:focus-visible) {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.control:focus-visible {
+  outline: none;
+}
+
+.control-frame:has(.control[aria-invalid='true']) {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.control:disabled {
+  color: color-mix(in srgb, currentColor calc(var(--aui-opacity-disabled, 0.4) * 100%), transparent);
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.control-frame:has(.control:disabled) {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.control:disabled::placeholder {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.control-frame:has(.control:read-only:enabled) {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-5, 24px) 0;
+  min-block-size: calc(
+    var(--aui-space-6, 32px) +
+    var(--aui-space-6, 32px) +
+    var(--aui-space-6, 32px) +
+    var(--aui-space-6, 32px) +
+    var(--aui-space-6, 32px) +
+    var(--aui-space-5, 24px) +
+    var(--aui-border-width-hairline, 1px) +
+    var(--aui-border-width-hairline, 1px)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-frame {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .control-frame:has(.control[aria-invalid='true']) {
+    border-width: var(--aui-border-width-thin, 2px);
+  }
+}

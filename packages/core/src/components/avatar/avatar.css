@@ -1,0 +1,107 @@
+:host {
+  display: inline-flex;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+/* The mark every avatar shares. Nothing here decides scale or corner — those
+   are the two recipe axes below, and keeping them out of this rule is what
+   lets one element serve a 24px list row and a 48px profile header.
+
+   `aspect-ratio` rather than a matching block-size on every size rule: one
+   named ratio token means a square mark cannot drift into a slightly-tall
+   rectangle when a size rung is edited. */
+.root {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  aspect-ratio: var(--aui-ratio-square, 1 / 1);
+  background: var(--aui-palette-subtle, rgba(255, 255, 255, 0.04));
+  color: var(--aui-palette-fg, #b9c5d2);
+  border-style: solid;
+  border-width: var(--aui-border-width-hairline, 1px);
+  border-color: var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-tight, 1.2);
+  user-select: none;
+}
+
+/* The answer, always present and always underneath. The picture is painted
+   over it, so nothing has to succeed for this to be correct. */
+.initials {
+  letter-spacing: var(--aui-tracking-normal, 0em);
+}
+
+/* Absolutely positioned so it covers the initials completely rather than
+   pushing them out of the box — a partially transparent picture then reads as
+   one mark, not two stacked ones. */
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A picture that failed to load is taken out of the paint, not out of the DOM:
+   the browser would otherwise draw its own broken-image glyph on top of the
+   initials, which is worse than either alone. */
+.image[data-failed] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis 1 — size.
+
+   A 24/32/48 ladder built from the space scale, so a host that changes
+   --aui-density moves all three together rather than stranding one.
+   --------------------------------------------------------------------------- */
+:host([size='sm']) .root {
+  inline-size: var(--aui-space-5, 24px);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+:host([size='md']) .root {
+  inline-size: var(--aui-space-6, 32px);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+:host([size='lg']) .root {
+  inline-size: calc(var(--aui-space-6, 32px) + var(--aui-space-4, 16px));
+  font-size: var(--aui-fs-body, 16px);
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis 2 — shape.
+
+   50% is a literal rather than a token because there is no radius token that
+   means "however round this box has to be to be a circle" — --aui-radius-lg
+   is 14px, which is a rounded square at 48px and a circle at 24px. A percentage
+   is the only value that stays a circle across the whole size ladder.
+   --------------------------------------------------------------------------- */
+:host([shape='circle']) .root {
+  /* --aui-radius-full, not a raw 50%: 50% draws an ELLIPSE the moment the
+     box stops being square, where the pill rung stays a capsule. */
+  border-radius: var(--aui-radius-full, 9999px);
+}
+
+:host([shape='square']) .root {
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+/* An avatar is not focusable, but a host may wrap one in something that is,
+   and ::part(root) is a legitimate place to hang a ring. Scoped to
+   :focus-visible so the ring never appears on a mouse press — which reads as a
+   bug and trains people to delete focus styling altogether.
+
+   Note for anyone editing this file: the guard in tools/guards/keyboard.test.ts
+   scans the stylesheet that reaches the shadow root, comments included, so
+   naming the unscoped pseudo-class even in prose fails it. Say "unscoped". */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}

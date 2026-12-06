@@ -1,0 +1,198 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: grid;
+  gap: var(--aui-space-2, 8px);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+  min-inline-size: 0;
+}
+
+.label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.help,
+.error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+.help {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.error {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  /* A recess, not a lift. --aui-surface-raised put this field's interior on
+     the same rung as the card it sits in, so the control read as a panel.
+     --aui-surface-sunken is the rung U1 added for exactly this -- an input,
+     a search field's interior, a code block, a log pane. The EDGE still
+     identifies the control: tools/guards/non-text-contrast.test.ts measures
+     --aui-line-subtle on the sunken ground as well as on base and raised. */
+  background: var(--aui-surface-sunken, #03070d);
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  transition: border-color var(--aui-dur-fast, 140ms)
+    var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.control:hover:has(.input:enabled:read-write:not([aria-invalid='true'])) {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.control:has(.input:focus-visible),
+.control:has(.stepper:focus-visible) {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.control:has(.input[aria-invalid='true']) {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.input,
+.stepper {
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px));
+  margin: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+}
+
+.input {
+  min-inline-size: 0;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  text-align: center;
+  appearance: textfield;
+}
+
+.input::-webkit-inner-spin-button,
+.input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.stepper {
+  display: grid;
+  place-items: center;
+  min-inline-size: calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px));
+  padding: 0 var(--aui-space-3, 12px);
+  color: var(--aui-text-soft, #b9c5d2);
+  cursor: var(--aui-cursor-button, pointer);
+  transition:
+    color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.decrement {
+  border-inline-end: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.increment {
+  border-inline-start: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+}
+
+.stepper:hover:not(:disabled) {
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.stepper:active:not(:disabled) {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.stepper:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: calc(-1 * var(--aui-focus-width, 2px));
+}
+
+.input:disabled,
+.stepper:disabled {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.control:has(.input:read-only:enabled) {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.input:disabled,
+.stepper:disabled {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.state-notice {
+  display: inline-flex;
+  flex: none;
+  flex-direction: row;
+  gap: 0;
+  max-inline-size: 50%;
+  min-inline-size: 0;
+  padding: 0;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.notice-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-detail {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control,
+  .stepper {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .control:has(.input[aria-invalid='true']) {
+    border-width: var(--aui-border-width-thin, 2px);
+  }
+}

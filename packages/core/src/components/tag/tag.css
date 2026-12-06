@@ -1,0 +1,141 @@
+/* ---------------------------------------------------------------------------
+   Top alignment, in both layout contexts, because a tag is almost never alone.
+
+   The shape a tag lives in is a label column beside a wrapping row of tags:
+
+     Skills    [Excel] [Power BI] [DAX]
+               [Fabric] [SQL] [Python]
+               [Dataverse]
+
+   Two different mechanisms drag the label down out of that alignment, and this
+   component is the only place both can be closed once:
+
+     - In an INLINE context, an inline-flex box aligns on its baseline by
+       default, and its baseline is its first item's — so padding plus a
+       wrapped third line pushes the whole line box down and the one-line label
+       slides with it. `vertical-align: top` takes the tag out of baseline
+       alignment entirely.
+     - In a FLEX row, the default `align-items: stretch` makes the tag as tall
+       as the tallest item on the line, and a parent that sets `center` pushes
+       it to the middle of three lines' worth of height. `align-self: start` on
+       the host wins over the parent's `align-items` either way.
+
+   A host that genuinely wants centred tags overrides `align-self` from
+   outside; nothing here is unrecoverable. What is unrecoverable is the version
+   where every consumer has to rediscover the two rules.
+   --------------------------------------------------------------------------- */
+:host {
+  display: inline-flex;
+  align-self: start;
+  vertical-align: top;
+  max-inline-size: 100%;
+  font-family: var(--aui-font-sans, system-ui);
+}
+
+/* The shape every tag shares. Squarer than a Badge or a StatusPill on purpose:
+   both of those are fully rounded pills, and the corner radius is the fastest
+   available tell that this is a piece of CONTENT — a skill, a category, a
+   label somebody typed — rather than a status somebody should act on. */
+.root {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  border-style: solid;
+  border-width: var(--aui-border-width-hairline, 1px);
+  border-color: transparent;
+  /* The xs rung -- the tokens README names the tag as its consumer: at this
+     size a 4px corner reads as a rounded box rather than as a crisp label. */
+  border-radius: var(--aui-radius-xs, 2px);
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+/* The label never wraps INSIDE the tag. A tag is one indivisible token, so a
+   row of them wraps between tags, which is what keeps the row scannable; a tag
+   that broke its own words across two lines would read as two tags. */
+.label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis 1 — variant.
+
+   Every rule here resolves to a NEUTRAL surface, line or text role, and not
+   one of them touches a --aui-palette-* role. That is the mechanical reason
+   this component cannot carry a tone the way Badge does: there is nothing for
+   a [data-palette] to re-point. Weight is the only axis a tag has.
+   --------------------------------------------------------------------------- */
+:host([variant='solid']) .root {
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  border-color: transparent;
+}
+
+:host([variant='subtle']) .root {
+  color: var(--aui-text-soft, #b9c5d2);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  border-color: transparent;
+}
+
+/* Outline carries the tag entirely in a hairline, so it stays legible on a
+   surface that already has a fill of its own. */
+:host([variant='outline']) .root {
+  color: var(--aui-text-soft, #b9c5d2);
+  background: transparent;
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis 2 — size.
+
+   A 24/32 ladder built from the space scale, one notch under the control
+   ladder in button.css, so a tag never reads as something pressable. Both
+   steps move together when a host changes --aui-density.
+   --------------------------------------------------------------------------- */
+:host([size='sm']) .root {
+  min-block-size: var(--aui-space-5, 24px);
+  padding-block: 0;
+  padding-inline: var(--aui-space-2, 8px);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+:host([size='md']) .root {
+  min-block-size: var(--aui-space-6, 32px);
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-3, 12px);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+/* A tag is not focusable, but a host may wrap one in something that is —
+   a removable filter chip, a link to the category — and ::part(root) is a
+   legitimate place to hang the ring. Scoped so the ring never appears on a
+   mouse press, which reads as a bug and trains people to delete focus styling
+   altogether. The ring reads the product focus token rather than the palette
+   role Badge uses, for the same reason as the variants above: nothing in this
+   component ever repoints a palette.
+
+   Note for anyone editing this file: the guard in tools/guards/keyboard.test.ts
+   scans the stylesheet that reaches the shadow root, comments included, so
+   naming the unscoped pseudo-class even in prose fails it. Say "unscoped". */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (forced-colors: active) {
+  .root {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}

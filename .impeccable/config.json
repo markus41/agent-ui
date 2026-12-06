@@ -1,0 +1,50 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "_site/catalog/dojo/index.html"
+        ],
+        "createdAt": "2026-12-02T02:09:17.850Z",
+        "reason": "Agent: the dojo renders the documented warm-parchment light theme from packages/tokens/src/root.css."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "_site/catalog/components/aui-callout.html",
+          "_site/catalog/components/aui-center.html",
+          "_site/catalog/components/aui-container.html",
+          "_site/catalog/components/aui-eyebrow.html",
+          "_site/catalog/components/aui-separator.html",
+          "_site/catalog/components/aui-simple-grid.html",
+          "_site/catalog/components/aui-skeleton.html",
+          "_site/catalog/components/aui-spacer.html",
+          "_site/catalog/components/aui-spinner.html",
+          "_site/catalog/components/aui-status-pill.html",
+          "_site/catalog/components/aui-tag.html",
+          "_site/catalog/components/aui-tooltip.html",
+          "_site/catalog/components/aui-unread-dot.html",
+          "_site/catalog/components/aui-wrap.html"
+        ],
+        "createdAt": "2026-12-02T02:09:17.857Z",
+        "reason": "Agent: on these catalog pages the sole rendered 3px left border identifies the source note. Its style is preserved from the original catalog."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "_site/catalog/components/aui-activity-line.html",
+          "_site/catalog/components/aui-aspect-ratio.html",
+          "_site/catalog/components/aui-badge.html"
+        ],
+        "createdAt": "2026-12-02T03:33:20.210Z",
+        "reason": "Agent: on these catalog pages the sole rendered 3px left border identifies the source note. Its style is preserved from the original catalog."
+      }
+    ]
+  }
+}

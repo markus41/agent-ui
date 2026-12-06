@@ -1,0 +1,59 @@
+{
+  "$comment": "The aui-app-host fixture corpus: four apps a host must survive, written by hand for this repository rather than captured from a live host. Each is a complete HTML5 document that a host frames through createMcpAppHostPlan (or withHostCsp + buildMcpAppCsp) and speaks the neutral host-report envelope on the 'aui-app-host' channel - never MCP Apps JSON-RPC, which is the adapter's job and is proven in packages/mcp-apps/src/host.test.ts. Exercised by tools/visual/app-host.spec.ts under pnpm smoke:widgets. Adding a scenario here is adding a row below plus its document; there is no second list.",
+  "schemaVersion": 1,
+  "channel": "aui-app-host",
+  "scenarios": [
+    {
+      "id": "benign",
+      "file": "benign.html",
+      "summary": "A well-behaved app: reports ready, asks for nothing, reaches nothing.",
+      "requestedCapabilities": [],
+      "allowedCapabilities": [],
+      "expect": {
+        "hostState": "ready",
+        "framed": true,
+        "capabilityRequests": 0,
+        "auditRecords": 0
+      }
+    },
+    {
+      "id": "denied-capability",
+      "file": "denied-capability.html",
+      "summary": "Asks to write edits the workspace has not granted. The host hands the request out and records the denial; it never draws the decision.",
+      "requestedCapabilities": ["commit-edits-on-grant"],
+      "allowedCapabilities": [],
+      "expect": {
+        "hostState": "ready",
+        "framed": true,
+        "capabilityRequests": 1,
+        "auditOutcome": "blocked",
+        "consentControlsInShadowRoot": 0
+      }
+    },
+    {
+      "id": "crashing",
+      "file": "crashing.html",
+      "summary": "Throws while starting. The host contains it: a readable failure, a reload and an open-elsewhere request, and nothing reaching the host page.",
+      "requestedCapabilities": [],
+      "allowedCapabilities": [],
+      "expect": {
+        "hostState": "error",
+        "framed": false,
+        "hostPageErrors": 0,
+        "loadFailedEvents": 1
+      }
+    },
+    {
+      "id": "csp-violation",
+      "file": "csp-violation.html",
+      "summary": "Attempts network egress and an external image under the default policy, and reports whether either got through. Both must be blocked.",
+      "requestedCapabilities": [],
+      "allowedCapabilities": [],
+      "expect": {
+        "connectBlocked": true,
+        "imageBlocked": true,
+        "hostState": "error"
+      }
+    }
+  ]
+}

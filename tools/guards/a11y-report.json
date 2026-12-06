@@ -1,0 +1,2013 @@
+{
+  "version": 1,
+  "commit": "8cbb031",
+  "generator": "pnpm snapshot:a11y",
+  "rules": [
+    "accesskeys",
+    "area-alt",
+    "aria-allowed-attr",
+    "aria-allowed-role",
+    "aria-braille-equivalent",
+    "aria-command-name",
+    "aria-conditional-attr",
+    "aria-deprecated-role",
+    "aria-dialog-name",
+    "aria-hidden-body",
+    "aria-hidden-focus",
+    "aria-input-field-name",
+    "aria-meter-name",
+    "aria-progressbar-name",
+    "aria-prohibited-attr",
+    "aria-required-attr",
+    "aria-required-children",
+    "aria-required-parent",
+    "aria-roles",
+    "aria-tab-name",
+    "aria-text",
+    "aria-toggle-field-name",
+    "aria-tooltip-name",
+    "aria-treeitem-name",
+    "aria-valid-attr",
+    "aria-valid-attr-value",
+    "autocomplete-valid",
+    "avoid-inline-spacing",
+    "blink",
+    "button-name",
+    "definition-list",
+    "dlitem",
+    "document-title",
+    "duplicate-id-aria",
+    "empty-heading",
+    "empty-table-header",
+    "form-field-multiple-labels",
+    "frame-focusable-content",
+    "frame-tested",
+    "frame-title",
+    "frame-title-unique",
+    "heading-order",
+    "html-has-lang",
+    "html-lang-valid",
+    "html-xml-lang-mismatch",
+    "image-alt",
+    "image-redundant-alt",
+    "input-button-name",
+    "input-image-alt",
+    "label",
+    "label-title-only",
+    "landmark-banner-is-top-level",
+    "landmark-contentinfo-is-top-level",
+    "landmark-main-is-top-level",
+    "landmark-no-duplicate-banner",
+    "landmark-no-duplicate-contentinfo",
+    "landmark-no-duplicate-main",
+    "landmark-one-main",
+    "landmark-unique",
+    "link-in-text-block",
+    "link-name",
+    "list",
+    "listitem",
+    "marquee",
+    "meta-refresh",
+    "meta-viewport",
+    "meta-viewport-large",
+    "nested-interactive",
+    "no-autoplay-audio",
+    "object-alt",
+    "page-has-heading-one",
+    "presentation-role-conflict",
+    "region",
+    "role-img-alt",
+    "scope-attr-valid",
+    "scrollable-region-focusable",
+    "select-name",
+    "server-side-image-map",
+    "skip-link",
+    "summary-name",
+    "svg-img-alt",
+    "tabindex",
+    "table-duplicate-name",
+    "td-headers-attr",
+    "th-has-data-cells",
+    "valid-lang",
+    "video-caption"
+  ],
+  "disabledRules": [
+    "color-contrast",
+    "target-size"
+  ],
+  "browser": {
+    "rules": [
+      "color-contrast",
+      "target-size"
+    ],
+    "spec": "tools/visual/axe-layout.spec.ts",
+    "command": "pnpm visual"
+  },
+  "entries": {
+    "Accordion": {
+      "tagName": "aui-accordion",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ActionCard": {
+      "tagName": "aui-action-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 15,
+      "surfaces": 90,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ActivityLine": {
+      "tagName": "aui-activity-line",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AgentForm": {
+      "tagName": "aui-agent-form",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AnswerCard": {
+      "tagName": "aui-answer-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 12,
+      "surfaces": 72,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AppHost": {
+      "tagName": "aui-app-host",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ApprovalCard": {
+      "tagName": "aui-approval-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ArtifactPreview": {
+      "tagName": "aui-artifact-preview",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 8,
+      "surfaces": 48,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AspectRatio": {
+      "tagName": "aui-aspect-ratio",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 15,
+      "surfaces": 90,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AttachmentChip": {
+      "tagName": "aui-attachment-chip",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 9,
+      "surfaces": 54,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AudioPlayback": {
+      "tagName": "aui-audio-playback",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AvailabilityPicker": {
+      "tagName": "aui-availability-picker",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Avatar": {
+      "tagName": "aui-avatar",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Badge": {
+      "tagName": "aui-badge",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 15,
+      "surfaces": 90,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Banner": {
+      "tagName": "aui-banner",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 4,
+      "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Box": {
+      "tagName": "aui-box",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Breadcrumb": {
+      "tagName": "aui-breadcrumb",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Button": {
+      "tagName": "aui-button",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Callout": {
+      "tagName": "aui-callout",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 4,
+      "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Canvas": {
+      "tagName": "aui-canvas",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "CapabilityChecklist": {
+      "tagName": "aui-capability-checklist",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Card": {
+      "tagName": "aui-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 9,
+      "surfaces": 54,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Center": {
+      "tagName": "aui-center",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 4,
+      "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ChangePreview": {
+      "tagName": "aui-change-preview",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ChannelMessagePreview": {
+      "tagName": "aui-channel-message-preview",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Chart": {
+      "tagName": "aui-chart",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 20,
+      "surfaces": 120,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Checkbox": {
+      "tagName": "aui-checkbox",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ChoiceRow": {
+      "tagName": "aui-choice-row",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "CitationChip": {
+      "tagName": "aui-citation-chip",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Clipboard": {
+      "tagName": "aui-clipboard",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "CollisionResolver": {
+      "tagName": "aui-collision-resolver",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "CommandPalette": {
+      "tagName": "aui-command-palette",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Container": {
+      "tagName": "aui-container",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ConversationMap": {
+      "tagName": "aui-conversation-map",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 7,
+      "surfaces": 42,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DataGrid": {
+      "tagName": "aui-data-grid",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DateDurationInput": {
+      "tagName": "aui-date-duration-input",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DecisionCard": {
+      "tagName": "aui-decision-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DecisionLog": {
+      "tagName": "aui-decision-log",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DeckBuilder": {
+      "tagName": "aui-deck-builder",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DestinationBatchPicker": {
+      "tagName": "aui-destination-batch-picker",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Dialog": {
+      "tagName": "aui-dialog",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DiffView": {
+      "tagName": "aui-diff",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DocumentBuilder": {
+      "tagName": "aui-document-builder",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Drawer": {
+      "tagName": "aui-drawer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "EmptyState": {
+      "tagName": "aui-empty-state",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Eyebrow": {
+      "tagName": "aui-eyebrow",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "FactGrid": {
+      "tagName": "aui-fact-grid",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Field": {
+      "tagName": "aui-field",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "FileUpload": {
+      "tagName": "aui-file-upload",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "FilingDestination": {
+      "tagName": "aui-filing-destination",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 12,
+      "surfaces": 72,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "FilterBar": {
+      "tagName": "aui-filter-bar",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Flex": {
+      "tagName": "aui-flex",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Flow": {
+      "tagName": "aui-flow",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Grid": {
+      "tagName": "aui-grid",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "HonestState": {
+      "tagName": "aui-honest-state",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 4,
+      "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "InspectionSummary": {
+      "tagName": "aui-inspection-summary",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 12,
+      "surfaces": 72,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "InterruptPrompt": {
+      "tagName": "aui-interrupt-prompt",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 5,
+      "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ItemSelector": {
+      "tagName": "aui-item-selector",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Kanban": {
+      "tagName": "aui-kanban",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "KeyChord": {
+      "tagName": "aui-key-chord",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ListRow": {
+      "tagName": "aui-list-row",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 5,
+      "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "MeetingBrief": {
+      "tagName": "aui-meeting-brief",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "MeetingList": {
+      "tagName": "aui-meeting-list",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "MembersTable": {
+      "tagName": "aui-members-table",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Menu": {
+      "tagName": "aui-menu",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 4,
+      "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "MessageComposer": {
+      "tagName": "aui-message-composer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "MessageThread": {
+      "tagName": "aui-message-thread",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "NavItem": {
+      "tagName": "aui-nav-item",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "NumberInput": {
+      "tagName": "aui-number-input",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "OutputTray": {
+      "tagName": "aui-output-tray",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "PageHeader": {
+      "tagName": "aui-page-header",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Pagination": {
+      "tagName": "aui-pagination",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "PersonProfile": {
+      "tagName": "aui-person-profile",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 12,
+      "surfaces": 72,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Popover": {
+      "tagName": "aui-popover",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 4,
+      "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ProcessMap": {
+      "tagName": "aui-process-map",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Progress": {
+      "tagName": "aui-progress",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 15,
+      "surfaces": 90,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "PromptComposer": {
+      "tagName": "aui-prompt-composer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "QuickPromptChips": {
+      "tagName": "aui-quick-prompt-chips",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RadioGroup": {
+      "tagName": "aui-radio-group",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ReasoningPanel": {
+      "tagName": "aui-reasoning-panel",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RecordEditor": {
+      "tagName": "aui-record-editor",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RecordHeader": {
+      "tagName": "aui-record-header",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RecordList": {
+      "tagName": "aui-record-list",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RenderedPageViewer": {
+      "tagName": "aui-rendered-page-viewer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 12,
+      "surfaces": 72,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ResizeHandle": {
+      "tagName": "aui-resize-handle",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RichComposer": {
+      "tagName": "aui-rich-composer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ScheduleGrid": {
+      "tagName": "aui-schedule-grid",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SearchProgress": {
+      "tagName": "aui-search-progress",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 5,
+      "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Select": {
+      "tagName": "aui-select",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SendCard": {
+      "tagName": "aui-send-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 20,
+      "surfaces": 120,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Separator": {
+      "tagName": "aui-separator",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SimpleGrid": {
+      "tagName": "aui-simple-grid",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Skeleton": {
+      "tagName": "aui-skeleton",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Slider": {
+      "tagName": "aui-slider",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SourceChips": {
+      "tagName": "aui-source-chips",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Spacer": {
+      "tagName": "aui-spacer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 14,
+      "surfaces": 84,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Spinner": {
+      "tagName": "aui-spinner",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SplitShell": {
+      "tagName": "aui-split-shell",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Stack": {
+      "tagName": "aui-stack",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "StatePanel": {
+      "tagName": "aui-state-panel",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "StatTile": {
+      "tagName": "aui-stat-tile",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "StatusPill": {
+      "tagName": "aui-status-pill",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 5,
+      "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Stepper": {
+      "tagName": "aui-stepper",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "StreamingText": {
+      "tagName": "aui-streaming-text",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SuggestedActions": {
+      "tagName": "aui-suggested-actions",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SurfaceShell": {
+      "tagName": "aui-surface-shell",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Tabs": {
+      "tagName": "aui-tabs",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Tag": {
+      "tagName": "aui-tag",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "TaskEditor": {
+      "tagName": "aui-task-editor",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "TaskList": {
+      "tagName": "aui-task-list",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "TerminalOutput": {
+      "tagName": "aui-terminal-output",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Textarea": {
+      "tagName": "aui-textarea",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "TextInput": {
+      "tagName": "aui-text-input",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 12,
+      "surfaces": 72,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Timeline": {
+      "tagName": "aui-timeline",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Toast": {
+      "tagName": "aui-toast",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 5,
+      "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Toggle": {
+      "tagName": "aui-toggle",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ToolCallCard": {
+      "tagName": "aui-tool-call-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Tooltip": {
+      "tagName": "aui-tooltip",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 4,
+      "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Transcript": {
+      "tagName": "aui-transcript",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "TranscriptViewer": {
+      "tagName": "aui-transcript-viewer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "TreeView": {
+      "tagName": "aui-tree-view",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "UndoReceipt": {
+      "tagName": "aui-undo-receipt",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 5,
+      "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "UnreadDot": {
+      "tagName": "aui-unread-dot",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "UserCard": {
+      "tagName": "aui-user-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "WorkbookBuilder": {
+      "tagName": "aui-workbook-builder",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "WorkItemCard": {
+      "tagName": "aui-work-item-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Wrap": {
+      "tagName": "aui-wrap",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 24,
+      "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    }
+  }
+}

@@ -1,0 +1,242 @@
+:host {
+  display: block;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.root {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  box-shadow: var(--aui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
+}
+
+.root[data-tone='destructive'] {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.root[data-decision='approved'] {
+  border-color: var(--aui-color-success, #48c78e);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px) var(--aui-space-4, 16px);
+  padding: var(--aui-space-5, 24px) var(--aui-space-5, 24px) var(--aui-space-3, 12px);
+}
+
+.dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.root[data-tone='caution'] .dot {
+  color: var(--aui-color-warning-text, #f2b544);
+}
+
+.root[data-tone='destructive'] .dot {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.root[data-decision='approved'] .dot {
+  color: var(--aui-color-success, #48c78e);
+}
+
+.summary {
+  flex: 1 1 auto;
+  font-size: var(--aui-fs-title, 22px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.status {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.question,
+.headline,
+.notice,
+.fields,
+.preview,
+.disclosure,
+.execution,
+.recovery {
+  margin-inline: var(--aui-space-5, 24px);
+}
+
+.question {
+  margin-block-end: var(--aui-space-3, 12px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.headline:empty,
+.preview:empty {
+  display: none;
+}
+
+.notice {
+  margin-block-end: var(--aui-space-3, 12px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.fields {
+  margin-block-end: var(--aui-space-3, 12px);
+}
+
+.preview {
+  margin-block-end: var(--aui-space-3, 12px);
+  max-block-size: 16rem;
+  overflow: auto;
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-base, #060b14);
+}
+
+.preview ::slotted(*) {
+  margin: 0;
+  padding: var(--aui-space-3, 12px);
+}
+
+.disclosure {
+  margin-block-end: var(--aui-space-3, 12px);
+}
+
+.disclosure-summary {
+  color: var(--aui-text, #f7f9fc);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  cursor: pointer;
+}
+
+.disclosure-body {
+  padding-block-start: var(--aui-space-2, 8px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+/* The execution machine, which is not the decision machine — see the class
+   doc for why the box appears only once `decision` leaves `pending`, and why
+   that (not `execution` on its own) is what keeps this row from reflowing
+   the card as `execution` moves from `idle` through `executing` to
+   `succeeded`/`failed`/`retried`. */
+.execution {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+  margin-block-end: var(--aui-space-3, 12px);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.execution-label {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.execution-value {
+  color: var(--aui-text, #f7f9fc);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.root[data-execution='failed'] .execution-value,
+.root[data-execution='retried'] .execution-value {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+.root[data-execution='succeeded'] .execution-value {
+  color: var(--aui-color-success, #48c78e);
+}
+
+.recovery:empty {
+  display: none;
+}
+
+.recovery {
+  margin-block-end: var(--aui-space-2, 8px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+}
+
+.state-notice {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--aui-space-3, 12px);
+  inset-inline-end: var(--aui-space-3, 12px);
+  max-inline-size: 45%;
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.state-notice[hidden] {
+  display: none;
+}
+
+.state-title {
+  color: var(--aui-text, #f7f9fc);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  padding: var(--aui-space-4, 16px) var(--aui-space-5, 24px);
+  border-block-start: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  background: var(--aui-surface-base, #060b14);
+}
+
+.footer[hidden] { display: none; }
+
+.decided {
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+}
+
+.actions ::slotted(*) {
+  flex: none;
+}
+
+@media (max-width: 30rem) {
+  .heading,
+  .footer {
+    padding-inline: var(--aui-space-4, 16px);
+  }
+
+  .question,
+  .headline,
+  .notice,
+  .fields,
+  .preview,
+  .disclosure,
+  .execution,
+  .recovery {
+    margin-inline: var(--aui-space-4, 16px);
+  }
+
+  .footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .actions,
+  .actions ::slotted(*) {
+    inline-size: 100%;
+  }
+}

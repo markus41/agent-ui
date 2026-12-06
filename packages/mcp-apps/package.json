@@ -1,0 +1,66 @@
+{
+  "name": "@markus41/agent-ui-mcp-apps",
+  "version": "0.13.2",
+  "description": "Framework-agnostic MCP Apps protocol, bridge, and server metadata helpers for Agent UI Kit surfaces.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/markus41/agent-ui#readme",
+  "bugs": {
+    "url": "https://github.com/markus41/agent-ui/issues"
+  },
+  "keywords": [
+    "agent-ui",
+    "mcp",
+    "mcp-apps",
+    "embedded-ui",
+    "json-rpc"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./bridge": {
+      "types": "./dist/bridge.d.ts",
+      "import": "./dist/bridge.js"
+    },
+    "./protocol": {
+      "types": "./dist/protocol.d.ts",
+      "import": "./dist/protocol.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./sandbox": {
+      "types": "./dist/sandbox.d.ts",
+      "import": "./dist/sandbox.js"
+    },
+    "./effect-host": {
+      "types": "./dist/effect-host.d.ts",
+      "import": "./dist/effect-host.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus41/agent-ui.git",
+    "directory": "packages/mcp-apps"
+  },
+  "dependencies": {
+    "effect": "4.1.7"
+  }
+}

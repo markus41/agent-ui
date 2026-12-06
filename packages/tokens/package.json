@@ -1,0 +1,48 @@
+{
+  "name": "@markus41/agent-ui-tokens",
+  "version": "0.13.2",
+  "description": "Theme, personalization, and host-adapter tokens for Agent UI Kit surfaces.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/markus41/agent-ui#readme",
+  "bugs": {
+    "url": "https://github.com/markus41/agent-ui/issues"
+  },
+  "keywords": [
+    "agent-ui",
+    "design-tokens",
+    "css",
+    "theming",
+    "web-components"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./root.css": "./dist/root.css",
+    "./adapters/a2ui.css": "./dist/adapters/a2ui.css",
+    "./adapters/mcp-apps.css": "./dist/adapters/mcp-apps.css"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus41/agent-ui.git",
+    "directory": "packages/tokens"
+  }
+}

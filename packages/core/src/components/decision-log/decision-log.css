@@ -1,0 +1,43 @@
+:host { display: block; color: var(--aui-text, #f7f9fc); font-family: var(--aui-font-sans, system-ui); font-size: var(--aui-fs-body, 16px); }
+
+.root { display: flex; flex-direction: column; gap: var(--aui-space-4, 16px); }
+
+.label { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--aui-space-3, 12px); color: var(--aui-text-muted, #7f91a5); font-size: var(--aui-fs-caption, 14px); font-weight: var(--aui-weight-medium, 500); overflow-wrap: anywhere; }
+
+.notice { display: inline-flex; align-items: baseline; gap: var(--aui-space-1, 4px); padding: 0; color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0)); }
+
+.group { display: flex; flex-direction: column; gap: var(--aui-space-2, 8px); }
+
+.group-heading { font-weight: var(--aui-weight-strong, 650); overflow-wrap: anywhere; }
+
+.decisions { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.decision { display: grid; grid-template-columns: var(--aui-space-5, 24px) minmax(0, 1fr); column-gap: var(--aui-space-3, 12px); }
+
+.rail { position: relative; display: flex; justify-content: center; }
+
+/* Ornament: the connector belongs to the decision after this marker. */
+.decision:not(:last-child) .rail::after { position: absolute; inset-block: var(--aui-space-4, 16px) 0; inline-size: var(--aui-border-width-hairline, 1px); background: var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); content: ''; }
+
+/* Shape carries status alongside the pill's word: filled agreed, hollow proposed, dashed superseded. */
+.marker { z-index: 1; box-sizing: border-box; inline-size: var(--aui-space-3, 12px); block-size: var(--aui-space-3, 12px); margin-block-start: var(--aui-space-1, 4px); border: var(--aui-border-width-thin, 2px) solid var(--aui-color-info, #9c91ff); border-radius: var(--aui-radius-lg, 14px); background: var(--aui-surface-raised, #0b1521); }
+
+.decision[data-status='agreed'] .marker { border-color: var(--aui-color-success, #48c78e); background: var(--aui-color-success, #48c78e); }
+
+.decision[data-status='superseded'] .marker { border-style: dashed; border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50)); }
+
+.content { display: flex; flex-direction: column; align-items: flex-start; gap: var(--aui-space-1, 4px); min-inline-size: 0; padding-block-end: var(--aui-space-3, 12px); }
+
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--aui-space-2, 8px); align-self: stretch; }
+
+.text { min-inline-size: 0; font-weight: var(--aui-weight-medium, 500); overflow-wrap: anywhere; }
+
+.decision[data-status='superseded'] .text { color: var(--aui-text-soft, #b9c5d2); text-decoration: line-through; }
+
+.meta { color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); overflow-wrap: anywhere; }
+
+.source { padding: 0; border: 0; background: none; color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0)); font: inherit; font-size: var(--aui-fs-caption, 14px); text-decoration: underline; cursor: var(--aui-cursor-button, pointer); }
+
+.source:focus-visible { outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0)); outline-offset: var(--aui-focus-offset, 2px); }
+
+.source:disabled { cursor: var(--aui-cursor-disabled, not-allowed); opacity: var(--aui-opacity-disabled, 0.4); }

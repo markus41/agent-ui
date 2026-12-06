@@ -1,0 +1,111 @@
+{
+  "name": "approval-delta-rejected",
+  "description": "A STATE_DELTA rejects the pending approval using the approval-card spelling denied, and the tool call is never given a result.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-approval",
+      "runId": "run-reject",
+      "timestamp": 1
+    },
+    {
+      "type": "STATE_SNAPSHOT",
+      "snapshot": {
+        "revision": 1,
+        "approvals": {
+          "call-1": {
+            "status": "pending"
+          }
+        }
+      }
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "delete_workspace"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"id\":\"ws-3\"}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "STATE_DELTA",
+      "delta": [
+        {
+          "op": "replace",
+          "path": "/approvals/call-1/status",
+          "value": "denied"
+        },
+        {
+          "op": "add",
+          "path": "/approvals/call-1/reason",
+          "value": "out of policy"
+        },
+        {
+          "op": "replace",
+          "path": "/revision",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-approval",
+      "runId": "run-reject",
+      "timestamp": 6,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {
+      "call-1": "rejected"
+    },
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "state": {
+      "revision": 2,
+      "approvals": {
+        "call-1": {
+          "status": "denied",
+          "reason": "out of policy"
+        }
+      }
+    },
+    "messages": [],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "delete_workspace",
+        "argumentsText": "{\"id\":\"ws-3\"}",
+        "status": "waiting",
+        "arguments": {
+          "id": "ws-3"
+        }
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 7,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-approval",
+    "runId": "run-reject",
+    "startedAt": 1,
+    "finishedAt": 6
+  }
+}

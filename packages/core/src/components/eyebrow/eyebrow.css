@@ -1,0 +1,7 @@
+:host { display: block; max-inline-size: 100%; }
+/* aui-record-header's .label mirrors this recipe by hand (see its own
+   comment) rather than composing this component. Keep both in sync. */
+.root { min-inline-size: 0; max-inline-size: 100%; margin: 0; overflow: hidden; color: var(--aui-text-soft, #b9c5d2); font-family: var(--aui-font-sans, system-ui); font-size: var(--aui-fs-caption, 14px); font-weight: var(--aui-weight-strong, 650); letter-spacing: var(--aui-tracking-wide, 0.08em); text-overflow: ellipsis; text-transform: uppercase; unicode-bidi: isolate; white-space: nowrap; }
+:host([variant='compact-accent']) .root { color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0)); font-size: var(--aui-fs-eyebrow, calc(clamp(10px, 0.12vw + 8.6px, 11.5px) * var(--aui-text-scale, 1))); font-weight: var(--aui-weight-eyebrow, 800); letter-spacing: var(--aui-tracking-eyebrow, 0.16em); line-height: var(--aui-leading-tight, 1.2); }
+.state { display: flex; flex-direction: column; gap: var(--aui-space-2, 8px); padding: var(--aui-space-2, 8px) 0; color: var(--aui-text, #f7f9fc); font-family: var(--aui-font-sans, system-ui); font-size: var(--aui-fs-body, 16px); }
+@media (forced-colors: active) { .root { forced-color-adjust: none; color: CanvasText; } }

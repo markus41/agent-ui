@@ -1,0 +1,77 @@
+{
+  "$comment": "Wave-1 scenario 'tool malformed arguments' (2026-09-02-agent-workbench-lanes.md, L5). Exercises reducer.ts's parseToolArguments failure path: TOOL_CALL_END with argumentsText that never parsed as JSON raises an 'invalid-sequence' validationIssue and leaves the tool call without a parsed 'arguments' field, rather than throwing or silently dropping the call. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "tool-call-malformed-arguments",
+  "description": "A tool call's argument stream never becomes valid JSON; TOOL_CALL_END records a validation issue and the run then errors rather than invoking the tool.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-tool",
+      "runId": "run-tool-malformed",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "schedule_meeting"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"time\":"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "RUN_ERROR",
+      "message": "Tool arguments failed to parse.",
+      "code": "TOOL_ARGS_INVALID",
+      "timestamp": 5
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "error",
+    "messages": [],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "schedule_meeting",
+        "argumentsText": "{\"time\":",
+        "status": "waiting"
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [
+      {
+        "code": "invalid-sequence",
+        "message": "Tool call \"call-1\" ended with invalid JSON arguments.",
+        "path": [
+          "toolCallId"
+        ],
+        "eventType": "TOOL_CALL_END"
+      }
+    ],
+    "usage": [],
+    "eventCount": 5,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-tool",
+    "runId": "run-tool-malformed",
+    "startedAt": 1,
+    "finishedAt": 5,
+    "error": {
+      "message": "Tool arguments failed to parse.",
+      "code": "TOOL_ARGS_INVALID"
+    }
+  }
+}

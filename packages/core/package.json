@@ -1,0 +1,617 @@
+{
+  "name": "@markus41/agent-ui-core",
+  "version": "0.13.2",
+  "description": "Lit components and catalog contracts for Agent UI Kit surfaces.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/markus41/agent-ui#readme",
+  "bugs": {
+    "url": "https://github.com/markus41/agent-ui/issues"
+  },
+  "keywords": [
+    "agent-ui",
+    "lit",
+    "web-components",
+    "design-system",
+    "accessibility"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "customElements": "./dist/custom-elements.json",
+  "bin": {
+    "agent-ui-kit": "./dist/mcp-server/catalog-cli.js",
+    "agent-ui-kit-mcp": "./dist/mcp-server/cli.js",
+    "agent-ui-kit-catalog-mcp": "./dist/mcp-server/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/browser/agent-ui-elements.js",
+    "**/components/**/*.js",
+    "**/components/**/*.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./recipes": {
+      "types": "./dist/recipes/index.d.ts",
+      "import": "./dist/recipes/index.js"
+    },
+    "./recipes.json": "./dist/recipes.json",
+    "./localization": {
+      "types": "./dist/localization.d.ts",
+      "import": "./dist/localization.js"
+    },
+    "./expandable": {
+      "types": "./dist/expandable.d.ts",
+      "import": "./dist/expandable.js"
+    },
+    "./surface-element": {
+      "types": "./dist/surface-element.d.ts",
+      "import": "./dist/surface-element.js"
+    },
+    "./mcp-server": {
+      "types": "./dist/mcp-server/index.d.ts",
+      "import": "./dist/mcp-server/index.js"
+    },
+    "./catalog.json": "./dist/catalog.json",
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./html-custom-data.json": "./dist/html-custom-data.json",
+    "./css-custom-data.json": "./dist/css-custom-data.json",
+    "./browser/agent-ui-elements": {
+      "node": "./dist/browser/agent-ui-elements.node.js",
+      "import": "./dist/browser/agent-ui-elements.js"
+    },
+    "./components/accordion": {
+      "types": "./dist/components/accordion/accordion.d.ts",
+      "import": "./dist/components/accordion/accordion.js"
+    },
+    "./components/action-card": {
+      "types": "./dist/components/action-card/action-card.d.ts",
+      "import": "./dist/components/action-card/action-card.js"
+    },
+    "./components/activity-line": {
+      "types": "./dist/components/activity-line/activity-line.d.ts",
+      "import": "./dist/components/activity-line/activity-line.js"
+    },
+    "./components/agent-form": {
+      "types": "./dist/components/agent-form/agent-form.d.ts",
+      "import": "./dist/components/agent-form/agent-form.js"
+    },
+    "./components/app-host": {
+      "types": "./dist/components/app-host/app-host.d.ts",
+      "import": "./dist/components/app-host/app-host.js"
+    },
+    "./components/approval-card": {
+      "types": "./dist/components/approval-card/approval-card.d.ts",
+      "import": "./dist/components/approval-card/approval-card.js"
+    },
+    "./components/artifact-preview": {
+      "types": "./dist/components/artifact-preview/artifact-preview.d.ts",
+      "import": "./dist/components/artifact-preview/artifact-preview.js"
+    },
+    "./components/aspect-ratio": {
+      "types": "./dist/components/aspect-ratio/aspect-ratio.d.ts",
+      "import": "./dist/components/aspect-ratio/aspect-ratio.js"
+    },
+    "./components/availability-picker": {
+      "types": "./dist/components/availability-picker/availability-picker.d.ts",
+      "import": "./dist/components/availability-picker/availability-picker.js"
+    },
+    "./components/avatar": {
+      "types": "./dist/components/avatar/avatar.d.ts",
+      "import": "./dist/components/avatar/avatar.js"
+    },
+    "./components/badge": {
+      "types": "./dist/components/badge/badge.d.ts",
+      "import": "./dist/components/badge/badge.js"
+    },
+    "./components/banner": {
+      "types": "./dist/components/banner/banner.d.ts",
+      "import": "./dist/components/banner/banner.js"
+    },
+    "./components/box": {
+      "types": "./dist/components/box/box.d.ts",
+      "import": "./dist/components/box/box.js"
+    },
+    "./components/breadcrumb": {
+      "types": "./dist/components/breadcrumb/breadcrumb.d.ts",
+      "import": "./dist/components/breadcrumb/breadcrumb.js"
+    },
+    "./components/button": {
+      "types": "./dist/components/button/button.d.ts",
+      "import": "./dist/components/button/button.js"
+    },
+    "./components/callout": {
+      "types": "./dist/components/callout/callout.d.ts",
+      "import": "./dist/components/callout/callout.js"
+    },
+    "./components/canvas": {
+      "types": "./dist/components/canvas/canvas.d.ts",
+      "import": "./dist/components/canvas/canvas.js"
+    },
+    "./components/capability-checklist": {
+      "types": "./dist/components/capability-checklist/capability-checklist.d.ts",
+      "import": "./dist/components/capability-checklist/capability-checklist.js"
+    },
+    "./components/card": {
+      "types": "./dist/components/card/card.d.ts",
+      "import": "./dist/components/card/card.js"
+    },
+    "./components/center": {
+      "types": "./dist/components/center/center.d.ts",
+      "import": "./dist/components/center/center.js"
+    },
+    "./components/channel-message-preview": {
+      "types": "./dist/components/channel-message-preview/channel-message-preview.d.ts",
+      "import": "./dist/components/channel-message-preview/channel-message-preview.js"
+    },
+    "./components/chart": {
+      "types": "./dist/components/chart/chart.d.ts",
+      "import": "./dist/components/chart/chart.js"
+    },
+    "./components/checkbox": {
+      "types": "./dist/components/checkbox/checkbox.d.ts",
+      "import": "./dist/components/checkbox/checkbox.js"
+    },
+    "./components/choice-row": {
+      "types": "./dist/components/choice-row/choice-row.d.ts",
+      "import": "./dist/components/choice-row/choice-row.js"
+    },
+    "./components/clipboard": {
+      "types": "./dist/components/clipboard/clipboard.d.ts",
+      "import": "./dist/components/clipboard/clipboard.js"
+    },
+    "./components/collision-resolver": {
+      "types": "./dist/components/collision-resolver/collision-resolver.d.ts",
+      "import": "./dist/components/collision-resolver/collision-resolver.js"
+    },
+    "./components/container": {
+      "types": "./dist/components/container/container.d.ts",
+      "import": "./dist/components/container/container.js"
+    },
+    "./components/conversation-map": {
+      "types": "./dist/components/conversation-map/conversation-map.d.ts",
+      "import": "./dist/components/conversation-map/conversation-map.js"
+    },
+    "./components/data-grid": {
+      "types": "./dist/components/data-grid/data-grid.d.ts",
+      "import": "./dist/components/data-grid/data-grid.js"
+    },
+    "./components/date-duration-input": {
+      "types": "./dist/components/date-duration-input/date-duration-input.d.ts",
+      "import": "./dist/components/date-duration-input/date-duration-input.js"
+    },
+    "./components/deck-builder": {
+      "types": "./dist/components/deck-builder/deck-builder.d.ts",
+      "import": "./dist/components/deck-builder/deck-builder.js"
+    },
+    "./components/document-builder": {
+      "types": "./dist/components/document-builder/document-builder.d.ts",
+      "import": "./dist/components/document-builder/document-builder.js"
+    },
+    "./components/destination-batch-picker": {
+      "types": "./dist/components/destination-batch-picker/destination-batch-picker.d.ts",
+      "import": "./dist/components/destination-batch-picker/destination-batch-picker.js"
+    },
+    "./components/dialog": {
+      "types": "./dist/components/dialog/dialog.d.ts",
+      "import": "./dist/components/dialog/dialog.js"
+    },
+    "./components/diff-view": {
+      "types": "./dist/components/diff-view/diff-view.d.ts",
+      "import": "./dist/components/diff-view/diff-view.js"
+    },
+    "./components/drawer": {
+      "types": "./dist/components/drawer/drawer.d.ts",
+      "import": "./dist/components/drawer/drawer.js"
+    },
+    "./components/empty-state": {
+      "types": "./dist/components/empty-state/empty-state.d.ts",
+      "import": "./dist/components/empty-state/empty-state.js"
+    },
+    "./components/eyebrow": {
+      "types": "./dist/components/eyebrow/eyebrow.d.ts",
+      "import": "./dist/components/eyebrow/eyebrow.js"
+    },
+    "./components/fact-grid": {
+      "types": "./dist/components/fact-grid/fact-grid.d.ts",
+      "import": "./dist/components/fact-grid/fact-grid.js"
+    },
+    "./components/field": {
+      "types": "./dist/components/field/field.d.ts",
+      "import": "./dist/components/field/field.js"
+    },
+    "./components/file-upload": {
+      "types": "./dist/components/file-upload/file-upload.d.ts",
+      "import": "./dist/components/file-upload/file-upload.js"
+    },
+    "./components/filter-bar": {
+      "types": "./dist/components/filter-bar/filter-bar.d.ts",
+      "import": "./dist/components/filter-bar/filter-bar.js"
+    },
+    "./components/flex": {
+      "types": "./dist/components/flex/flex.d.ts",
+      "import": "./dist/components/flex/flex.js"
+    },
+    "./components/flow": {
+      "types": "./dist/components/flow/flow.d.ts",
+      "import": "./dist/components/flow/flow.js"
+    },
+    "./components/grid": {
+      "types": "./dist/components/grid/grid.d.ts",
+      "import": "./dist/components/grid/grid.js"
+    },
+    "./components/honest-state": {
+      "types": "./dist/components/honest-state/honest-state.d.ts",
+      "import": "./dist/components/honest-state/honest-state.js"
+    },
+    "./components/inspection-summary": {
+      "types": "./dist/components/inspection-summary/inspection-summary.d.ts",
+      "import": "./dist/components/inspection-summary/inspection-summary.js"
+    },
+    "./components/interrupt-prompt": {
+      "types": "./dist/components/interrupt-prompt/interrupt-prompt.d.ts",
+      "import": "./dist/components/interrupt-prompt/interrupt-prompt.js"
+    },
+    "./components/key-chord": {
+      "types": "./dist/components/key-chord/key-chord.d.ts",
+      "import": "./dist/components/key-chord/key-chord.js"
+    },
+    "./components/list-row": {
+      "types": "./dist/components/list-row/list-row.d.ts",
+      "import": "./dist/components/list-row/list-row.js"
+    },
+    "./components/meeting-brief": {
+      "types": "./dist/components/meeting-brief/meeting-brief.d.ts",
+      "import": "./dist/components/meeting-brief/meeting-brief.js"
+    },
+    "./components/meeting-list": {
+      "types": "./dist/components/meeting-list/meeting-list.d.ts",
+      "import": "./dist/components/meeting-list/meeting-list.js"
+    },
+    "./components/members-table": {
+      "types": "./dist/components/members-table/members-table.d.ts",
+      "import": "./dist/components/members-table/members-table.js"
+    },
+    "./components/menu": {
+      "types": "./dist/components/menu/menu.d.ts",
+      "import": "./dist/components/menu/menu.js"
+    },
+    "./components/message-composer": {
+      "types": "./dist/components/message-composer/message-composer.d.ts",
+      "import": "./dist/components/message-composer/message-composer.js"
+    },
+    "./components/message-thread": {
+      "types": "./dist/components/message-thread/message-thread.d.ts",
+      "import": "./dist/components/message-thread/message-thread.js"
+    },
+    "./components/nav-item": {
+      "types": "./dist/components/nav-item/nav-item.d.ts",
+      "import": "./dist/components/nav-item/nav-item.js"
+    },
+    "./components/number-input": {
+      "types": "./dist/components/number-input/number-input.d.ts",
+      "import": "./dist/components/number-input/number-input.js"
+    },
+    "./components/output-tray": {
+      "types": "./dist/components/output-tray/output-tray.d.ts",
+      "import": "./dist/components/output-tray/output-tray.js"
+    },
+    "./components/page-header": {
+      "types": "./dist/components/page-header/page-header.d.ts",
+      "import": "./dist/components/page-header/page-header.js"
+    },
+    "./components/pagination": {
+      "types": "./dist/components/pagination/pagination.d.ts",
+      "import": "./dist/components/pagination/pagination.js"
+    },
+    "./components/person-profile": {
+      "types": "./dist/components/person-profile/person-profile.d.ts",
+      "import": "./dist/components/person-profile/person-profile.js"
+    },
+    "./components/popover": {
+      "types": "./dist/components/popover/popover.d.ts",
+      "import": "./dist/components/popover/popover.js"
+    },
+    "./components/process-map": {
+      "types": "./dist/components/process-map/process-map.d.ts",
+      "import": "./dist/components/process-map/process-map.js"
+    },
+    "./components/progress": {
+      "types": "./dist/components/progress/progress.d.ts",
+      "import": "./dist/components/progress/progress.js"
+    },
+    "./components/prompt-composer": {
+      "types": "./dist/components/prompt-composer/prompt-composer.d.ts",
+      "import": "./dist/components/prompt-composer/prompt-composer.js"
+    },
+    "./components/radio-group": {
+      "types": "./dist/components/radio-group/radio-group.d.ts",
+      "import": "./dist/components/radio-group/radio-group.js"
+    },
+    "./components/reasoning-panel": {
+      "types": "./dist/components/reasoning-panel/reasoning-panel.d.ts",
+      "import": "./dist/components/reasoning-panel/reasoning-panel.js"
+    },
+    "./components/record-header": {
+      "types": "./dist/components/record-header/record-header.d.ts",
+      "import": "./dist/components/record-header/record-header.js"
+    },
+    "./components/record-editor": {
+      "types": "./dist/components/record-editor/record-editor.d.ts",
+      "import": "./dist/components/record-editor/record-editor.js"
+    },
+    "./components/record-list": {
+      "types": "./dist/components/record-list/record-list.d.ts",
+      "import": "./dist/components/record-list/record-list.js"
+    },
+    "./components/resize-handle": {
+      "types": "./dist/components/resize-handle/resize-handle.d.ts",
+      "import": "./dist/components/resize-handle/resize-handle.js"
+    },
+    "./components/rendered-page-viewer": {
+      "types": "./dist/components/rendered-page-viewer/rendered-page-viewer.d.ts",
+      "import": "./dist/components/rendered-page-viewer/rendered-page-viewer.js"
+    },
+    "./components/select": {
+      "types": "./dist/components/select/select.d.ts",
+      "import": "./dist/components/select/select.js"
+    },
+    "./components/separator": {
+      "types": "./dist/components/separator/separator.d.ts",
+      "import": "./dist/components/separator/separator.js"
+    },
+    "./components/skeleton": {
+      "types": "./dist/components/skeleton/skeleton.d.ts",
+      "import": "./dist/components/skeleton/skeleton.js"
+    },
+    "./components/simple-grid": {
+      "types": "./dist/components/simple-grid/simple-grid.d.ts",
+      "import": "./dist/components/simple-grid/simple-grid.js"
+    },
+    "./components/slider": {
+      "types": "./dist/components/slider/slider.d.ts",
+      "import": "./dist/components/slider/slider.js"
+    },
+    "./components/source-chips": {
+      "types": "./dist/components/source-chips/source-chips.d.ts",
+      "import": "./dist/components/source-chips/source-chips.js"
+    },
+    "./components/spacer": {
+      "types": "./dist/components/spacer/spacer.d.ts",
+      "import": "./dist/components/spacer/spacer.js"
+    },
+    "./components/spinner": {
+      "types": "./dist/components/spinner/spinner.d.ts",
+      "import": "./dist/components/spinner/spinner.js"
+    },
+    "./components/split-shell": {
+      "types": "./dist/components/split-shell/split-shell.d.ts",
+      "import": "./dist/components/split-shell/split-shell.js"
+    },
+    "./components/stack": {
+      "types": "./dist/components/stack/stack.d.ts",
+      "import": "./dist/components/stack/stack.js"
+    },
+    "./components/stat-tile": {
+      "types": "./dist/components/stat-tile/stat-tile.d.ts",
+      "import": "./dist/components/stat-tile/stat-tile.js"
+    },
+    "./components/state-panel": {
+      "types": "./dist/components/state-panel/state-panel.d.ts",
+      "import": "./dist/components/state-panel/state-panel.js"
+    },
+    "./components/status-pill": {
+      "types": "./dist/components/status-pill/status-pill.d.ts",
+      "import": "./dist/components/status-pill/status-pill.js"
+    },
+    "./components/schedule-grid": {
+      "types": "./dist/components/schedule-grid/schedule-grid.d.ts",
+      "import": "./dist/components/schedule-grid/schedule-grid.js"
+    },
+    "./components/stepper": {
+      "types": "./dist/components/stepper/stepper.d.ts",
+      "import": "./dist/components/stepper/stepper.js"
+    },
+    "./components/streaming-text": {
+      "types": "./dist/components/streaming-text/streaming-text.d.ts",
+      "import": "./dist/components/streaming-text/streaming-text.js"
+    },
+    "./components/surface-shell": {
+      "types": "./dist/components/surface-shell/surface-shell.d.ts",
+      "import": "./dist/components/surface-shell/surface-shell.js"
+    },
+    "./components/surface-shell/embedded/build-widget": {
+      "types": "./dist/components/surface-shell/embedded/build-widget.d.ts",
+      "import": "./dist/components/surface-shell/embedded/build-widget.js"
+    },
+    "./components/surface-shell/embedded/widget-entry": {
+      "types": "./dist/components/surface-shell/embedded/widget-entry.d.ts",
+      "import": "./dist/components/surface-shell/embedded/widget-entry.js"
+    },
+    "./components/surface-shell/host-bridge": {
+      "types": "./dist/components/surface-shell/host-bridge.d.ts",
+      "import": "./dist/components/surface-shell/host-bridge.js"
+    },
+    "./components/surface-shell/host-protocol": {
+      "types": "./dist/components/surface-shell/host-protocol.d.ts",
+      "import": "./dist/components/surface-shell/host-protocol.js"
+    },
+    "./components/tabs": {
+      "types": "./dist/components/tabs/tabs.d.ts",
+      "import": "./dist/components/tabs/tabs.js"
+    },
+    "./components/tag": {
+      "types": "./dist/components/tag/tag.d.ts",
+      "import": "./dist/components/tag/tag.js"
+    },
+    "./components/task-list": {
+      "types": "./dist/components/task-list/task-list.d.ts",
+      "import": "./dist/components/task-list/task-list.js"
+    },
+    "./components/task-editor": {
+      "types": "./dist/components/task-editor/task-editor.d.ts",
+      "import": "./dist/components/task-editor/task-editor.js"
+    },
+    "./components/terminal-output": {
+      "types": "./dist/components/terminal-output/terminal-output.d.ts",
+      "import": "./dist/components/terminal-output/terminal-output.js"
+    },
+    "./components/text-input": {
+      "types": "./dist/components/text-input/text-input.d.ts",
+      "import": "./dist/components/text-input/text-input.js"
+    },
+    "./components/textarea": {
+      "types": "./dist/components/textarea/textarea.d.ts",
+      "import": "./dist/components/textarea/textarea.js"
+    },
+    "./components/timeline": {
+      "types": "./dist/components/timeline/timeline.d.ts",
+      "import": "./dist/components/timeline/timeline.js"
+    },
+    "./components/toast": {
+      "types": "./dist/components/toast/toast.d.ts",
+      "import": "./dist/components/toast/toast.js"
+    },
+    "./components/toggle": {
+      "types": "./dist/components/toggle/toggle.d.ts",
+      "import": "./dist/components/toggle/toggle.js"
+    },
+    "./components/tool-call-card": {
+      "types": "./dist/components/tool-call-card/tool-call-card.d.ts",
+      "import": "./dist/components/tool-call-card/tool-call-card.js"
+    },
+    "./components/transcript-viewer": {
+      "types": "./dist/components/transcript-viewer/transcript-viewer.d.ts",
+      "import": "./dist/components/transcript-viewer/transcript-viewer.js"
+    },
+    "./components/transcript": {
+      "types": "./dist/components/transcript/transcript.d.ts",
+      "import": "./dist/components/transcript/transcript.js"
+    },
+    "./components/tooltip": {
+      "types": "./dist/components/tooltip/tooltip.d.ts",
+      "import": "./dist/components/tooltip/tooltip.js"
+    },
+    "./components/undo-receipt": {
+      "types": "./dist/components/undo-receipt/undo-receipt.d.ts",
+      "import": "./dist/components/undo-receipt/undo-receipt.js"
+    },
+    "./components/unread-dot": {
+      "types": "./dist/components/unread-dot/unread-dot.d.ts",
+      "import": "./dist/components/unread-dot/unread-dot.js"
+    },
+    "./components/user-card": {
+      "types": "./dist/components/user-card/user-card.d.ts",
+      "import": "./dist/components/user-card/user-card.js"
+    },
+    "./components/command-palette": {
+      "types": "./dist/components/command-palette/command-palette.d.ts",
+      "import": "./dist/components/command-palette/command-palette.js"
+    },
+    "./components/kanban": {
+      "types": "./dist/components/kanban/kanban.d.ts",
+      "import": "./dist/components/kanban/kanban.js"
+    },
+    "./components/work-item-card": {
+      "types": "./dist/components/work-item-card/work-item-card.d.ts",
+      "import": "./dist/components/work-item-card/work-item-card.js"
+    },
+    "./components/wrap": {
+      "types": "./dist/components/wrap/wrap.d.ts",
+      "import": "./dist/components/wrap/wrap.js"
+    },
+    "./components/workbook-builder": {
+      "types": "./dist/components/workbook-builder/workbook-builder.d.ts",
+      "import": "./dist/components/workbook-builder/workbook-builder.js"
+    },
+    "./components/answer-card": {
+      "types": "./dist/components/answer-card/answer-card.d.ts",
+      "import": "./dist/components/answer-card/answer-card.js"
+    },
+    "./components/attachment-chip": {
+      "types": "./dist/components/attachment-chip/attachment-chip.d.ts",
+      "import": "./dist/components/attachment-chip/attachment-chip.js"
+    },
+    "./components/decision-log": {
+      "types": "./dist/components/decision-log/decision-log.d.ts",
+      "import": "./dist/components/decision-log/decision-log.js"
+    },
+    "./components/decision-card": {
+      "types": "./dist/components/decision-card/decision-card.d.ts",
+      "import": "./dist/components/decision-card/decision-card.js"
+    },
+    "./components/item-selector": {
+      "types": "./dist/components/item-selector/item-selector.d.ts",
+      "import": "./dist/components/item-selector/item-selector.js"
+    },
+    "./components/quick-prompt-chips": {
+      "types": "./dist/components/quick-prompt-chips/quick-prompt-chips.d.ts",
+      "import": "./dist/components/quick-prompt-chips/quick-prompt-chips.js"
+    },
+    "./components/search-progress": {
+      "types": "./dist/components/search-progress/search-progress.d.ts",
+      "import": "./dist/components/search-progress/search-progress.js"
+    },
+    "./components/send-card": {
+      "types": "./dist/components/send-card/send-card.d.ts",
+      "import": "./dist/components/send-card/send-card.js"
+    },
+    "./components/suggested-actions": {
+      "types": "./dist/components/suggested-actions/suggested-actions.d.ts",
+      "import": "./dist/components/suggested-actions/suggested-actions.js"
+    },
+    "./components/rich-composer": {
+      "types": "./dist/components/rich-composer/rich-composer.d.ts",
+      "import": "./dist/components/rich-composer/rich-composer.js"
+    },
+    "./components/citation-chip": {
+      "types": "./dist/components/citation-chip/citation-chip.d.ts",
+      "import": "./dist/components/citation-chip/citation-chip.js"
+    },
+    "./components/change-preview": {
+      "types": "./dist/components/change-preview/change-preview.d.ts",
+      "import": "./dist/components/change-preview/change-preview.js"
+    },
+    "./components/filing-destination": {
+      "types": "./dist/components/filing-destination/filing-destination.d.ts",
+      "import": "./dist/components/filing-destination/filing-destination.js"
+    },
+    "./components/tree-view": {
+      "types": "./dist/components/tree-view/tree-view.d.ts",
+      "import": "./dist/components/tree-view/tree-view.js"
+    },
+    "./controlled": {
+      "types": "./dist/controlled.d.ts",
+      "import": "./dist/controlled.js"
+    },
+    "./components/audio-playback": {
+      "types": "./dist/components/audio-playback/audio-playback.d.ts",
+      "import": "./dist/components/audio-playback/audio-playback.js"
+    }
+  },
+  "dependencies": {
+    "@markus41/agent-ui-mcp-apps": "0.13.2",
+    "@markus41/agent-ui-tokens": "0.13.2",
+    "lit": "^3.2.0",
+    "zod": "^3.23.0",
+    "effect": "4.1.7"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus41/agent-ui.git",
+    "directory": "packages/core"
+  }
+}

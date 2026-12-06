@@ -1,0 +1,31 @@
+{
+  "$comment": "The second path into the guard #182/#191 fixed, and the reason the fix needed two tests rather than one. The abort path reaches `recordAgUiTransportFailure` from a different call site than the throw path: `consumeAgUiEvents` assigns `.error` unconditionally when its signal fires (store.ts), where the throw path is gated behind `if (failed !== before)`. Both were silently dropped while the reducer declined to change an idle model — the throw path because the guard made `failed === before`, this one because `.error` on an unchanged idle snapshot is simply `undefined`. One reducer change fixed both, but they are separate edges and the corpus keeps one file per edge. `events` is empty by design: a transport failure is not an AG-UI event. The message and `AG_UI_TRANSPORT_ABORTED` code are verbatim what `consumeAgUiEvents` passes on abort, so this replays the real call rather than an approximation of it. Note an abort is recorded as an `error` outcome even though a host asked for it — that is pre-existing behaviour for a running run, kept consistent here rather than changed under cover of a bug fix. `expected` computed by scripts/snapshot-ag-ui.mts, not hand-typed.",
+  "name": "transport-abort-before-run-started",
+  "description": "The host aborts the stream before any RUN_STARTED; the abort is recorded on the idle run as a transport error rather than silently dropped.",
+  "events": [],
+  "transportFailure": {
+    "message": "AG-UI transport was aborted.",
+    "code": "AG_UI_TRANSPORT_ABORTED"
+  },
+  "expected": {
+    "status": "error",
+    "messages": [],
+    "toolCalls": [],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 0,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "error": {
+      "message": "AG-UI transport was aborted.",
+      "code": "AG_UI_TRANSPORT_ABORTED",
+      "source": "transport"
+    }
+  }
+}

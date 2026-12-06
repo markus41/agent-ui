@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review queue hosts · Agent UI Kit</title>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./recipes.css">
+  <script type="module" src="./recipe.js"></script>
+</head>
+<body>
+  <header class="chrome"><div class="shell"><a href="../showcase.html">Agent UI Kit</a><span>Host examples</span></div></header>
+  <main class="shell">
+    <h1>Document review queue</h1>
+    <p class="lead">Choose a team in each host. Both render the same fictional review task using the Kit catalog.</p>
+    <div class="exhibit-grid">
+      <section class="exhibit" aria-labelledby="a2ui-title">
+        <h2 id="a2ui-title">Negotiated A2UI 1.0</h2>
+        <p>The host accepts the 1.0 wire format and grants one action to change the team.</p>
+        <div id="a2ui-mount"></div>
+        <button id="try-unsupported" type="button">Try an unsupported update</button>
+        <p class="launch-status" id="wire-status" role="status"></p>
+      </section>
+      <section class="exhibit" aria-labelledby="effect-title">
+        <h2 id="effect-title">Controlled Effect host</h2>
+        <p>The host mounts registered components in a scope and handles the selection event.</p>
+        <div id="effect-mount"></div>
+        <div id="effect-result"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

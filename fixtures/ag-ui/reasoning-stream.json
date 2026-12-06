@@ -1,0 +1,79 @@
+{
+  "name": "reasoning-stream",
+  "description": "The reasoning twin of thinking-stream: the identifiers the shim synthesizes, written out by an agent that already speaks the current vocabulary.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-reasoning",
+      "runId": "run-reasoning",
+      "timestamp": 1
+    },
+    {
+      "type": "REASONING_START",
+      "messageId": "legacy-thinking-phase"
+    },
+    {
+      "type": "REASONING_MESSAGE_START",
+      "messageId": "legacy-thinking:run-reasoning",
+      "role": "reasoning"
+    },
+    {
+      "type": "REASONING_MESSAGE_CONTENT",
+      "messageId": "legacy-thinking:run-reasoning",
+      "delta": "Checking "
+    },
+    {
+      "type": "REASONING_MESSAGE_CONTENT",
+      "messageId": "legacy-thinking:run-reasoning",
+      "delta": "the balance."
+    },
+    {
+      "type": "REASONING_MESSAGE_END",
+      "messageId": "legacy-thinking:run-reasoning"
+    },
+    {
+      "type": "REASONING_END",
+      "messageId": "legacy-thinking-phase"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-reasoning",
+      "runId": "run-reasoning",
+      "timestamp": 7,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "twin": "thinking-stream",
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "messages": [],
+    "toolCalls": [],
+    "activities": [],
+    "reasoning": [
+      {
+        "id": "legacy-thinking:run-reasoning",
+        "summary": "Checking the balance.",
+        "status": "complete"
+      }
+    ],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 8,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-reasoning",
+    "runId": "run-reasoning",
+    "startedAt": 1,
+    "finishedAt": 7
+  }
+}

@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  margin: 0;
+  padding: 0;
+  /* The ordered list carries the reading order; the numbers themselves are
+     noise beside a trail that already draws its own separators. */
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+}
+
+/* One rule for both crumb shapes. A crumb with an href is a real anchor so it
+   keeps every browser affordance a link has — the status bar preview, and
+   ctrl-click to open elsewhere; a crumb without one is a button. Styling them
+   together is what stops the two drifting into visibly different controls for
+   the same job. */
+.crumb {
+  box-sizing: border-box;
+  display: inline-block;
+  max-inline-size: 100%;
+  margin: 0;
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-2, 8px);
+  overflow: hidden;
+  font: inherit;
+  color: var(--aui-text-soft, #b9c5d2);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: none;
+  border-radius: var(--aui-radius-sm, 4px);
+  cursor: var(--aui-cursor-button, pointer);
+  transition:
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.crumb:hover {
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+/* The last crumb is where the person already is, so it is not a control at
+   all: no hover, no pointer, no tab stop. Drawing it as a link that goes
+   nowhere is the tell of a breadcrumb that does not know where it is. */
+.current {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-2, 8px);
+  overflow: hidden;
+  color: var(--aui-text, #f7f9fc);
+  font-weight: var(--aui-weight-medium, 500);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Decoration only — it carries aria-hidden in the template, so a reader gets
+   "Workspace, Documents, Contracts" rather than a slash between every word. */
+.separator {
+  flex: none;
+  color: var(--aui-text-muted, #7f91a5);
+  user-select: none;
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.crumb:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .crumb:active {
+    transform: none;
+  }
+}

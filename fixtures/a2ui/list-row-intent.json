@@ -1,0 +1,95 @@
+{
+  "name": "list-row-intent",
+  "layer": "runtime",
+  "description": "An agent may compose a list row from bounded plain data while the host remains the only authority that handles the emitted menu or rename intent.",
+  "messages": [
+    {
+      "version": "v0.9",
+      "createSurface": {
+        "surfaceId": "trail-list",
+        "catalogId": "aui://agent-ui/v1"
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "trail-list",
+        "components": [
+          {
+            "id": "trail-row",
+            "component": "ListRow",
+            "title": "Northwind service agreement",
+            "actions": [
+              {
+                "id": "pin",
+                "label": "Pin",
+                "icon": "★",
+                "ariaLabel": "Pin Northwind service agreement",
+                "description": "Keeps this trail at the top of the list.",
+                "pressed": false
+              }
+            ],
+            "menuItems": [
+              {
+                "id": "rename",
+                "label": "Rename"
+              }
+            ],
+            "state": "ready"
+          }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "revision": 2,
+    "surfaces": [
+      {
+        "id": "trail-list",
+        "version": "v0.9",
+        "catalog": "aui://agent-ui/v1",
+        "sendData": false,
+        "data": {},
+        "nodes": [
+          {
+            "id": "trail-row",
+            "type": "ListRow",
+            "props": {
+              "actions": [
+                {
+                  "ariaLabel": "Pin Northwind service agreement",
+                  "description": "Keeps this trail at the top of the list.",
+                  "icon": "★",
+                  "id": "pin",
+                  "label": "Pin",
+                  "pressed": false
+                }
+              ],
+              "menuItems": [
+                {
+                  "id": "rename",
+                  "label": "Rename"
+                }
+              ],
+              "state": "ready",
+              "title": "Northwind service agreement"
+            },
+            "slots": {}
+          }
+        ],
+        "errors": [
+          {
+            "code": "MISSING_ROOT",
+            "message": "surface has not received a root component",
+            "path": "/components/root",
+            "surfaceId": "trail-list"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedResults": [
+    true,
+    true
+  ]
+}

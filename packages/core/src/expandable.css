@@ -1,0 +1,45 @@
+/* The expand control, drawn once for every surface that offers one.
+
+   Adopted rather than copied, the way `slotted-controls.css` is: eight
+   components carry this control, and eight copies of a button recipe is eight
+   chances for the one on a diff view to stop looking like the one on a chart.
+
+   It is the catalog's quiet control — the same recipe as Drawer's and Canvas's
+   own Close: transparent until hovered, a hairline border that only appears
+   under the pointer, and the shared pressed vocabulary. A surface's expand
+   control is never the loudest thing in its header; the work is. */
+.expand {
+  flex: none;
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  cursor: var(--aui-cursor-button, pointer);
+  transition:
+    color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.expand:hover {
+  color: var(--aui-text, #f7f9fc);
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* The wash is an INSET SHADOW, not a background layer: a component's own
+   hover rule usually resets `background` through the shorthand and would wipe
+   it. See the note in `drawer.css`. */
+.expand:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion; it is the half a reduced-motion preference
+   turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .expand:active {
+    transform: none;
+  }
+}

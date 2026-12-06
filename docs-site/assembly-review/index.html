@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Application Assembly · Agent UI Kit</title>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./assembly.css">
+  <script defer src="./assembly.js"></script>
+</head>
+<body>
+  <header class="chrome"><div class="shell">
+    <a href="../showcase.html">Agent UI Kit</a>
+    <aui-status-pill label="Simulated run"></aui-status-pill>
+  </div></header>
+  <main class="shell">
+    <h1>Application Assembly</h1>
+    <p class="lead">Build a composition for a fictional dispatch board. Review what each service needs before approving the plan.</p>
+    <div id="assembly"></div>
+  </main>
+  <dialog id="artifact-drawer" aria-labelledby="artifact-title" class="artifact-drawer">
+    <div class="drawer-header">
+      <h2 id="artifact-title">Planned file</h2>
+      <form method="dialog"><button type="submit" autofocus>Done</button></form>
+    </div>
+    <p id="artifact-name"></p>
+    <pre id="artifact-code" tabindex="0"></pre>
+  </dialog>
+</body>
+</html>

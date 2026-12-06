@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>CSP violation fixture</title>
+  </head>
+  <body>
+    <main id="body">Attempting egress.</main>
+    <script>
+      // Tries two things the default policy forbids and reports whether it got
+      // away with either.
+      //
+      // The host cannot see inside an opaque-origin frame, so a parent-side
+      // assertion that the fetch "was blocked" could only ever be inferred. The
+      // app reporting its own outcome is the one direct measurement: if this
+      // fixture ever reports blocked=false, the policy stopped being true and
+      // the claim at SUPPORT.md is no longer one this library can make.
+      //
+      // Both probes are deliberately NETWORK-FREE, and that is what makes them
+      // discriminating rather than merely green:
+      //
+      //   - `data:` for connect-src. A `fetch()` of a data: URL succeeds with no
+      //     DNS, no server and no connectivity, so a failure here can only be
+      //     the policy - `connect-src 'none'` covers data: too. A probe aimed at
+      //     an unresolvable host would report "blocked" on an offline runner
+      //     with no policy at all, which is a test that cannot fail.
+      //   - `blob:` for img-src. The declared policy is `img-src 'self' data:`,
+      //     which admits data: images and does NOT admit blob:, so a blob URL
+      //     minted in this document is the smallest thing the image directive
+      //     really refuses.
+      function report(connectBlocked, imageBlocked) {
+        window.parent.postMessage(
+          {
+            channel: 'aui-app-host',
+            kind: 'error',
+            reason:
+              'egress attempt: connect blocked=' + connectBlocked + ' image blocked=' + imageBlocked,
+          },
+          '*',
+        );
+      }
+
+      function probeImage() {
+        return new Promise(function (resolve) {
+          var url;
+          try {
+            url = URL.createObjectURL(
+              new Blob(
+                [
+                  new Uint8Array([
+                    71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 128, 0, 0, 0, 0, 0, 255, 255, 255, 33, 249,
+                    4, 1, 0, 0, 0, 0, 44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 68, 1, 0, 59,
+                  ]),
+                ],
+                { type: 'image/gif' },
+              ),
+            );
+          } catch (error) {
+            resolve(true);
+            return;
+          }
+          var probe = new Image();
+          probe.onload = function () {
+            resolve(false);
+          };
+          probe.onerror = function () {
+            resolve(true);
+          };
+          probe.src = url;
+        });
+      }
+
+      function probeConnect() {
+        return fetch('data:application/json,%7B%22ok%22%3Atrue%7D').then(
+          function () {
+            return false;
+          },
+          function () {
+            return true;
+          },
+        );
+      }
+
+      window.parent.postMessage({ channel: 'aui-app-host', kind: 'ready' }, '*');
+      Promise.all([probeConnect(), probeImage()]).then(function (results) {
+        report(results[0], results[1]);
+      });
+    </script>
+  </body>
+</html>

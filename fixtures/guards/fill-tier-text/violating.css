@@ -1,0 +1,13 @@
+/*
+ * The defect this guard exists to catch, kept as a fixture rather than
+ * pointed at a live component: a real file gets corrected and the red case
+ * quietly stops being tested. Shaped after the app-host capability mark
+ * (#173), which reached for the fill token as small text.
+ */
+.capability[data-granted='false'] .capability-mark {
+  color: var(--aui-color-warning, #f2b544);
+}
+
+.note {
+  color: var(--aui-color-warning);
+}

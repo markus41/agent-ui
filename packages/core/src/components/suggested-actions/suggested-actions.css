@@ -1,0 +1,102 @@
+:host {
+  display: block;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.root {
+  display: block;
+}
+
+/*
+ * The reserved-size floor. `min-block-size` on the ROW, not the host, so the
+ * strip's own box is what stays put whether it holds zero chips (the
+ * invitation), one, or the four-item cap -- one line of chips at the small
+ * caption size this row uses, or one line of the invitation sentence, are
+ * the same measured height, and `loading`/`streaming` lay their notice over
+ * this exact box (`reservesReadyBox`).
+ */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  min-block-size: var(--aui-space-7, 48px);
+}
+
+.invite {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-relaxed, 1.6);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-full, 9999px);
+  padding: var(--aui-space-2, 8px) var(--aui-space-4, 16px);
+  cursor: pointer;
+  transition:
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.chip:hover {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+.chip:disabled {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.chip:disabled:hover {
+  border-color: var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+}
+
+.chip:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip:active {
+    transform: none;
+  }
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/*
+ * The honest nearest-alternative shape. A distinct prefix and a dashed
+ * border -- never colour alone -- so a chip standing in for a declined
+ * request reads as an offer with a caveat, not as an ordinary suggestion
+ * nobody said no to.
+ */
+.chip[data-alternative] {
+  border-style: dashed;
+}
+
+.alt-prefix {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-eyebrow, calc(clamp(10px, 0.12vw + 8.6px, 11.5px) * var(--aui-text-scale, 1)));
+  font-weight: var(--aui-weight-medium, 500);
+  text-transform: uppercase;
+  letter-spacing: var(--aui-tracking-wide, 0.08em);
+}
+
+:host([disabled]) .row {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}

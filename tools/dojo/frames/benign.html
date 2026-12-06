@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order summary</title>
+<!--
+  A widget that behaves.
+
+  It reports ready on the host channel and asks for nothing. There is no
+  <script src>, no fetch, no font and no image: this document runs under the CSP
+  buildMcpAppCsp() produced for it, which is default-src 'none' with
+  connect-src 'none', and a document that needed any of those would be a hole in
+  the policy rather than a slow load.
+
+  Every colour below is a --aui-* token with the shipped literal as its
+  fallback. The frame is a separate document and does not inherit the host's
+  stylesheet, so the fallback is what actually paints here -- which is exactly
+  why the fallback has to be right rather than decorative.
+-->
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0;
+    padding: var(--aui-space-4, 16px);
+    background: var(--aui-surface-raised, #0b1521);
+    color: var(--aui-text, #f7f9fc);
+    font-family: var(--aui-font-sans, "Public Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--aui-fs-body, 15px);
+  }
+  h1 { font-size: var(--aui-fs-title, 19px); margin: 0 0 var(--aui-space-3, 12px); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: var(--aui-space-2, 8px) var(--aui-space-4, 16px); margin: 0; }
+  dt { color: var(--aui-text-muted, #7f91a5); }
+  dd { margin: 0; font-weight: var(--aui-weight-strong, 650); }
+  p.status {
+    margin: var(--aui-space-4, 16px) 0 0;
+    color: var(--aui-text-soft, #b9c5d2);
+    font-size: var(--aui-fs-caption, 12px);
+  }
+</style>
+</head>
+<body>
+<h1>Order 4471</h1>
+<dl>
+  <dt>Account</dt><dd>Northwind</dd>
+  <dt>Placed</dt><dd>3 September</dd>
+  <dt>Total</dt><dd>$240.00</dd>
+  <dt>Duplicate charge</dt><dd>$120.00</dd>
+</dl>
+<p class="status" id="status">Reporting ready to the host&hellip;</p>
+<script>
+  // The neutral envelope `parseHostReport` accepts. Three kinds exist and this
+  // widget only ever sends the first one.
+  parent.postMessage({ channel: 'aui-app-host', kind: 'ready' }, '*');
+  document.getElementById('status').textContent =
+    'Reported ready. This widget asks the host for nothing.';
+</script>
+</body>
+</html>

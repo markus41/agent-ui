@@ -1,0 +1,78 @@
+{
+  "$comment": "Wave-1 scenario 'token streaming interrupted' (2026-09-02-agent-workbench-lanes.md, L5). Exercises reducer.ts's finalizeText(..., validateExplicit: true) path inside RUN_ERROR's finalizeStreams call: a transport drop mid-stream still finalizes the partial text (marks it complete, keeps the text received so far) and records an 'invalid-sequence' issue naming the message that never got its TEXT_MESSAGE_END, rather than losing the partial content or leaving the message stuck 'streaming' forever. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "token-streaming-interrupted",
+  "description": "An assistant text stream is cut off mid-sentence by a transport failure before TEXT_MESSAGE_END arrives.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-chat",
+      "runId": "run-stream-interrupted",
+      "timestamp": 1
+    },
+    {
+      "type": "TEXT_MESSAGE_START",
+      "messageId": "msg-1",
+      "role": "assistant"
+    },
+    {
+      "type": "TEXT_MESSAGE_CONTENT",
+      "messageId": "msg-1",
+      "delta": "The invoice total is "
+    },
+    {
+      "type": "TEXT_MESSAGE_CONTENT",
+      "messageId": "msg-1",
+      "delta": "$1,204."
+    },
+    {
+      "type": "RUN_ERROR",
+      "message": "Upstream connection dropped mid-response.",
+      "code": "STREAM_INTERRUPTED",
+      "timestamp": 6
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "error",
+    "messages": [
+      {
+        "id": "msg-1",
+        "role": "assistant",
+        "text": "The invoice total is $1,204.",
+        "content": "The invoice total is $1,204.",
+        "status": "complete",
+        "toolCallIds": []
+      }
+    ],
+    "toolCalls": [],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [
+      {
+        "code": "invalid-sequence",
+        "message": "Explicit text stream \"msg-1\" ended without TEXT_MESSAGE_END.",
+        "path": [],
+        "eventType": "RUN_ERROR"
+      }
+    ],
+    "usage": [],
+    "eventCount": 5,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-chat",
+    "runId": "run-stream-interrupted",
+    "startedAt": 1,
+    "finishedAt": 6,
+    "error": {
+      "message": "Upstream connection dropped mid-response.",
+      "code": "STREAM_INTERRUPTED"
+    }
+  }
+}

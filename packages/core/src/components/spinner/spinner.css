@@ -1,0 +1,139 @@
+:host {
+  display: inline-flex;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+}
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+/* Three dots that breathe out of phase, NOT a rotating arc.
+   A continuous rotation needs a linear timing function, and the token contract
+   ships three cubic-beziers and nothing else (--aui-ease-standard/entrance/
+   exit) — an eased 360deg turn accelerates and decelerates once per
+   revolution, which reads as a stutter rather than a spin. Rather than write a
+   raw `linear` (which the motion-token guard rightly refuses) or fake it, this
+   uses motion the token set expresses well: an eased opacity swing, staggered
+   by a duration token per dot. */
+.dot {
+  display: block;
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-color-primary, #3dd6d0);
+  /* The resting value equals the keyframe's `from`, so the two dots still
+     inside their delay match the one already animating instead of flashing
+     to full strength on the first frame. */
+  opacity: var(--aui-opacity-muted, 0.64);
+  animation: pulse calc(var(--aui-dur-slow, 360ms) * 2) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1))
+    infinite alternate;
+}
+
+.dot:nth-child(2) {
+  animation-delay: var(--aui-dur-base, 220ms);
+}
+
+.dot:nth-child(3) {
+  animation-delay: calc(var(--aui-dur-base, 220ms) * 2);
+}
+
+@keyframes pulse {
+  from {
+    opacity: var(--aui-opacity-muted, 0.64);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The label is the only part of this component a screen reader hears, so it is
+   never decoration and never optional — see the element's `stateKind`. */
+.label {
+  min-inline-size: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Recipe axis — size.
+
+   The dot grows on the space scale, so a host that changes --aui-density
+   moves all three sizes together rather than stranding one.
+   --------------------------------------------------------------------------- */
+:host([size='sm']) .dot {
+  inline-size: var(--aui-space-1, 4px);
+  block-size: var(--aui-space-1, 4px);
+}
+:host([size='sm']) .indicator {
+  gap: var(--aui-space-1, 4px);
+}
+:host([size='sm']) .label {
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+:host([size='md']) .dot {
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+}
+:host([size='md']) .indicator {
+  gap: var(--aui-space-1, 4px);
+}
+:host([size='md']) .label {
+  font-size: var(--aui-fs-body, 16px);
+}
+
+:host([size='lg']) .dot {
+  inline-size: var(--aui-space-3, 12px);
+  block-size: var(--aui-space-3, 12px);
+}
+:host([size='lg']) .indicator {
+  gap: var(--aui-space-2, 8px);
+}
+:host([size='lg']) .label {
+  font-size: var(--aui-fs-title, 20px);
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* Reduced motion gets a STATIC, graded trail — full, muted, faint — rather
+   than `animation: none` alone, which would freeze all three dots at the same
+   resting opacity and read as a component that failed to start. A deliberate
+   left-to-right fade reads as a determinate marker; the words beside it carry
+   the meaning either way. */
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+  .dot:nth-child(1) {
+    opacity: 1;
+  }
+  .dot:nth-child(2) {
+    opacity: var(--aui-opacity-muted, 0.64);
+  }
+  .dot:nth-child(3) {
+    opacity: var(--aui-opacity-disabled, 0.4);
+  }
+}
+
+/* Forced-colors can discard the dots' author fill while leaving their boxes
+   in place. Draw them with a system colour and full opacity so the visible
+   indicator survives every high-contrast palette; the adjacent status words
+   remain the semantic channel. */
+@media (forced-colors: active) {
+  .dot:nth-child(n) {
+    box-sizing: border-box;
+    forced-color-adjust: none;
+    opacity: 1;
+    background: Highlight;
+    border: var(--aui-border-width-hairline, 1px) solid Highlight;
+  }
+}

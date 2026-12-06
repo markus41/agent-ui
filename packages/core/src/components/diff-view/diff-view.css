@@ -1,0 +1,195 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* Two columns when there is room, stacked when there is not — pure CSS, no
+   observer. 18rem is the narrowest a monospace pane stays readable. */
+.panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: var(--aui-space-3, 12px);
+}
+
+.panes[hidden] {
+  display: none;
+}
+
+.proposal {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--aui-space-3, 12px);
+}
+
+.field-comparison {
+  display: grid;
+  gap: var(--aui-space-3, 12px);
+  margin-block-start: var(--aui-space-4, 16px);
+}
+
+.field-comparison[hidden] {
+  display: none;
+}
+
+.field-change {
+  display: grid;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-3, 12px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+.field-change header,
+.field-actions,
+.field-change dl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aui-space-3, 12px);
+}
+
+.field-change header span,
+.field-change dt {
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+  text-transform: capitalize;
+}
+
+.field-change dl,
+.field-change dd {
+  margin: 0;
+}
+
+.field-change dl > div {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.field-change dd {
+  margin-block-start: var(--aui-space-1, 4px);
+  overflow-wrap: anywhere;
+}
+
+.field-actions {
+  justify-content: flex-end;
+}
+
+.field-actions button {
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-2, 8px));
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  border: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-base, #060b14);
+  color: var(--aui-text, #f7f9fc);
+  font: inherit;
+}
+
+.field-actions button:disabled {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.pane-label {
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+  letter-spacing: var(--aui-tracking-wide, 0.08em);
+  text-transform: uppercase;
+  color: var(--aui-text-muted, #7f91a5);
+  margin-block-end: var(--aui-space-1, 4px);
+  line-height: var(--aui-leading-normal, 1.5);
+  max-block-size: 2.8em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 0;
+  padding: var(--aui-space-3, 12px);
+  border-radius: var(--aui-radius-md, 10px);
+  /* A code block is a well: the sunken rung, not the page's own ground. */
+  background: var(--aui-surface-sunken, #03070d);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  font-family: var(--aui-font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+  max-block-size: 40vb;
+  /* Fill the rest of the pane under its label, so both wells match in height
+     without overflowing the pane (a percentage block size counted the label
+     twice and spilled the well over whatever followed the comparison). */
+  flex: 1 1 auto;
+}
+
+.omission-marker {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.omission {
+  margin: var(--aui-space-1, 4px) 0 0;
+  color: var(--aui-text-muted, #7f91a5);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+/* The after pane carries the accent edge: it is the pane a person is being
+   asked to accept. */
+.pane[data-side='after'] pre {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-5, 24px) var(--aui-space-4, 16px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+.state[hidden] {
+  display: none;
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* ---------------------------------------------------------------------------
+   On a canvas.
+
+   Two things change, and both are about reading a long comparison rather than
+   glancing at a short one: the panes keep their two columns instead of
+   collapsing at the narrow rung, and the 40vb cap comes off each pane so a
+   long text scrolls in the canvas rather than inside a well inside a card.
+   --------------------------------------------------------------------------- */
+:host([display-mode='fullscreen']) {
+  block-size: 100%;
+}
+
+:host([display-mode='fullscreen']) .panes {
+  block-size: 100%;
+  align-content: start;
+}
+
+:host([display-mode='fullscreen']) pre {
+  max-block-size: none;
+}
+
+/* The control is a full-width row above the two panes: `.panes` is a grid, so
+   without the span it would be dealt a column of its own and push a pane out
+   of the row. */
+.panes > .expand {
+  grid-column: 1 / -1;
+  justify-self: end;
+}

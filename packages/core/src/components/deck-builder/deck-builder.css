@@ -1,0 +1,51 @@
+:host { display:block; inline-size:100%; min-inline-size:0; container-type:inline-size; }
+.root { margin-inline:1px; box-sizing:border-box; min-block-size:20rem; display:grid; grid-template-rows:auto minmax(0,1fr) auto; color:var(--aui-text, #f7f9fc); font-family:var(--aui-font-sans, system-ui); font-size:var(--aui-fs-caption, 14px); line-height:var(--aui-leading-normal, 1.5); background:var(--aui-surface-raised, #0b1521); border:1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius:var(--aui-radius-md, 10px); }
+header,footer { display:flex; align-items:center; justify-content:space-between; gap:var(--aui-space-2, 8px); padding:var(--aui-space-2, 8px); }
+header { border-bottom:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); }
+header>div { min-inline-size:0; }
+header strong { display:block; font-size:var(--aui-fs-body, 16px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+header p { margin:var(--aui-space-1, 4px) 0 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+header p,header>span,.pager>span { color:var(--aui-text-soft, #b9c5d2); }
+footer { border-top:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); }
+.actions { display:flex; align-items:center; gap:var(--aui-space-1, 4px); }
+aui-button[variant='solid']::part(root) { background:var(--aui-text, #f7f9fc); color:var(--aui-surface-raised, #0b1521); }
+.body { min-block-size:0; min-inline-size:0; overflow:hidden; padding:var(--aui-space-2, 8px); }
+.body.editing { display:grid; grid-template-columns:minmax(0,3fr) minmax(13rem,2fr); gap:var(--aui-space-2, 8px); }
+.live-preview,.inspector { min-inline-size:0; min-block-size:0; overflow:hidden; }
+.live-preview { box-sizing:border-box; padding:var(--aui-space-1, 4px); background:var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); border-radius:var(--aui-radius-sm, 4px); }
+.inspector { padding-inline-start:var(--aui-space-1, 4px); border-inline-start:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); overflow-y:auto; }
+.preview { display:grid; block-size:100%; min-block-size:0; grid-template-rows:minmax(0,1fr) auto; gap:var(--aui-space-2, 8px); }
+.slide { display:grid; align-content:start; gap:var(--aui-space-1, 4px); min-block-size:0; padding:var(--aui-space-2, 8px); color:var(--aui-text, #f7f9fc); border-top:var(--aui-space-1, 4px) solid var(--aui-series-1, #3987e5); background:var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); overflow:auto; }
+.slide-heading { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--aui-fs-title, 20px); line-height:var(--aui-leading-tight, 1.2); }
+.slide-lines { margin:var(--aui-space-1, 4px) 0 0; padding-inline-start:1.2em; display:grid; gap:var(--aui-space-1, 4px); }
+.slide-lines li { overflow-wrap:anywhere; }
+.pager { display:flex; justify-content:space-between; align-items:center; gap:var(--aui-space-1, 4px); }
+.pager>span { white-space:nowrap; }
+label { display:grid; gap:var(--aui-space-1, 4px); min-inline-size:0; }
+aui-select { min-inline-size:0; }
+input { box-sizing:border-box; width:100%; min-inline-size:0; font:inherit; color:inherit; background:var(--aui-surface-raised, #0b1521); padding:var(--aui-space-1, 4px) var(--aui-space-2, 8px); border:1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38)); border-radius:var(--aui-radius-sm, 4px); }
+input:focus-visible { outline:var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0)); outline-offset:var(--aui-focus-offset, 2px); }
+.content-editor { display:grid; block-size:100%; align-content:start; gap:var(--aui-space-2, 8px); }
+.bullets { display:grid; gap:var(--aui-space-1, 4px); }
+.bullet-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--aui-space-1, 4px); align-items:center; }
+.slide-actions { display:flex; flex-wrap:wrap; gap:var(--aui-space-1, 4px); }
+.placeholder { min-block-size:20rem; }
+@container(max-width:34rem) {
+  .root { grid-template-columns:minmax(0,1fr); }
+  header p { display:none; }
+  .body.editing { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(5.5rem,42%) minmax(0,1fr); }
+  .inspector { padding-inline-start:0; padding-block-start:var(--aui-space-1, 4px); border-inline-start:0; border-block-start:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); }
+}
+
+/* ---------------------------------------------------------------------------
+   On a canvas.
+
+   Inline, `.root` sits on a 20rem floor inside whatever column a conversation
+   gives it, and grows only as far as that column allows. On a canvas it takes
+   the full height it was handed instead, which is the whole point of asking
+   for one. The card's border and radius go with it: on a canvas this IS the
+   surface, and an outline drawn around the whole viewport reads as a window
+   inside a window.
+   --------------------------------------------------------------------------- */
+:host([display-mode='fullscreen']) { block-size:100%; }
+:host([display-mode='fullscreen']) .root { block-size:100%; margin-inline:0; border:0; border-radius:0; background:transparent; }

@@ -1,0 +1,191 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* Wraps rather than scrolls. A filter that has run off the edge of the bar is
+   a filter nobody knows exists, and a bar whose whole job is showing where the
+   work is cannot hide half of itself. */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+}
+
+/* The silhouette IS the pill row it stands in for, so it obeys the same wrap,
+   the same gap and the same pill height and radius as `.root` and `.option`.
+   The shared `.sk-block` default is a 64px panel on a 12px gap that does not
+   wrap: left alone it would draw a bar twice its ready height, on the wrong
+   rhythm, and step back down the moment the filters land.
+
+   The pill COUNT stays three rather than the host's real one — see
+   `renderLoading`, and note that this component's own catalog preview carries
+   four. So a four-filter bar draws three placeholders and then four pills:
+   the row height and the wrap point hold, and only how far along the row the
+   placeholders reach changes. The count is the one thing loading cannot
+   honestly know; the geometry is not. */
+.state-skeleton .sk-row {
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+}
+
+.state-skeleton .sk-block {
+  block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-1, 4px));
+  /* The silhouette is one filter pill, so it takes the pill rung too. */
+  border-radius: var(--aui-radius-full, 9999px);
+}
+
+.option {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-1, 4px));
+  max-inline-size: 100%;
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-3, 12px);
+  font: inherit;
+  color: var(--aui-text-soft, #b9c5d2);
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid
+    var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  /* A chip is a pill, so it takes the pill rung rather than the 14px corner
+     that was standing in for one. */
+  border-radius: var(--aui-radius-full, 9999px);
+  cursor: var(--aui-cursor-option, pointer);
+  transition:
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.option:hover:not(:disabled) {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.option:disabled {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+/* The picked filter is told apart by weight and by a solid edge, not by colour
+   alone — the bar has to read the same in greyscale and in forced-colors,
+   where a background tint is discarded. */
+.option[aria-checked='true'] {
+  color: var(--aui-text, #f7f9fc);
+  font-weight: var(--aui-weight-medium, 500);
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* Tabular figures so a count changing from 9 to 10 does not shove the label
+   of every filter after it sideways. */
+.count {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.option[aria-checked='true'] .count {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+/* The dot repeats a mood the label already carries; it is never the only
+   signal, which is why an option with no tone simply has no dot rather than a
+   colourless one. */
+.dot {
+  flex: none;
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  /* A dot is a circle: the pill rung at a square box. */
+  border-radius: var(--aui-radius-full, 9999px);
+  background: var(--aui-text-muted, #7f91a5);
+}
+
+.option[data-tone='info'] .dot {
+  background: var(--aui-color-info, #9c91ff);
+}
+.option[data-tone='success'] .dot {
+  background: var(--aui-color-success, #48c78e);
+}
+.option[data-tone='warning'] .dot {
+  background: var(--aui-color-warning, #f2b544);
+}
+.option[data-tone='danger'] .dot {
+  background: var(--aui-color-danger, #ea8270);
+}
+
+/* Each block of the loading silhouette is one filter pill: the option's own
+   height and its own fully rounded edge, rather than the full-width 64px panel
+   the shared primitive defaults to. Three of them share the row evenly. */
+.state-skeleton .sk-block {
+  block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-1, 4px));
+  /* The silhouette is one filter pill, so it takes the pill rung too. */
+  border-radius: var(--aui-radius-full, 9999px);
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.option:not(:disabled):active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .option:not(:disabled):active {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Selected.
+
+   The third rung of the same vocabulary. --aui-state-selected reads through
+   --aui-color-primary rather than through a neutral wash, because selection
+   is semantic: it says "this one", not "the pointer is here". Laid over the
+   variant's own fill as an inset shadow, the same way the pressed rung is and
+   for the same specificity reason, so a component keeps whatever it already
+   paints underneath.
+   --------------------------------------------------------------------------- */
+.option[aria-checked='true'] {
+  box-shadow: inset 0 0 0 100vmax
+    var(--aui-state-selected, color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 14%, transparent));
+}

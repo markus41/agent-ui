@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  container-type: inline-size;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+.steps {
+  display: grid;
+  gap: var(--aui-space-3, 12px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  min-inline-size: 0;
+  padding: var(--aui-space-3, 12px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+  overflow-wrap: anywhere;
+}
+
+.position {
+  grid-column: 1;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-variant-numeric: tabular-nums;
+}
+
+.step-title, .step-detail, .source { grid-column: 2; }
+.step-detail, .source {
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+button.source {
+  justify-self: start;
+  padding: var(--aui-space-1, 4px) 0;
+  min-block-size: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--aui-text, #f7f9fc);
+  font-family: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+
+.source:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.sk-circle { grid-column: 1; }
+.sk-line { grid-column: 2; }
+
+@container (min-width: 46rem) {
+  .steps[data-diagram] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--aui-space-5, 24px);
+  }
+
+  .steps[data-diagram] .step:not(:last-child)::after {
+    position: absolute;
+    inset-inline-start: 100%;
+    inset-block-start: 50%;
+    inline-size: var(--aui-space-5, 24px);
+    block-size: 1px;
+    background: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+    content: '';
+  }
+}

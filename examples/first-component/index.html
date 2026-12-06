@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document review · Agent UI Kit</title>
+  <link rel="stylesheet" href="./workspace.css">
+  <script defer src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <!-- documentation-links -->
+    <header>
+      <h1>Document review</h1>
+      <label class="theme" for="theme">Theme
+        <select id="theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </header>
+    <div class="workspace">
+      <section aria-labelledby="team-heading">
+        <h2 id="team-heading">Review queue</h2>
+        <p>Choose a team to see how many documents are waiting for review.</p>
+        <p class="field-label" aria-hidden="true">Team</p>
+        <aui-select label="Team" placeholder="Choose a team" size="lg"></aui-select>
+        <noscript>Enable JavaScript to change the team.</noscript>
+      </section>
+      <aui-stat-tile label="Awaiting review" value="12" caption="Operations"></aui-stat-tile>
+      <p class="visually-hidden" role="status" data-review-status></p>
+    </div>
+  </main>
+</body>
+</html>

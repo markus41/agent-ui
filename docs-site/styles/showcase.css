@@ -1,0 +1,287 @@
+.showcase {
+  background: var(--aui-surface-base);
+}
+
+.showcase-header {
+  border-block-end: 1px solid var(--aui-line-subtle);
+  background: var(--aui-surface-raised);
+}
+
+.showcase-header-inner,
+.showcase-main {
+  max-inline-size: 74rem;
+  margin-inline: auto;
+  padding-inline: clamp(var(--aui-space-3), 4vw, var(--aui-space-6));
+}
+
+.showcase-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-1) var(--aui-space-4);
+  padding-block: var(--aui-space-2);
+}
+
+.showcase :is(.showcase-header, .showcase-families, .showcase-index) a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--aui-text-soft);
+  text-decoration: none;
+}
+
+.showcase :is(.showcase-header, .showcase-families, .showcase-index) a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.showcase-header .showcase-brand {
+  color: var(--aui-text);
+  font-weight: var(--aui-weight-strong);
+  margin-inline-end: auto;
+}
+
+.showcase-theme {
+  min-block-size: 44px;
+  padding-inline: var(--aui-space-2);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  color: var(--aui-text);
+  background: var(--aui-surface-base);
+  font: inherit;
+}
+
+.showcase-families {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--aui-space-3);
+  margin-block-end: var(--aui-space-5);
+  border-block-end: 1px solid var(--aui-line-subtle);
+}
+
+.showcase-families a[aria-current='page'] {
+  color: var(--aui-text);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+.showcase-index {
+  margin-block: calc(-1 * var(--aui-space-3)) var(--aui-space-5);
+  color: var(--aui-text-soft);
+}
+
+.showcase-index summary {
+  min-block-size: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.showcase-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--aui-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.showcase-main h1 {
+  margin: 0 0 var(--aui-space-2);
+  font-size: var(--aui-fs-heading);
+  letter-spacing: var(--aui-tracking-tight);
+  line-height: var(--aui-leading-tight);
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--aui-space-6) var(--aui-space-5);
+  align-items: start;
+}
+
+.showcase-card {
+  min-inline-size: 0;
+  position: relative;
+  scroll-margin-block-start: var(--aui-space-3);
+}
+
+.showcase-card:first-child {
+  grid-column: 1 / -1;
+}
+
+.showcase-wide {
+  grid-column: 1 / -1;
+}
+
+.showcase-card:focus-within {
+  z-index: 1;
+}
+
+.showcase-card h2 {
+  margin: 0 0 var(--aui-space-3);
+  padding: 0;
+  border: 0;
+  font-size: var(--aui-fs-title);
+}
+
+.showcase-feedback,
+[data-showcase-source] p {
+  margin: var(--aui-space-1) 0 0;
+  color: var(--aui-text-soft);
+  font-size: var(--aui-fs-caption);
+}
+
+.showcase-card .example,
+.showcase-card .example-stage,
+.showcase-card .example-bar,
+.showcase-card .example-controls {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.showcase-card .example-bar {
+  margin-block-start: var(--aui-space-2);
+}
+
+@media (max-width: 48rem) {
+  .showcase-card :is(
+    [data-entry='MembersTable'],
+    [data-entry='SplitShell'],
+    [data-entry='PageHeader'],
+    [data-entry='WorkbookBuilder'],
+    [data-entry='DocumentBuilder'],
+    [data-entry='AttachmentChip']
+  ) .example-stage {
+    overflow-x: auto;
+  }
+}
+
+.showcase-card :is(.example-bar button, .example-controls summary) {
+  min-block-size: 44px;
+}
+
+.showcase-card .example-controls summary {
+  padding-inline: 0;
+  align-content: center;
+}
+
+.showcase-card .event-log:has([data-event-empty]) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.showcase-card .event-log li {
+  flex-wrap: wrap;
+}
+
+.showcase-card .event-log :is(code, span) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.showcase-demo-spacer > span,
+.showcase-demo-unread-dot {
+  padding: var(--aui-space-2) var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+}
+
+.showcase-demo-spacer > span {
+  display: block;
+}
+
+.showcase-demo-unread-dot {
+  position: relative;
+  inline-size: fit-content;
+  padding-inline-end: var(--aui-space-6);
+}
+
+.showcase-launcher {
+  min-block-size: 44px;
+  padding-inline: var(--aui-space-3);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  color: var(--aui-text);
+  background: var(--aui-surface-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.showcase-launcher:hover {
+  border-color: var(--aui-focus-ring);
+}
+
+.example[data-view='code'] > .showcase-launcher {
+  display: none;
+}
+
+[data-showcase-source] {
+  margin-block-start: var(--aui-space-2);
+  color: var(--aui-text-soft);
+}
+
+[data-showcase-source] summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  align-content: center;
+}
+
+.showcase-feedback:empty {
+  margin: 0;
+}
+
+@media (max-width: 52rem) {
+  .showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.showcase-dialog {
+  max-inline-size: min(28rem, calc(100vw - 2 * var(--aui-space-4)));
+  padding: var(--aui-space-5);
+  color: var(--aui-text);
+  background: var(--aui-surface-raised);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-lg);
+}
+
+.showcase-dialog::backdrop {
+  background: var(--aui-overlay-scrim, rgb(0 0 0 / 64%));
+}
+
+.showcase-dialog h3 {
+  margin: 0 0 var(--aui-space-3);
+}
+
+.showcase-dialog label,
+.showcase-dialog input {
+  display: block;
+  inline-size: 100%;
+}
+
+.showcase-dialog input,
+.showcase-dialog button {
+  min-block-size: 44px;
+  padding-inline: var(--aui-space-2);
+  color: var(--aui-text);
+  background: var(--aui-surface-soft);
+  border: 1px solid var(--aui-line-subtle);
+  border-radius: var(--aui-radius-sm);
+  font: inherit;
+}
+
+.showcase-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: var(--aui-space-2);
+  margin-block-start: var(--aui-space-3);
+}

@@ -1,0 +1,83 @@
+:host {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+:host([ratio='square']) {
+  aspect-ratio: 1 / 1;
+}
+
+:host([ratio='portrait']) {
+  aspect-ratio: 3 / 4;
+}
+
+:host([ratio='landscape']) {
+  aspect-ratio: 4 / 3;
+}
+
+:host([ratio='wide']) {
+  aspect-ratio: 16 / 9;
+}
+
+:host([ratio='cinema']) {
+  aspect-ratio: 21 / 9;
+}
+
+.root {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+slot {
+  display: contents;
+}
+
+.root ::slotted(*) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  object-position: center;
+}
+
+:host([fit='cover']) .root ::slotted(*) {
+  object-fit: cover;
+}
+
+:host([fit='contain']) .root ::slotted(*) {
+  object-fit: contain;
+}
+
+:host([fit='fill']) .root ::slotted(*) {
+  object-fit: fill;
+}
+
+.state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--aui-space-4, 16px);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  .root,
+  .root ::slotted(*) {
+    animation: none;
+    transition: none;
+  }
+}

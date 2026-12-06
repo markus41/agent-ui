@@ -1,0 +1,108 @@
+{
+  "$comment": "Wave-1 scenario 'MCP Apps iframe failure' (2026-09-02-agent-workbench-lanes.md, L5), at the AG-UI run-model layer. Companion to mcp-app-permission-denied.json, with the same relationship to the real thing: fixtures/mcp-apps/app-host/crashing.html plus its 'crashing' entry in fixtures/mcp-apps/app-host/scenarios.json is the actual containment behavior, proven in a real browser by tools/visual/app-host.spec.ts's 'a crashing app is contained' test (the app throws while starting, the host never lets the exception reach its own document, the frame is torn down, and a reload / open-externally choice is offered). This fixture is what that event looks like reduced into an agent run's view model: the crash is recorded as a CUSTOM sideband event and the run still finishes successfully — containment is the host element's job, not the run's, per L4's original row in the plan. 'mcp-app.iframe-crashed' is this fixture's own convention, not a name the MCP Apps spec, the AG-UI spec, or the host element defines. Expected snapshot computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany.",
+  "name": "mcp-app-iframe-failure",
+  "description": "An embedded app renders successfully, then its sandboxed iframe crashes; the run still finishes, leaving the crash as sideband data for the host element to react to.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-app",
+      "runId": "run-app-iframe-failure",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "open_embedded_app"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"appId\":\"trip-planner\"}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "TOOL_CALL_RESULT",
+      "messageId": "message-result",
+      "toolCallId": "call-1",
+      "content": "{\"appId\":\"trip-planner\",\"rendered\":true}"
+    },
+    {
+      "type": "CUSTOM",
+      "name": "mcp-app.iframe-crashed",
+      "value": {
+        "appId": "trip-planner",
+        "reason": "script-error",
+        "message": "Uncaught TypeError in sandboxed frame."
+      }
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-app",
+      "runId": "run-app-iframe-failure",
+      "timestamp": 9,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "messages": [
+      {
+        "id": "message-result",
+        "role": "tool",
+        "text": "{\"appId\":\"trip-planner\",\"rendered\":true}",
+        "content": "{\"appId\":\"trip-planner\",\"rendered\":true}",
+        "status": "complete",
+        "toolCallIds": [
+          "call-1"
+        ]
+      }
+    ],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "open_embedded_app",
+        "argumentsText": "{\"appId\":\"trip-planner\"}",
+        "status": "completed",
+        "arguments": {
+          "appId": "trip-planner"
+        },
+        "result": "{\"appId\":\"trip-planner\",\"rendered\":true}",
+        "resultMessageId": "message-result"
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [
+      {
+        "kind": "custom",
+        "name": "mcp-app.iframe-crashed",
+        "value": {
+          "appId": "trip-planner",
+          "reason": "script-error",
+          "message": "Uncaught TypeError in sandboxed frame."
+        }
+      }
+    ],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 7,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-app",
+    "runId": "run-app-iframe-failure",
+    "startedAt": 1,
+    "finishedAt": 9
+  }
+}

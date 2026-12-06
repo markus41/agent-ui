@@ -1,0 +1,48 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "strict": false,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tooling.tsbuildinfo",
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "include": [
+    "scripts/**/*.mts",
+    "docs-site/**/*.mts",
+    "docs-site/client/**/*.ts",
+    "tools/**/*.mts",
+    "packages/core/src/css-modules.d.ts",
+    "tools/task-outcomes/browser-globals.d.ts"
+  ],
+  "references": [
+    {
+      "path": "./packages/tokens"
+    },
+    {
+      "path": "./packages/mcp-apps"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/ag-ui"
+    },
+    {
+      "path": "./packages/a2ui"
+    },
+    {
+      "path": "./tools"
+    }
+  ],
+  "exclude": [
+    "scripts/consumer/hosts.mts"
+  ]
+}

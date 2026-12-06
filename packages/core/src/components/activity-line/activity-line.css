@@ -1,0 +1,117 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* One line, not a card. It sits in the gap between a question and its answer,
+   so it may not own vertical space the answer needs. */
+.root {
+  display: flex;
+  align-items: baseline;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.root[hidden] {
+  display: none;
+}
+
+.mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  inline-size: var(--aui-space-4, 16px);
+  block-size: var(--aui-space-4, 16px);
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+/* Working has no glyph to draw, so it draws a dot. Succeeded and failed carry
+   a real character, so a reader who cannot tell green from red still reads two
+   different marks. */
+.root[data-phase='working'] .mark::before {
+  content: '';
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-color-primary, #3dd6d0);
+  animation: breathe var(--aui-dur-slow, 360ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
+}
+
+.root[data-phase='succeeded'] .mark {
+  color: var(--aui-color-success, #48c78e);
+}
+
+.root[data-phase='failed'] .mark {
+  color: var(--aui-color-danger, #ea8270);
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* The dot exists to say "still going". Held still it says nothing new, so it
+   is switched off rather than frozen mid-pulse at an arbitrary opacity. */
+@media (prefers-reduced-motion: reduce) {
+  .root[data-phase='working'] .mark::before {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.activity {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root[data-phase='failed'] .activity {
+  color: var(--aui-text, #f7f9fc);
+}
+
+.detail {
+  flex: 0 1 40%;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+/* The phase is spoken, never only painted: colour and a glyph are both
+   invisible to a screen reader, and "Reading your intake folder" alone does
+   not say whether it finished. */
+.spoken {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.detail[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .mark,
+  .root[data-phase='succeeded'] .mark,
+  .root[data-phase='failed'] .mark {
+    color: CanvasText;
+  }
+
+  .root[data-phase='working'] .mark::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

@@ -1,0 +1,202 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+/* The bar every banner shares. Nothing here names a colour: every rule resolves
+   to a --aui-palette-* role, and the tone attribute re-points the eight roles
+   for this element's subtree — which is what makes four colourways cost one
+   stylesheet instead of four components.
+
+   The thick inline-start edge is the tone's loudest visual carrier, and it is
+   deliberately NOT the only one: the mark below carries a glyph and a word. */
+.root {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--aui-space-3, 12px);
+  padding-block: var(--aui-space-3, 12px);
+  padding-inline: var(--aui-space-4, 16px);
+  color: var(--aui-text, #f7f9fc);
+  background: var(--aui-palette-subtle, rgba(255, 255, 255, 0.04));
+  border-style: solid;
+  border-width: var(--aui-border-width-hairline, 1px);
+  border-color: var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+  border-inline-start-width: var(--aui-border-width-thick, 4px);
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+/* The tone, stated twice: as a shape and as a word. Both are real content —
+   neither is a background-image, so both survive forced-colors mode, and the
+   word survives being read aloud. */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--aui-space-1, 4px);
+  color: var(--aui-palette-fg, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-normal, 1.5);
+  white-space: nowrap;
+}
+
+.glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: var(--aui-ratio-square, 1 / 1);
+  inline-size: var(--aui-space-4, 16px);
+  /* --aui-radius-full, not a raw 50%: 50% draws an ELLIPSE the moment the
+     box stops being square, where the pill rung stays a capsule. */
+  border-radius: var(--aui-radius-full, 9999px);
+  background: var(--aui-palette-solid, #7f91a5);
+  color: var(--aui-palette-contrast, #060b14);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.message {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  line-height: var(--aui-leading-normal, 1.5);
+  overflow-wrap: anywhere;
+}
+
+/* Keep the action beside the message when the container can fit both. */
+.action,
+.dismiss {
+  flex: none;
+  margin: 0;
+  font: inherit;
+  font-weight: var(--aui-weight-medium, 500);
+  cursor: var(--aui-cursor-button, pointer);
+  border-style: solid;
+  border-width: var(--aui-border-width-hairline, 1px);
+  border-radius: var(--aui-radius-sm, 4px);
+  transition:
+    background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)),
+    border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.action {
+  max-inline-size: 45%;
+  padding-block: var(--aui-space-1, 4px);
+  padding-inline: var(--aui-space-3, 12px);
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-palette-fg, #b9c5d2);
+  background: transparent;
+  border-color: var(--aui-palette-border, color-mix(in srgb, var(--aui-palette-fg, #b9c5d2) 80%, transparent));
+  overflow-wrap: anywhere;
+}
+
+.action:hover {
+  background: var(--aui-palette-muted, rgba(255, 255, 255, 0.08));
+}
+
+.dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: var(--aui-ratio-square, 1 / 1);
+  inline-size: var(--aui-space-5, 24px);
+  padding: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  background: transparent;
+  border-color: transparent;
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.dismiss:hover {
+  background: var(--aui-palette-muted, rgba(255, 255, 255, 0.08));
+  color: var(--aui-text, #f7f9fc);
+}
+
+@container (max-width: 30rem) {
+  .root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .mark, .message { grid-column: 1 / -1; }
+  .action { max-inline-size: 100%; justify-self: start; }
+  .dismiss { grid-column: 2; justify-self: end; }
+}
+
+@media (forced-colors: active) {
+  .root,
+  .glyph,
+  .action,
+  .dismiss {
+    border-color: CanvasText;
+  }
+
+  .glyph {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+/* The ring follows the palette, so a danger banner's action is not ringed in
+   the product accent. Scoped to :focus-visible so it never appears on a mouse
+   press — which reads as a bug and trains people to delete focus styling
+   altogether.
+
+   Note for anyone editing this file: the guard in tools/guards/keyboard.test.ts
+   scans the stylesheet that reaches the shadow root, comments included, so
+   naming the unscoped pseudo-class even in prose fails it. Say "unscoped". */
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid
+    var(--aui-palette-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action,
+  .dismiss {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Pressed.
+
+   One vocabulary, shared by every interactive component in the catalog rather
+   than invented per component: --aui-state-pressed washed over whatever fill
+   the control already has, plus --aui-press-scale.
+
+   The wash is an INSET SHADOW rather than a background layer, and that is a
+   specificity decision rather than a stylistic one. A component's hover rule is
+   usually scoped through a variant --
+   `:host([variant='solid']) .root:not(:disabled):hover` -- so it both
+   out-specifies a plain `.root:active` AND resets `background-image` to none
+   through its `background` shorthand. Written as a background layer the wash
+   was painted and then wiped by the very rule describing the pointer that is
+   pressing it; measured on aui-button, the scale applied and the wash did
+   not. An inset shadow collides with nothing those rules set, so one pressed
+   rule serves a ghost button and a primary one without either knowing about
+   it. Where a control already carries an elevation, being pressed replaces it
+   -- which is what a control seating into the page looks like.
+
+   The scale is motion, so it is switched off under a reduced-motion preference
+   below. The wash is not: it is the state, not the movement.
+   --------------------------------------------------------------------------- */
+.action:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+.dismiss:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+/* The press SCALE is the motion here, and it is the half a reduced-motion
+   preference turns off. The wash stays. */
+@media (prefers-reduced-motion: reduce) {
+  .action:active,
+  .dismiss:active {
+    transform: none;
+  }
+}

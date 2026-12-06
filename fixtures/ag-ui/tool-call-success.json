@@ -1,0 +1,89 @@
+{
+  "$comment": "Wave-1 scenario 'tool success' (2026-09-02-agent-workbench-lanes.md, L5). The plain happy path a retry/timeout/cancel fixture is judged against: one tool call streams its arguments, ends, resolves with a result, and the run finishes. Expected snapshot is computed by replaying events through packages/ag-ui/src/store.ts's createAgentRunStore().dispatchMany, never hand-derived.",
+  "name": "tool-call-success",
+  "description": "A single tool call streams its arguments, ends, resolves with a JSON result, and the run finishes successfully.",
+  "events": [
+    {
+      "type": "RUN_STARTED",
+      "threadId": "thread-tool",
+      "runId": "run-tool-success",
+      "timestamp": 1
+    },
+    {
+      "type": "TOOL_CALL_START",
+      "toolCallId": "call-1",
+      "toolCallName": "lookup_weather"
+    },
+    {
+      "type": "TOOL_CALL_ARGS",
+      "toolCallId": "call-1",
+      "delta": "{\"city\":\"Austin\"}"
+    },
+    {
+      "type": "TOOL_CALL_END",
+      "toolCallId": "call-1"
+    },
+    {
+      "type": "TOOL_CALL_RESULT",
+      "messageId": "message-result",
+      "toolCallId": "call-1",
+      "content": "{\"tempF\":89}"
+    },
+    {
+      "type": "RUN_FINISHED",
+      "threadId": "thread-tool",
+      "runId": "run-tool-success",
+      "timestamp": 5,
+      "outcome": {
+        "type": "success"
+      }
+    }
+  ],
+  "selectors": {
+    "approvalPhase": {},
+    "pendingApprovals": []
+  },
+  "expected": {
+    "status": "completed",
+    "messages": [
+      {
+        "id": "message-result",
+        "role": "tool",
+        "text": "{\"tempF\":89}",
+        "content": "{\"tempF\":89}",
+        "status": "complete",
+        "toolCallIds": [
+          "call-1"
+        ]
+      }
+    ],
+    "toolCalls": [
+      {
+        "id": "call-1",
+        "name": "lookup_weather",
+        "argumentsText": "{\"city\":\"Austin\"}",
+        "status": "completed",
+        "arguments": {
+          "city": "Austin"
+        },
+        "result": "{\"tempF\":89}",
+        "resultMessageId": "message-result"
+      }
+    ],
+    "activities": [],
+    "reasoning": [],
+    "encryptedCarryover": [],
+    "interrupts": [],
+    "steps": [],
+    "sideband": [],
+    "validationIssues": [],
+    "usage": [],
+    "eventCount": 6,
+    "rejectedEventCount": 0,
+    "shimmedThinkingEventCount": 0,
+    "threadId": "thread-tool",
+    "runId": "run-tool-success",
+    "startedAt": 1,
+    "finishedAt": 5
+  }
+}
