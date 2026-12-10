@@ -35,6 +35,7 @@ import {
   validatePermissions,
   validateResourceCsp,
   validateUiUri,
+  type McpAppCspOptions,
   type UiResourceContent,
   type UiResourceDescriptor,
 } from './server.js';
@@ -261,6 +262,8 @@ export type McpAppHostPlan = {
 export type CreateMcpAppHostPlanOptions = {
   readonly descriptor: UiResourceDescriptor;
   readonly content: UiResourceContent;
+  /** Host-only CSP choices; see `McpAppCspOptions`. */
+  readonly csp?: McpAppCspOptions;
 };
 
 /**
@@ -312,7 +315,7 @@ export function createMcpAppHostPlan(options: CreateMcpAppHostPlanOptions): McpA
   }
 
   const declared = descriptor._meta?.ui ?? content._meta?.ui;
-  const csp = buildMcpAppCsp(validateResourceCsp(declared?.csp));
+  const csp = buildMcpAppCsp(validateResourceCsp(declared?.csp), options.csp);
   const allow = buildIframeAllow(validatePermissions(declared?.permissions));
 
   const hasText = typeof content.text === 'string';

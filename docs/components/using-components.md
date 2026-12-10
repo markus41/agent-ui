@@ -14,10 +14,12 @@ mkdir document-review
 cd document-review
 cp ../agent-ui/examples/first-component/{index.html,main.js,review-queue.mjs,workspace.css,build.mjs} .
 npm init -y
-npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2 effect@4.2.0
 npm install --save-dev esbuild@0.24.2
 node build.mjs
 ```
+
+`effect` is a peer dependency (`^4.1.7`): the host owns one copy and every Agent UI package shares it. Effect 3 hosts are not supported.
 
 Open `dist/index.html` in Chromium. The queue starts at **12** for **Operations**. Focus **Team** and press **End** to see **27** for **Research**. Change **Theme** to **Light** or **Dark** to see the same components use the matching tokens. In a checkout, `pnpm verify:packages` builds this example from freshly packed tarballs and exercises both actions in Chromium.
 

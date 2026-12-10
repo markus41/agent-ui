@@ -272,6 +272,17 @@ describe('createMcpAppHostPlan', () => {
     expect(plan.allow).toBe('');
   });
 
+  it('adds data: fonts only on the host option, never from the resource', () => {
+    const { resource: descriptor, content } = resource();
+    expect(createMcpAppHostPlan({ descriptor, content }).csp).toContain("font-src 'self';");
+    const plan = createMcpAppHostPlan({ descriptor, content, csp: { allowDataFonts: true } });
+    expect(plan.csp).toContain("font-src 'self' data:;");
+    expect(plan.document).toContain(plan.csp);
+    const smuggled = { ...descriptor, _meta: { ui: { csp: { allowDataFonts: true } } } } as never;
+    expect(() => createMcpAppHostPlan({ descriptor: smuggled, content }))
+      .toThrow(/Unknown MCP Apps CSP field/);
+  });
+
   it('refuses a descriptor and content that do not belong together', () => {
     const a = resource();
     const b = resource({ uri: 'ui://aui/other', name: 'Other', text: DOCUMENT });
