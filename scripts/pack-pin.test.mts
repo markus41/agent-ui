@@ -40,11 +40,19 @@ await test('pins the source commit and hashes the tarball bytes on disk', () => 
   const manifest = join(dir, 'pack-manifest.json');
   yield* fs.writeFileString(manifest, JSON.stringify(rows));
   assert.deepEqual(yield* verifyPackManifest(dir, verified), rows);
+  const incomplete = rows.slice(0, -1);
+  const duplicate = [...incomplete, ...rows.slice(0, 1)];
   const altered = rows.map(row => ({ ...row, integrity: 'sha512-altered' }));
-  yield* fs.writeFileString(manifest, JSON.stringify(altered));
-  const error = yield* verifyPackManifest(dir, verified).pipe(Effect.flip);
-  assert.ok(error.cause instanceof Error);
-  assert.match(error.cause.message, /Pack manifest differs from the vendor pin/u);
+  for (const [invalid, message] of [
+    [incomplete, /Expected exactly one tarball/u],
+    [duplicate, /Expected exactly one tarball/u],
+    [altered, /Pack manifest differs from the vendor pin/u],
+  ] as const) {
+    yield* fs.writeFileString(manifest, JSON.stringify(invalid));
+    const error = yield* verifyPackManifest(dir, verified).pipe(Effect.flip);
+    assert.ok(error.cause instanceof Error);
+    assert.match(error.cause.message, message);
+  }
 })));
 
 await test('counts untracked and ignored sources while allowing generated output', () => runFixture(Effect.gen(function* () {
@@ -83,13 +91,15 @@ await test('rejects an npm filename outside the pack directory', () => {
   assert.throws(() => readNpmPackRow([escaped], name), /Unexpected tarball identity/u);
 });
 
-await test('rejects malformed rows returned by npm pack', () => {
+await test('accepts valid npm pack metadata and rejects malformed rows', () => {
   const pkg = PACKAGES[0];
   assert.ok(pkg);
-  assert.throws(() => readNpmPackRow([{
-    ...pkg, filename: tarballName(pkg.name), version: PACKAGE_VERSION,
-    size: 0, unpackedSize: 0, files: [{ path: 0 }], entryCount: 1, integrity: '',
-  }], pkg.name), /Expected string/u);
+  const row = {
+    name: pkg.name, filename: tarballName(pkg.name), version: PACKAGE_VERSION,
+    size: 0, unpackedSize: 0, files: [{ path: 'package.json' }], entryCount: 1, integrity: '',
+  };
+  assert.deepEqual(readNpmPackRow([row], pkg.name), { packed: row, manifestEntry: row });
+  assert.throws(() => readNpmPackRow([{ ...row, files: [{ path: 0 }] }], pkg.name), /Expected string/u);
 });
 
 await test('verifies the same tarballs through a symlinked parent directory', () => runFixture(Effect.gen(function* () {
