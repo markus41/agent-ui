@@ -3482,6 +3482,10 @@ aui-eyebrow:not(:defined) {
   block-size: 100%;
 }
 
+[data-split-demo]::part(handle) {
+  inline-size: var(--aui-space-6);
+}
+
 [data-split-demo]::part(primary),
 [data-split-demo]::part(secondary),
 [data-split-demo] > [slot] {

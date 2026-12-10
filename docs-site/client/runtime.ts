@@ -720,7 +720,7 @@ function frameSeamDemo(mounted, entry) {
 }
 
 function frameSplitShellDemo(split: SplitShell, node: Element) {
-  if (!node.closest('main:has(> .breadcrumbs)')) return;
+  if (!node.closest('[data-playground-host], main:has(> .breadcrumbs)')) return;
   split.setAttribute('data-split-demo', '');
   const primaryCopy = split.querySelector('[slot="primary"] .demo-pane-body');
   const secondaryCopy = split.querySelector('[slot="secondary"] .demo-pane-body');
@@ -739,10 +739,9 @@ function frameSplitShellDemo(split: SplitShell, node: Element) {
 
     const width = Math.floor(contentRect.width);
     if (width <= 5) return;
-    // Leave room for the 5px seam and the secondary demo's padded copy.
-    // Fit the entire range so keyboard and drag use the widths they paint.
-    const secondary = Math.min(120, Math.floor(width / 3));
-    const scale = Math.min(1, (width - 5 - secondary) / max);
+    const seam = split.shadowRoot?.querySelector('[part=handle]')?.getBoundingClientRect().width ?? 32;
+    const secondary = Math.min(144, Math.floor((width - seam) / 2));
+    const scale = Math.min(1, Math.max(1, width - seam - secondary) / max);
     const fit = (value: number) => scale === 1 ? value : Math.round(value * scale);
     split.primaryWidth = fit(primaryWidth);
     split.min = fit(min);

@@ -14,6 +14,14 @@ The server registers view tools from the generated manifest. When a client adver
 
 Every catalog component has an app. The workflow tools below use their own fixtures. Other components have a `preview_catalog_<component>` tool, for example `preview_catalog_badge`, whose data comes from the component's default catalog example. These tools render a sandboxed preview and share the same sample values in their text response. They do not grant host capabilities.
 
+## Edit a sample draft
+
+In the MCP App library, choose **Document drafting studio**, **Workbook drafting studio**, or **Presentation drafting studio**. Open the editor and change a paragraph, cell, or slide. **Save session draft** keeps the edit for this app session. **Discard edits** restores the last session draft. Closing or switching apps ends that session.
+
+Set **Motion** to **System**, **Reduced**, or **Off**. The inspector and draft receipt use the same duration and easing tokens as the catalog. The browser's reduced-motion preference takes precedence for both effects.
+
+The sample views use the same controlled builder events as a product integration. The host remains responsible for persistence, file generation, and permissions.
+
 ## Try a task
 
 | Tool | What it opens |

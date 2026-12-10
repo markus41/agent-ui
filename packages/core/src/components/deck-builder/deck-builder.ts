@@ -4,6 +4,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
+import { builderMotion } from '../../builder-motion.js';
 import type { SurfaceState } from '../../states.js';
 import '@ahling_dev/agent-ui-core/components/button';
 import '@ahling_dev/agent-ui-core/components/select';
@@ -35,7 +36,7 @@ type Panel = 'preview' | 'content';
 
 @customElement('aui-deck-builder')
 export class DeckBuilder extends SurfaceElement {
-  static override styles = [stateStyles, expandControlStyles, css`${unsafeCSS(styles)}`];
+  static override styles = [stateStyles, builderMotion, expandControlStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy = STATE_COPY;
   protected override get reservesReadyBox() { return true; }
 
@@ -187,10 +188,10 @@ export class DeckBuilder extends SurfaceElement {
     if (!draft) return html`<div class="root placeholder" part="root"></div>`;
     const editing = this.panel === 'content';
     return html`<section class="root" part="root">
-      <header><div><strong title=${draft.title}>${draft.title || 'Untitled deck'}</strong><p>${draft.slides.length} slides · Changes apply to the file</p></div><span>PPTX</span>${renderExpandControl(this, { expandable: this.expandable, displayMode: this.displayMode, surface: draft.title, localeKey: 'deckBuilder', tagBase: 'deck-builder' })}</header>
+      <header><div><strong title=${draft.title}>${draft.title || 'Untitled deck'}</strong><p>${draft.slides.length} slides</p></div><span>PPTX</span>${renderExpandControl(this, { expandable: this.expandable, displayMode: this.displayMode, surface: draft.title, localeKey: 'deckBuilder', tagBase: 'deck-builder' })}</header>
       <div class=${`body ${editing ? 'editing' : 'preview-only'}`} part="canvas">
         ${editing
-          ? html`<div class="live-preview" aria-label="Live deck preview">${this.preview(draft)}</div><div class="inspector">${this.content(draft)}</div>`
+          ? html`<div class="live-preview" aria-label="Live deck preview">${this.preview(draft)}</div><div class="inspector" data-builder-motion="inspector">${this.content(draft)}</div>`
           : this.preview(draft)}
       </div>
       <footer><div class="actions">${this.button(editing ? 'Preview' : 'Edit slides', () => { this.panel = editing ? 'preview' : 'content'; }, false, true)}</div>

@@ -4,6 +4,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { stateStyles } from '../../state-styles.js';
+import { builderMotion } from '../../builder-motion.js';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import type { SurfaceState } from '../../states.js';
 import '@ahling_dev/agent-ui-core/components/button';
@@ -29,7 +30,7 @@ const layouts = [{ value: 'balanced', label: 'Grid' }, { value: 'spotlight', lab
 const kinds = [{ value: 'bar', label: 'Column' }, { value: 'horizontalBar', label: 'Horizontal bar' }, { value: 'stackedBar', label: 'Stacked column' }, { value: 'line', label: 'Line' }, { value: 'area', label: 'Area' }, { value: 'pie', label: 'Pie' }, { value: 'doughnut', label: 'Doughnut' }];
 @customElement('aui-workbook-builder')
 export class WorkbookBuilder extends SurfaceElement {
-    static override styles = [stateStyles, expandControlStyles, css `${unsafeCSS(styles)}`];
+    static override styles = [stateStyles, builderMotion, expandControlStyles, css `${unsafeCSS(styles)}`];
     static override stateCopy: SurfaceStateCopy = STATE_COPY;
     protected override get reservesReadyBox() { return true; }
     @property({ attribute: false })
@@ -187,12 +188,12 @@ export class WorkbookBuilder extends SurfaceElement {
     private overview(w: WorkbookDesign, selectedSheet?: WorkbookSheet) {
         if (selectedSheet || this.output(w) === 'table') {
             const sheet = selectedSheet ?? w.sheets[0]!;
-            const columns = sheet.table.columns.slice(0,4);
+            const columns = sheet.table.columns;
             return html`<div class="table-overview" style=${this.officeStyle(w)}>
                 <div class="table-overview-heading"><strong>${sheet.name}</strong><span>${sheet.table.rows.length} rows · ${sheet.table.columns.length} columns</span></div>
-                <div class="table-overview-scroll"><table><thead><tr>${columns.map(column=>html`<th>${column}</th>`)}</tr></thead>
+                <div class="table-overview-scroll" role="region" aria-label="Source table preview" tabindex="0"><table><thead><tr>${columns.map(column=>html`<th scope="col">${column}</th>`)}</tr></thead>
                 <tbody>${sheet.table.rows.slice(0,5).map(row=>html`<tr>${columns.map((_,index)=>html`<td>${row[index]??''}</td>`)}</tr>`)}</tbody></table></div>
-                <p class="hint">A styled Excel table with filters is ready. Edit data or add a chart when useful.</p>
+                <p class="hint">Previewing ${Math.min(5, sheet.table.rows.length)} of ${sheet.table.rows.length} rows. Open source data to edit the sheet.</p>
             </div>`;
         }
         const count = Math.max(1, Math.ceil((w.cards?.length ?? 0) / 3), Math.ceil((w.charts?.length ?? 0) / 4));
@@ -260,14 +261,14 @@ export class WorkbookBuilder extends SurfaceElement {
         const item = w.charts?.[index];
         const editedSheet = w.sheets.find(sheet => sheet.name === this.dataSheet) ?? w.sheets[0]!;
         return html`<section class="root ${w.theme}" part="root">
-            <header><div><strong class="title" title=${w.title}>${w.title}</strong><p>${this.panel==='preview'?(this.output(w)==='table'?`Styled table · ${w.sheets.length} ${w.sheets.length===1?'sheet':'sheets'}`:`${w.cards?.length??0} KPIs · ${w.charts?.length??0} charts · ${w.sheets.length} source sheets`):this.panel==='chart'?`Chart ${index+1} of ${w.charts?.length??0} · Select Edit this chart to change it`:this.panel==='design'?this.designPage==='chart' && item ? 'Chart: '+item.chart.title : 'Changes apply to your workbook.':`Edit a cell to update your ${this.output(w)==='table'?'table':'dashboard'}.`}</p></div><span class="file-kind">XLSX</span>${renderExpandControl(this, { expandable: this.expandable, displayMode: this.displayMode, surface: w.title, localeKey: 'workbookBuilder', tagBase: 'workbook-builder' })}</header>
+            <header><div><strong class="title" title=${w.title}>${w.title}</strong><p>${this.panel==='preview'?(this.output(w)==='table'?`Styled table · ${w.sheets.length} ${w.sheets.length===1?'sheet':'sheets'}`:`${w.cards?.length??0} KPIs · ${w.charts?.length??0} charts · ${w.sheets.length} source sheets`):this.panel==='chart'?`Chart ${index+1} of ${w.charts?.length??0} · Select Edit this chart to change it`:this.panel==='design'?this.designPage==='chart' && item ? 'Chart: '+item.chart.title : 'Editing workbook design.':`Edit a cell to update your ${this.output(w)==='table'?'table':'dashboard'}.`}</p></div><span class="file-kind">XLSX</span>${renderExpandControl(this, { expandable: this.expandable, displayMode: this.displayMode, surface: w.title, localeKey: 'workbookBuilder', tagBase: 'workbook-builder' })}</header>
             <div class=${`body ${this.panel==='preview'||this.panel==='chart'?this.panel:'editing'} ${(w.cards?.length??0)>0?"has-metrics":""}`} part="canvas">
                 ${this.panel==='preview' ? this.overview(w) : this.panel==='chart' ? html`
                     ${(w.charts?.length??0)>1 ? html`<div class="chart-picker"><aui-select label="Chart" .value=${String(index)} .options=${w.charts!.map((c,i)=>({value:String(i),label:c.chart.title||`Chart ${i+1}`}))} ?disabled=${this.blocked} state="ready" @aui-select-changed=${(e:CustomEvent<{value:string}>)=>{e.stopPropagation();this.selected=Number(e.detail.value);}}></aui-select></div>` : nothing}
                     ${item ? html`<article class="chart"><strong class="chart-title" title=${item.chart.title}>${item.chart.title}</strong><div class="plot">${this.plot(w.sheets.find(s=>s.name===item.sheet)!,item)}</div></article>` : html`<p class="hint">Ready to create. Choose Customize to add a chart or Edit data to change the sheets.</p>`}
                 ` : html`<div class="live-preview" aria-label="Live workbook preview">
                     ${this.panel==='data' ? this.overview(w,editedSheet) : this.panel==='design' && this.designPage==='chart' && item ? html`<article class="chart" style=${this.officeStyle(w)}><strong class="chart-title">${item.chart.title}</strong><div class="plot">${this.plot(w.sheets.find(s=>s.name===item.sheet)!,item)}</div></article>` : this.overview(w)}
-                </div><div class="inspector">${this.panel==='design' ? this.renderDesign(w,item,index) : this.renderData(w)}</div>`}
+                </div><div class="inspector" data-builder-motion="inspector">${this.panel==='design' ? this.renderDesign(w,item,index) : this.renderData(w)}</div>`}
             </div>
             <footer><div class="actions">${this.button(this.panel==='chart'||this.panel==='design'?this.overviewLabel(w):'Design workbook',()=>{this.panel=this.panel==='chart'||this.panel==='design'?'preview':'design';},false,true)}${this.button(this.panel==='chart'?'Edit this chart':this.panel==='data'?this.overviewLabel(w):'Edit source data',()=>{if(this.panel==='chart'){this.designPage='chart';this.panel='design';}else this.panel=this.panel==='data'?'preview':'data';})}</div>${this.button('Undo',()=>this.undo(),this.undoStack.length===0)}</footer>
         </section>`;
