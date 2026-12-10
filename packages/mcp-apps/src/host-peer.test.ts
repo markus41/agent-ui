@@ -236,23 +236,30 @@ describe('McpAppHostPeer through SandboxRelay', () => {
     }
   });
 
-  it('keeps a view with no display-mode declaration inline', async () => {
+  it.each([
+    { appCapabilities: {}, displayMode: 'inline', handlerCalls: 0 },
+    { appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] }, displayMode: 'fullscreen', handlerCalls: 1 },
+  ])('uses $displayMode at initialization and in the fullscreen reply', async ({ appCapabilities, displayMode, handlerCalls }) => {
     const requestDisplayMode = vi.fn(() => 'fullscreen' as const);
     const { host, view, relay, hostTraffic, proxyAtView } = fixture({
-      hostContext: { availableDisplayModes: ['inline', 'fullscreen'] },
+      hostContext: { displayMode: 'fullscreen', availableDisplayModes: ['inline', 'fullscreen'] },
       handlers: { requestDisplayMode },
     });
     try {
-      proxyAtView.postMessage(initialize, proxyOrigin);
+      proxyAtView.postMessage({ ...initialize, params: { ...initialize.params, appCapabilities } }, proxyOrigin);
       proxyAtView.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized' }, proxyOrigin);
       await host.waitUntilInitialized();
+      expect(hostTraffic).toHaveBeenCalledWith(expect.objectContaining({
+        id: 'initialize',
+        result: expect.objectContaining({ hostContext: expect.objectContaining({ displayMode }) }),
+      }));
       proxyAtView.postMessage({
         jsonrpc: '2.0', id: 'expand', method: 'ui/request-display-mode', params: { mode: 'fullscreen' },
       }, proxyOrigin);
       await vi.waitFor(() => {
-        expect(hostTraffic).toHaveBeenCalledWith({ jsonrpc: '2.0', id: 'expand', result: { mode: 'inline' } });
+        expect(hostTraffic).toHaveBeenCalledWith({ jsonrpc: '2.0', id: 'expand', result: { mode: displayMode } });
       }, { timeout: 1000 });
-      expect(requestDisplayMode).not.toHaveBeenCalled();
+      expect(requestDisplayMode).toHaveBeenCalledTimes(handlerCalls);
     } finally {
       host.destroy();
       relay.destroy();
@@ -260,23 +267,29 @@ describe('McpAppHostPeer through SandboxRelay', () => {
     }
   });
 
-  it('waits for teardown when the view has received its initialize reply', async () => {
-    const { host, view, relay, hostTraffic, proxyAtView } = fixture();
+  it('waits for teardown past the original initialization deadline', async () => {
+    const { host, view, relay, hostTraffic, proxyAtView } = fixture({ requestTimeoutMs: 100 });
+    vi.useFakeTimers();
     try {
+      const ready = host.waitUntilInitialized().catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(80);
       proxyAtView.postMessage(initialize, proxyOrigin);
-      await vi.waitFor(() => {
-        expect(hostTraffic).toHaveBeenCalledWith(expect.objectContaining({ id: 'initialize', result: expect.anything() }));
-      }, { timeout: 1000 });
-      const closed = host.teardownResource().then(() => true, () => false);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(hostTraffic).toHaveBeenCalledWith(expect.objectContaining({ id: 'initialize', result: expect.anything() }));
+      const closed = host.teardownResource().then(() => 'acknowledged', (error: unknown) => error);
       const teardown = parseJsonRpcMessage(hostTraffic.mock.lastCall?.[0]);
       expect(teardown).toMatchObject({ kind: 'request', method: 'ui/resource-teardown' });
       if (teardown?.kind !== 'request') throw new Error('The peer did not send teardown.');
+      await vi.advanceTimersByTimeAsync(30);
       proxyAtView.postMessage({ jsonrpc: '2.0', id: teardown.id, result: {} }, proxyOrigin);
-      expect(await closed).toBe(true);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(await closed).toBe('acknowledged');
+      expect(await ready).toBeInstanceOf(DisconnectedError);
     } finally {
       host.destroy();
       relay.destroy();
       view.destroy();
+      vi.useRealTimers();
     }
   });
 

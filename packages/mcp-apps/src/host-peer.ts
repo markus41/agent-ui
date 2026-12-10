@@ -229,6 +229,7 @@ export class McpAppHostPeer {
     }
     const reply = pendingReply();
     this.#phase = 'tearing-down';
+    clearTimeout(this.#readyTimer);
     this.#teardownReply = reply;
     this.#teardownPromise = reply.promise.finally(() => { this.destroy(); });
     this.#teardownTimer = setTimeout(() => {
@@ -333,8 +334,11 @@ export class McpAppHostPeer {
   #dispatch(request: JsonRpcRequest, signal: AbortSignal): object | Promise<object> {
     if (request.method === 'ui/initialize' && this.#phase === 'waiting') {
       this.#appModes = appDisplayModes(request.params);
+      if (!this.#viewSupportsMode(this.#context.displayMode ?? 'inline')) {
+        this.#context = mergeHostContext(this.#context, { displayMode: 'inline' });
+      }
       this.#phase = 'initializing';
-      return this.#initializeResponse;
+      return { ...this.#initializeResponse, hostContext: this.#context };
     }
     if (this.#phase !== 'ready' || request.method === 'ui/initialize') {
       throw new RpcError(NOT_INITIALIZED, 'The host peer is unavailable for this request.');
