@@ -393,9 +393,19 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/combobox": {
+          "declaration": "dist/components/combobox/combobox.d.ts",
+          "sha256": "4fcf7c1ec99a82d05be9720d7a870c197a9fd97eaef6688d1b75841945669b0d",
+          "files": [
+            "dist/components/combobox/combobox-model.d.ts",
+            "dist/components/combobox/combobox.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/command-palette": {
           "declaration": "dist/components/command-palette/command-palette.d.ts",
-          "sha256": "4746f8ec002787c9ad6a04cb28eefce318d1a659f4aab9e5a5078ca92f26bf50",
+          "sha256": "f482ed64c0835fb1f9ab06a67a791c2577c384f275e05ff142291f78b4d0a7fd",
           "files": [
             "dist/components/command-palette/command-palette.d.ts",
             "dist/components/command-palette/fuzzy-match.d.ts",
@@ -1320,7 +1330,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "878bb04ee9eb694e5206f798e09d0d759c9d08f6ae5550fd8eb5b91b706fac5e",
+          "sha256": "66e53144f128e8eaa2f2ddbb1356d85be37ac2c295b9d70c0e97cd20f6d86c62",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1354,6 +1364,8 @@
             "dist/components/citation-chip/citation-chip.d.ts",
             "dist/components/clipboard/clipboard.d.ts",
             "dist/components/collision-resolver/collision-resolver.d.ts",
+            "dist/components/combobox/combobox-model.d.ts",
+            "dist/components/combobox/combobox.d.ts",
             "dist/components/command-palette/command-palette.d.ts",
             "dist/components/command-palette/fuzzy-match.d.ts",
             "dist/components/container/container.d.ts",

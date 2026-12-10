@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "c5f0979",
+  "commit": "9c6ed13",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -566,6 +566,21 @@
       ],
       "variants": 3,
       "surfaces": 18,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Combobox": {
+      "tagName": "aui-combobox",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
