@@ -133,7 +133,7 @@ export class McpAppHostPeer {
   readonly #initializeResponse: JsonObject;
   readonly #lifetime = new AbortController();
   readonly #ready = pendingReply();
-  readonly #active = new Set<RequestId>();
+  readonly #active = new Map<RequestId, AbortController | undefined>();
   readonly #receive = (event: MessageEventLike) => this.#receiveEvent(event);
   #phase: Phase = 'waiting';
   #toolPhase: ToolPhase = 'pending';
@@ -283,7 +283,13 @@ export class McpAppHostPeer {
       this.#ready.resolve();
       return;
     }
-    if (this.#phase !== 'ready' || method !== 'ui/notifications/size-changed') return;
+    if (this.#phase !== 'ready') return;
+    if (method === 'notifications/cancelled') {
+      const id = params?.['requestId'];
+      if (typeof id === 'string' || typeof id === 'number') this.#active.get(id)?.abort();
+      return;
+    }
+    if (method !== 'ui/notifications/size-changed') return;
     const size = sizeFromParams(params);
     if (size.width === undefined && size.height === undefined) return;
     // Notifications have no response channel. Isolate observer failures from the transport.
@@ -298,19 +304,22 @@ export class McpAppHostPeer {
       this.#respondError(request.id, new RpcError(-32000, 'Host request capacity reached.'));
       return;
     }
-    this.#active.add(request.id);
+    const controller = request.method === 'tools/call' ? new AbortController() : undefined;
+    this.#active.set(request.id, controller);
+    const lifetime = this.#lifetime.signal;
+    const signal = controller ? AbortSignal.any([lifetime, controller.signal]) : lifetime;
     try {
-      const dispatched = this.#dispatch(request);
+      const dispatched = this.#dispatch(request, signal);
       const result = dispatched instanceof Promise ? await dispatched : dispatched;
-      if (!this.#lifetime.signal.aborted) this.#post({ jsonrpc: '2.0', id: request.id, result });
+      if (!signal.aborted) this.#post({ jsonrpc: '2.0', id: request.id, result });
     } catch (error) {
-      if (!this.#lifetime.signal.aborted) this.#respondError(request.id, error);
+      if (!signal.aborted) this.#respondError(request.id, error);
     } finally {
       this.#active.delete(request.id);
     }
   }
 
-  #dispatch(request: JsonRpcRequest): object | Promise<object> {
+  #dispatch(request: JsonRpcRequest, signal: AbortSignal): object | Promise<object> {
     if (request.method === 'ui/initialize' && this.#phase === 'waiting') {
       this.#appModes = appDisplayModes(request.params);
       this.#phase = 'initializing';
@@ -321,7 +330,7 @@ export class McpAppHostPeer {
     }
     if (request.method === 'ping') return {};
     if (request.method === 'ui/request-display-mode') return this.#requestDisplayMode(request.params);
-    return this.#actions.handle(request, this.#lifetime.signal);
+    return this.#actions.handle(request, signal);
   }
 
   #viewSupportsMode(mode: DisplayMode): boolean {

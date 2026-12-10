@@ -213,6 +213,42 @@ describe('McpAppHostPeer through SandboxRelay', () => {
     }
   });
 
+  it('aborts only the cancelled view tool call and drops its late reply', async () => {
+    let complete!: (value: typeof result) => void;
+    const pending = new Promise<typeof result>((resolve) => { complete = resolve; });
+    const callTool = vi.fn((_params: unknown, _context: { signal: AbortSignal }) => pending);
+    const { host, view, relay, hostTraffic, proxyAtView } = fixture({
+      grantedCapabilities: ['invoke-host-tool'],
+      handlers: { callTool },
+    });
+    try {
+      await view.connect();
+      await host.waitUntilInitialized();
+      proxyAtView.postMessage({
+        jsonrpc: '2.0', id: 'stopped', method: 'tools/call', params: { name: 'lookup' },
+      }, proxyOrigin);
+      const sibling = view.callTool('sibling').catch((error: unknown) => error);
+      await view.ping();
+      expect(callTool).toHaveBeenCalledTimes(2);
+
+      proxyAtView.postMessage({
+        jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 'stopped' },
+      }, proxyOrigin);
+      await view.ping();
+      expect(callTool.mock.calls[0]?.[1].signal.aborted).toBe(true);
+      expect(callTool.mock.calls[1]?.[1].signal.aborted).toBe(false);
+
+      complete(result);
+      expect(await sibling).toEqual(result);
+      expect(hostTraffic).not.toHaveBeenCalledWith(expect.objectContaining({ id: 'stopped' }));
+    } finally {
+      complete(result);
+      host.destroy();
+      relay.destroy();
+      view.destroy();
+    }
+  });
+
   it('aborts in-flight handlers and drops late replies during teardown', async () => {
     let complete!: (value: typeof result) => void;
     const pending = new Promise<typeof result>((resolve) => { complete = resolve; });
