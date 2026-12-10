@@ -68,6 +68,9 @@ describe('Combobox', () => {
     picker.result = { kind: 'ready', requestId: 2, query: 'design', options };
     await picker.updateComplete;
     expect(input.getAttribute('aria-expanded')).toBe('true');
+    picker.result = { kind: 'ready', requestId: 0, query: 'design', options: [] };
+    await picker.updateComplete;
+    expect(input.getAttribute('aria-expanded')).toBe('true');
     key(input, 'Escape');
     await picker.updateComplete;
     expect(input.getAttribute('aria-expanded')).toBe('false');

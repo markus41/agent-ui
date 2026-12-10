@@ -1,4 +1,4 @@
-import { css, html, noChange, nothing, unsafeCSS, type TemplateResult } from 'lit';
+import { css, html, noChange, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
@@ -39,6 +39,7 @@ export class Combobox extends SurfaceElement {
   @state() private accessor open = false;
   @state() private accessor activeValue: string | undefined;
 
+  private acceptedResult: ComboboxResult | undefined;
   private requestedQuery: string | undefined;
   private composing = false;
 
@@ -54,6 +55,11 @@ export class Combobox extends SurfaceElement {
     return true;
   }
 
+  protected override willUpdate(changed: PropertyValues<this>): void {
+    if (!changed.has('result')) return;
+    if (this.result === undefined || this.matchesRequest(this.result)) this.acceptedResult = this.result;
+  }
+
   override focus(options?: FocusOptions): void {
     this.renderRoot.querySelector<HTMLInputElement>('input')?.focus(options);
   }
@@ -63,7 +69,11 @@ export class Combobox extends SurfaceElement {
   }
 
   private get currentResult(): ComboboxResult | undefined {
-    return this.result?.requestId === this.requestId && this.result.query === this.query ? this.result : undefined;
+    return this.matchesRequest(this.acceptedResult) ? this.acceptedResult : undefined;
+  }
+
+  private matchesRequest(result: ComboboxResult | undefined): boolean {
+    return result?.requestId === this.requestId && result.query === this.query;
   }
 
   private get options(): readonly ComboboxOption[] {
