@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "26e61ab",
+  "commit": "02cea5b",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -811,6 +811,21 @@
     },
     "Field": {
       "tagName": "aui-field",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "FieldGroup": {
+      "tagName": "aui-field-group",
       "states": [
         "loading",
         "streaming",

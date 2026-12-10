@@ -2141,6 +2141,34 @@
         "state-glyph"
       ]
     },
+    "FieldGroup": {
+      "props": {
+        "error": {
+          "optional": true
+        },
+        "hint": {
+          "optional": true
+        },
+        "legend": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "error",
+        "fields",
+        "hint",
+        "legend",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "FileUpload": {
       "props": {
         "accept": {
