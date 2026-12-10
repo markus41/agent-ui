@@ -1,4 +1,26 @@
 export default {
+  Badge: [{
+    name: 'verified-revision',
+    label: 'Verified revision',
+    description: 'Mark a revision with successful checks.',
+    props: { label: 'Verified', tone: 'success', variant: 'outline' },
+  }, {
+    name: 'blocked-import',
+    label: 'Blocked import',
+    description: 'Flag a result that needs correction before it can be used.',
+    props: { label: 'Import blocked', tone: 'danger', variant: 'solid' },
+  }],
+  Button: [{
+    name: 'mobile-action',
+    label: 'Full-width mobile action',
+    description: 'Give a primary action the full width of a narrow footer.',
+    props: { label: 'Review changes', block: true, size: 'lg' },
+  }, {
+    name: 'pending-save',
+    label: 'Save in progress',
+    description: 'Show that a save has started and prevent duplicate activation.',
+    props: { label: 'Saving draft', busy: true },
+  }],
   Canvas: [{
     name: 'guided-reading',
     label: 'Guided reading',
@@ -29,6 +51,44 @@ export default {
     description: 'Keep the selected filter and counts readable while the host refreshes the queue.',
     props: { disabled: true },
   }],
+  Meter: [{
+    name: 'unused-capacity',
+    label: 'Unused capacity',
+    description: 'Show a measured zero on a known scale.',
+    props: { value: 0, reading: '0 of 100 GB used' },
+  }, {
+    name: 'at-limit',
+    label: 'At the limit',
+    description: 'Show that all of the available capacity is in use.',
+    props: { value: 100, reading: '100 of 100 GB used' },
+  }, {
+    name: 'over-limit',
+    label: 'Over the limit',
+    description: 'Show the measured overage with a full track and the actual reading.',
+    props: { value: 112, reading: '112 of 100 GB used · 12 GB over limit' },
+  }],
+  Heading: [{
+    name: 'page-title',
+    label: 'Page title',
+    description: 'Name the whole surface with the page rank.',
+    props: { text: 'Document review', headingLevel: 'h1', rank: 'page' },
+  }, {
+    name: 'compact-title',
+    label: 'Compact title',
+    description: 'Name a small group without changing its place in the document outline.',
+    props: { text: 'Review queue', headingLevel: 'h3', rank: 'subsection' },
+  }],
+  Section: [{
+    name: 'named-queue',
+    label: 'Named region',
+    description: 'Give a review queue an accessible region name.',
+    props: { label: 'Review queue' },
+  }, {
+    name: 'unnamed-group',
+    label: 'Unnamed group',
+    description: 'Group related content without adding a landmark.',
+    props: { label: undefined },
+  }],
   NavItem: [{
     name: 'rail-destination',
     label: 'Rail destination',
@@ -40,6 +100,17 @@ export default {
     label: 'Directory without a photo',
     description: 'Use an initials fallback when the directory has identity details but no image.',
     props: { imageUrl: undefined, contactActions: [{ action: 'email', label: 'Email' }] },
+  }],
+  Progress: [{
+    name: 'work-without-a-total',
+    label: 'Work without a total',
+    description: 'Show background work when the number of items is still unknown.',
+    props: { label: 'Checking uploaded files', value: null, showValue: false, size: 'sm' },
+  }, {
+    name: 'completed-with-a-count',
+    label: 'Completed with a count',
+    description: 'Show a finished run with a known number of items.',
+    props: { label: '24 files copied', value: 24, max: 24, tone: 'success' },
   }],
   RadioGroup: [{
     name: 'record-density',
@@ -61,6 +132,33 @@ export default {
     label: 'Collapsed navigation',
     description: 'Keep the navigation rail visible while leaving more room for the main workspace.',
     props: { collapsed: true },
+  }, {
+    name: 'trailing-inspector',
+    label: 'Trailing inspector',
+    description: 'Put a resizable details pane after the work area.',
+    props: { primaryWidth: 320, min: 240, max: 460, handleEdge: 'trailing', handleLabel: 'Resize the inspector' },
+  }],
+  Stack: [{
+    name: 'compact-action-row',
+    label: 'Compact action row',
+    description: 'Keep related actions close and wrap when the available width runs out.',
+    props: { gap: '1', justify: 'end', wrap: true },
+  }, {
+    name: 'section-stack',
+    label: 'Section stack',
+    description: 'Give consecutive sections room and align their inline edges.',
+    props: { direction: 'column', gap: '6', align: 'stretch' },
+  }],
+  StatusPill: [{
+    name: 'ready-for-review',
+    label: 'Ready for review',
+    description: 'Identify an item that can move to review.',
+    props: { label: 'Ready for review', tone: 'success' },
+  }, {
+    name: 'waiting-for-sync',
+    label: 'Waiting for sync',
+    description: 'Keep a pending synchronization state visible beside the record.',
+    props: { label: 'Waiting for sync', tone: 'info' },
   }],
   Tabs: [{
     name: 'unread-activity',
@@ -70,6 +168,17 @@ export default {
       tabs: [{ id: 'all', label: 'All activity' }, { id: 'unread', label: 'Unread', badge: '4' }],
       current: 'unread', variant: 'pill',
     },
+  }],
+  Text: [{
+    name: 'recovery-instructions',
+    label: 'Recovery instructions',
+    description: 'Tell the reader how to recover records rejected by an import.',
+    props: { text: 'Add email addresses to the four rejected rows, then import those rows again.' },
+  }, {
+    name: 'scope-note',
+    label: 'Scope note',
+    description: 'Set a quiet supporting paragraph below a result.',
+    props: { text: 'The count covers this workspace and excludes archived projects.', tone: 'muted' },
   }],
   Textarea: [{
     name: 'review-submitted-note',

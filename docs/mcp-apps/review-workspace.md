@@ -14,6 +14,14 @@ The server registers view tools from the generated manifest. When a client adver
 
 Every catalog component has an app. The workflow tools below use their own fixtures. Other components have a `preview_catalog_<component>` tool, for example `preview_catalog_badge`, whose data comes from the component's default catalog example. These tools render a sandboxed preview and share the same sample values in their text response. They do not grant host capabilities.
 
+## Edit a sample draft
+
+In the MCP App library, choose **Document drafting studio**, **Workbook drafting studio**, or **Presentation drafting studio**. Open the editor and change a paragraph, cell, or slide. **Save session draft** keeps the edit for this app session. **Discard edits** restores the last session draft. Closing or switching apps ends that session.
+
+Set **Motion** to **System**, **Reduced**, or **Off**. The inspector and draft receipt use the same duration and easing tokens as the catalog. The browser's reduced-motion preference takes precedence for both effects.
+
+The sample views use the same controlled builder events as a product integration. The host remains responsible for persistence, file generation, and permissions.
+
 ## Try a task
 
 | Tool | What it opens |
@@ -29,6 +37,8 @@ Every catalog component has an app. The workflow tools below use their own fixtu
 | `read_review_brief` | The reviewer’s instructions. |
 | `show_dispatch_embedded_workday` | One app for the Inbox, Work, Day, Agreements, Connections, and Filing. |
 | `show_dispatch_workday_availability` | The West Dock handoff attendees’ work hours and free or busy slots. |
+| `read_workspace_quotas` | Storage and export usage, including the amount over quota. |
+| `read_contact_import_results` | Imported, duplicate, and rejected rows, with instructions for correcting the rejected rows. |
 | `list_dispatch_unfiled_evidence` | Local sample files waiting to be filed and their suggested folders. |
 | `show_dispatch_overnight_handoff` | The local start and next-day end of a sample handoff. |
 | `review_harbor_remaining_formula` | The accepted value and proposal for a sample workbook cell. |
@@ -63,5 +73,7 @@ Start with `show_review_queue` for Operations, then select Research inside the l
 Open **Dispatch workday** and choose one of its six views. The app-only `get_dispatch_workday_pane` action reads that view from the same fixtures as the website. A text-only client can pass the view ID as `pane` to `show_dispatch_embedded_workday`. In the browser library, **About this app** links to the corresponding website example for actions such as replying or filing.
 
 Open **Review document search** to try the same lookup used by `find_review_documents`. Search for a packet title or ID. Matches show the title, team, due date, and reviewer. Expand **Packet ID** to see the identifier, or **Text answer** to read the MCP text response.
+
+Compare current usage with fixed limits in [Workspace quotas](../../catalog/mcp-library/?app=read_workspace_quotas). See how to recover rejected rows in [Contact import results](../../catalog/mcp-library/?app=read_contact_import_results). Both apps use the data from their catalog recipes for the sandbox and the text answer.
 
 These examples read fictional data. A production host owns authorization, resource delivery, and any user approval before a write. See [App tools](app-tools.md), [The sandbox proxy](sandbox-proxy.md), and [Host context](host-context.md).

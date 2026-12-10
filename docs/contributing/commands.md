@@ -13,6 +13,9 @@
 
 ## Collect release evidence
 
+The npm release workflow carries the vendor pin with the five tarballs and checks
+their bytes against the clean source revision before registry preflight.
+
 1. Open the candidate in a clean worktree using its exact commit.
 2. Run `pnpm docs:showcase` on a dedicated local port. Keep the preview running.
 3. From the same worktree, run `pnpm release:readiness http://127.0.0.1:4173/ /path/to/readiness.json`.

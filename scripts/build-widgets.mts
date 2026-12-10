@@ -16,6 +16,9 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { componentCssLayerPlugin } from './css-layer.mts';
 import { REPO_ROOT } from './package-config.mts';
+import { artifactDraftApps } from '../examples/mcp-workspace/artifact-drafts.mjs';
+import { flattenRecipeMarkup, parseRecipeMarkup } from '../packages/core/src/recipes/markup.ts';
+import { findAppRecipe, recipeApps } from '../examples/mcp-workspace/recipe-views.mjs';
 
 /** Where the emitted documents and their manifest land. */
 export const WIDGETS_DIR = 'artifacts/widgets';
@@ -204,6 +207,8 @@ function entrySource(entryPath, item) {
     return path.startsWith('.') || isAbsolute(path) ? path : `./${path}`;
   };
   const entry = `import { startWidget } from '${importPath(WIDGET_ENTRY)}';\n`;
+  if (item.artifactDraft) return entry + artifactDraftSource(item.artifactDraft, importPath);
+  if (item.snapshot) return entry + snapshotSource(item.snapshot, importPath);
   if (item.composition) {
     const { id, mount } = item.composition;
     const path = importPath(`${CORE_SOURCE}/surface-shell/embedded/${id}.ts`);
@@ -213,6 +218,54 @@ function entrySource(entryPath, item) {
   const componentImport = item.directory === undefined ? ''
     : `import '${importPath(`${CORE_SOURCE}/${item.directory}/${item.directory}.ts`)}';\n`;
   return componentImport + entry + 'globalThis.startWidget = startWidget;\n';
+}
+
+function artifactDraftSource(app, importPath) {
+  const component = importPath(`${CORE_SOURCE}/${app.directory}/${app.directory}.ts`);
+  const mount = importPath(`${CORE_SOURCE}/surface-shell/embedded/artifact-draft.ts`);
+  return `import { ${app.component}Entry as entry } from '${component}';
+import { mountArtifactDraft } from '${mount}';
+globalThis.startWidget = () => {
+  startWidget();
+  mountArtifactDraft({
+    id: ${JSON.stringify(app.id)}, tagName: entry.tagName, property: ${JSON.stringify(app.property)},
+    props: entry.props, event: entry.events.ChangeRequested,
+  });
+};`;
+}
+
+function snapshotSource({ tree, components }, importPath) {
+  const imports = components.map(component => {
+    const directory = componentDirectory(component);
+    return `import { ${component.name}Entry } from '${importPath(`${CORE_SOURCE}/${directory}/${directory}.ts`)}';`;
+  });
+  const names = new Map(components.map(component => [component.tagName, component.name]));
+  const schemas = flattenRecipeMarkup(tree).map(({ id, tag }) => `${JSON.stringify(id)}: ${names.get(tag)}Entry.props`);
+  const mount = importPath(`${CORE_SOURCE}/surface-shell/embedded/recipe-snapshot.ts`);
+  return `${imports.join('\n')}
+import { mountRecipeSnapshot } from '${mount}';
+globalThis.startWidget = () => {
+  startWidget();
+  mountRecipeSnapshot(${JSON.stringify(tree)}, { ${schemas.join(', ')} });
+};\n`;
+}
+
+function snapshotPlan(catalog, recipes) {
+  return recipeApps.map(app => {
+    const { html } = findAppRecipe(recipes, app);
+    const tree = parseRecipeMarkup(html);
+    const tags = new Set(flattenRecipeMarkup(tree).map(node => node.tag));
+    const components = catalog.components.filter(component => tags.has(component.tagName));
+    return {
+      id: app.recipe,
+      component: GENERIC_SURFACE_COMPONENT,
+      composition: {
+        recipe: app.recipe, variant: app.variant, name: app.title, description: app.description,
+        uses: ['SurfaceShell', ...components.map(component => component.name)],
+      },
+      snapshot: { tree, components },
+    };
+  });
 }
 
 async function main() {
@@ -235,8 +288,12 @@ async function main() {
   const { createUiResource } = await import(
     pathToFileURL(join(REPO_ROOT, 'packages/mcp-apps/dist/server.js')).href
   );
+  const { recipes } = JSON.parse(await readFile(join(dirname(catalogPath), 'recipes.json'), 'utf8'));
 
   const plan = [
+    ...artifactDraftApps.map(artifactDraft => ({
+      id: artifactDraft.id, component: artifactDraft.component, artifactDraft,
+    })),
     ...catalog.components.map((component) => ({
       id: componentDirectory(component),
       component: component.name,
@@ -254,6 +311,7 @@ async function main() {
       component: GENERIC_SURFACE_COMPONENT,
       composition,
     })),
+    ...snapshotPlan(catalog, recipes),
   ];
 
   const output = resolve(REPO_ROOT, process.argv[2] ?? WIDGETS_DIR);

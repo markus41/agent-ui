@@ -1,6 +1,7 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
 import { verifyStarter } from './consumer/verify-starter.mts';
-import { createHash } from 'node:crypto';
+import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
+import { Effect } from 'effect';
 import { constants as FS, existsSync, readdirSync } from 'node:fs';
 import {
   access,
@@ -17,13 +18,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import type { RecipesDocument } from '../packages/core/src/mcp-server/recipes-document.js';
 import { spawnCliSync } from './run-cli.mts';
+import { readNpmPackRow, readSourceState, verifyPackManifest, verifyPackPin, verifyRepackedTarball } from './pack-pin.mts';
 import {
   COMPONENTS,
   PACKAGES,
   PACKAGE_VERSION,
   REPO_ROOT,
-  tarballName,
 } from './package-config.mts';
 import {
   assertCustomElementsManifest,
@@ -37,7 +39,6 @@ import {
 } from './typescript-api-contract.mts';
 
 const artifactDir = join(REPO_ROOT, 'artifacts', 'packages');
-const manifestPath = join(artifactDir, 'pack-manifest.json');
 const repositoryHomepage = 'https://github.com/markus41/agent-ui#readme';
 const repositoryIssues = 'https://github.com/markus41/agent-ui/issues';
 const supportUrl = 'https://github.com/markus41/agent-ui/blob/main/SUPPORT.md';
@@ -104,10 +105,6 @@ function runTypeScript(configPath, cwd) {
   if (result.status !== 0) fail(`TypeScript consumer check ${configPath} exited ${result.status}`);
 }
 
-async function sha256(path) {
-  return createHash('sha256').update(await readFile(path)).digest('hex');
-}
-
 function exportTargets(value) {
   if (typeof value === 'string') return [value];
   return Object.values(value).flatMap(exportTargets);
@@ -130,10 +127,10 @@ async function collectFiles(directory) {
   return files;
 }
 
-const packManifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-if (packManifest.length !== PACKAGES.length) {
-  fail(`pack manifest has ${packManifest.length} packages, expected ${PACKAGES.length}`);
-}
+const tarballs = await Effect.runPromise(verifyPackPin(artifactDir, readSourceState(REPO_ROOT))
+  .pipe(Effect.provide(NodeFileSystem.layer)));
+const packManifest = await Effect.runPromise(verifyPackManifest(artifactDir, tarballs)
+  .pipe(Effect.provide(NodeFileSystem.layer)));
 
 const rootPackageJson = JSON.parse(await readFile(join(REPO_ROOT, 'package.json'), 'utf8'));
 const exactNodeVersion = (await readFile(join(REPO_ROOT, '.node-version'), 'utf8')).trim();
@@ -211,7 +208,7 @@ for (const pkg of PACKAGES) {
   const packageReadme = await readFile(join(sourceDir, 'README.md'), 'utf8');
   const packed = packManifest.find((entry) => entry.name === pkg.name);
   if (!packed) fail(`${pkg.name} is missing from the pack manifest`);
-  if (packageJson.version !== PACKAGE_VERSION || packed.version !== PACKAGE_VERSION) {
+  if (packageJson.version !== PACKAGE_VERSION) {
     fail(`${pkg.name} is not coordinated at ${PACKAGE_VERSION}`);
   }
   if (packageJson.private !== undefined) fail(`${pkg.name} must be publishable`);
@@ -285,13 +282,10 @@ for (const pkg of PACKAGES) {
     }
   }
 
-  const tarball = join(artifactDir, tarballName(pkg.name));
+  const tarball = tarballs.find(entry => entry.name === pkg.name);
+  if (!tarball) fail(`${pkg.name} is missing from the vendor pin`);
   proof.push({
-    name: pkg.name,
-    version: PACKAGE_VERSION,
-    filename: tarballName(pkg.name),
-    integrity: packed.integrity,
-    sha256: await sha256(tarball),
+    ...tarball,
     files: files.length,
     unpackedSize: packed.unpackedSize,
   });
@@ -395,18 +389,17 @@ const scratch = await mkdtemp(join(tmpdir(), 'agent-ui-package-proof-'));
 try {
   const repackDir = join(scratch, 'repack');
   await mkdir(repackDir);
-  for (const pkg of PACKAGES) {
+  for (const tarball of tarballs) {
+    const pkg = PACKAGES.find(entry => entry.name === tarball.name);
+    if (!pkg) fail(`${tarball.name} is missing from the package configuration`);
     const packedJson = runNpm(
       ['pack', '--json', '--pack-destination', repackDir, join(REPO_ROOT, pkg.directory)],
       REPO_ROOT,
       true,
     );
-    const [repacked] = JSON.parse(packedJson);
-    const original = join(artifactDir, tarballName(pkg.name));
-    const second = join(repackDir, repacked.filename);
-    if ((await sha256(original)) !== (await sha256(second))) {
-      fail(`${pkg.name} tarball is not byte-deterministic across two packs`);
-    }
+    const { packed: repacked } = readNpmPackRow(JSON.parse(packedJson), pkg.name);
+    await Effect.runPromise(verifyRepackedTarball(repackDir, repacked, tarball)
+      .pipe(Effect.provide(NodeFileSystem.layer)));
   }
 
   const consumerDir = join(scratch, 'consumer');
@@ -416,9 +409,8 @@ try {
     '{"name":"published-package-proof","private":true,"type":"module"}\n',
     'utf8',
   );
-  const tarballs = PACKAGES.map((pkg) => join(artifactDir, tarballName(pkg.name)));
   runNpm(
-    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs, `esbuild@${rootPackageJson.devDependencies.esbuild}`, `effect@${rootPackageJson.devDependencies.effect}`],
+    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs.map(entry => entry.path), `esbuild@${rootPackageJson.devDependencies.esbuild}`, `effect@${rootPackageJson.devDependencies.effect}`],
     consumerDir,
   );
   for (const pkg of PACKAGES) {
@@ -593,11 +585,16 @@ try {
   // the count including host-supported run controls -- and the package's separate
   // "./recipes" export (data plus the a2ui payload, no Lit/DOM import) loads
   // as an isolated npm consumer would load it, not just from the working tree.
-  const packedRecipes = JSON.parse(
+  const packedRecipes: RecipesDocument = JSON.parse(
     await readFile(join(installedCoreRoot, 'dist', 'recipes.json'), 'utf8'),
   );
-  if (packedRecipes.count !== 32 || packedRecipes.recipes.length !== 32) {
-    fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected 32`);
+  const expectedRecipeCount = 35;
+  if (packedRecipes.count !== expectedRecipeCount || packedRecipes.recipes.length !== expectedRecipeCount) {
+    fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected ${expectedRecipeCount}`);
+  }
+  const reviewQueue = packedRecipes.recipes.find((recipe) => recipe.name === 'review-queue');
+  if (!reviewQueue?.variants[0]?.fit?.placements.includes('inline')) {
+    fail('installed review-queue recipe is missing its inline placement');
   }
   if (packedRecipes.catalogId !== packedCatalog.catalogId) {
     fail('installed recipes.json catalogId does not match catalog.json');
@@ -609,8 +606,8 @@ try {
       "import * as recipes from '@ahling_dev/agent-ui-core/recipes';",
       "if (typeof recipes.defineRecipe !== 'function') throw new Error('recipes export is missing defineRecipe');",
       "if (typeof recipes.getRecipes !== 'function') throw new Error('recipes export is missing getRecipes');",
-      "if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== 32) {",
-      "  throw new Error('recipes export RECIPE_MODULES does not list 32 recipes');",
+      `if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== ${expectedRecipeCount}) {`,
+      `  throw new Error('recipes export RECIPE_MODULES does not list ${expectedRecipeCount} recipes');`,
       '}',
     ].join('\n'),
     'utf8',

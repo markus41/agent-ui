@@ -2423,6 +2423,30 @@
         "state-glyph"
       ]
     },
+    "Heading": {
+      "props": {
+        "headingLevel": {
+          "optional": true
+        },
+        "rank": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "HonestState": {
       "props": {
         "actionLabel": {
@@ -3085,6 +3109,37 @@
         "subject",
         "time",
         "unread"
+      ]
+    },
+    "Meter": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "max": {
+          "optional": true
+        },
+        "reading": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "fill",
+        "label",
+        "reading",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "track"
       ]
     },
     "NavItem": {
@@ -3990,6 +4045,24 @@
         "status"
       ]
     },
+    "Section": {
+      "props": {
+        "label": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "Select": {
       "props": {
         "disabled": {
@@ -4357,7 +4430,10 @@
           "browserName": "aui-split-shell-resized"
         }
       },
-      "slots": [],
+      "slots": [
+        "primary",
+        "secondary"
+      ],
       "parts": [
         "handle",
         "primary",
@@ -4763,6 +4839,27 @@
         "state-action",
         "state-glyph",
         "viewport"
+      ]
+    },
+    "Text": {
+      "props": {
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
       ]
     },
     "TextInput": {

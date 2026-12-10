@@ -1,8 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
+import { Effect } from 'effect';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { PACKAGES, PACKAGE_VERSION, REPO_ROOT, tarballName } from './package-config.mts';
+import { PACKAGES, REPO_ROOT } from './package-config.mts';
+import { verifyPackPin } from './pack-pin.mts';
 import { spawnCliSync } from './run-cli.mts';
 
 const [previewArg, outputArg, approvalRevision, approvalReference] = process.argv.slice(2);
@@ -41,15 +44,10 @@ async function observe<T>(operation: () => Promise<T>) {
 
 async function verifiedTarballs() {
   run('verify:packages');
-  const manifest = JSON.parse(await readFile(join(artifactRoot, 'pack-manifest.json'), 'utf8'));
-  return Promise.all(PACKAGES.map(async pkg => {
-    const file = tarballName(pkg.name);
-    const bytes = await readFile(join(artifactRoot, file));
-    const expected: unknown = manifest.find(entry => entry.name === pkg.name)?.integrity;
-    const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64');
-    if (expected !== integrity) throw Error('Pack integrity differs for ' + pkg.name);
-    return { name: pkg.name, version: PACKAGE_VERSION, file, bytes: bytes.length, integrity,
-      sha256: createHash('sha256').update(bytes).digest('hex') };
+  const entries = await Effect.runPromise(verifyPackPin(artifactRoot, { commit: source, requireClean: true })
+    .pipe(Effect.provide(NodeFileSystem.layer)));
+  return entries.map(({ name, version, filename, bytes, integrity, sha256 }) => ({
+    name, version, file: filename, bytes, integrity, sha256,
   }));
 }
 

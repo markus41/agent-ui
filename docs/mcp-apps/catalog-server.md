@@ -168,7 +168,7 @@ the base protocol's own rule. The supported revision is in the
 | `get_tokens` | optional `prefix` | The `--aui-*` contract: every custom property, its role note, its literal default. |
 | `list_recipes` | optional `group`, `category` | Every authored recipe's name, title, summary, group, category, catalog tags used. |
 | `get_recipe` | `name` | The full recipe record: every variant, its A2UI payload, its Effect markup, `whenToUse`. |
-| `prepare_surface` | `intent`, `mode`, optional `name`, `variant`, `surfaceId`, `preferences` | Agent entry point: selected recipe, versioned usage, styling, events, validation calls and host requirements. Returns `needs-selection` for ties or misses. |
+| `prepare_surface` | `intent`, `mode`, optional `name`, `variant`, `context`, `surfaceId`, `preferences` | Selected recipe, versioned usage, styling, events, validation calls, and host requirements. With `context`, checks placement and width before selecting a variant. Returns `needs-selection` for ties or misses. |
 | `search_recipes` | `intent`, optional `limit` | Ranked recipes, the same `score`/`why` shape as `search_components`. |
 | `render_recipe` | `name`, optional `variant`, `mode` (`html`\|`a2ui`\|`effect`), optional A2UI `surfaceId` | The selected variant plus package version, catalog id and imports. |
 | `generate_usage` | `name`/`tag`, optional `props`, `mode` (`html`\|`lit`\|`a2ui`\|`effect`) | Import specifier and a ready-to-paste snippet. Given `props`, validates them against the entry's real schema first. |

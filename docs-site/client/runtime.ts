@@ -41,6 +41,7 @@ import { esc } from '../lib/html.mts';
 import { getCatalog, type CatalogEntry } from '../../packages/core/dist/index.js';
 import type { SplitShell } from '../../packages/core/dist/components/split-shell/split-shell.js';
 import { toTokenOverrides } from '../../packages/tokens/dist/index.js';
+import type { UserPreferences } from '../../packages/tokens/src/personalization.js';
 import { initThemeEditor } from './theme-editor.ts';
 import { bindReviewQueue } from '../../examples/first-component/review-queue.mjs';
 
@@ -720,7 +721,7 @@ function frameSeamDemo(mounted, entry) {
 }
 
 function frameSplitShellDemo(split: SplitShell, node: Element) {
-  if (!node.closest('main:has(> .breadcrumbs)')) return;
+  if (!node.closest('[data-playground-host], main:has(> .breadcrumbs)')) return;
   split.setAttribute('data-split-demo', '');
   const primaryCopy = split.querySelector('[slot="primary"] .demo-pane-body');
   const secondaryCopy = split.querySelector('[slot="secondary"] .demo-pane-body');
@@ -739,10 +740,9 @@ function frameSplitShellDemo(split: SplitShell, node: Element) {
 
     const width = Math.floor(contentRect.width);
     if (width <= 5) return;
-    // Leave room for the 5px seam and the secondary demo's padded copy.
-    // Fit the entire range so keyboard and drag use the widths they paint.
-    const secondary = Math.min(120, Math.floor(width / 3));
-    const scale = Math.min(1, (width - 5 - secondary) / max);
+    const seam = split.shadowRoot?.querySelector('[part=handle]')?.getBoundingClientRect().width ?? 32;
+    const secondary = Math.min(144, Math.floor((width - seam) / 2));
+    const scale = Math.min(1, Math.max(1, width - seam - secondary) / max);
     const fit = (value: number) => scale === 1 ? value : Math.round(value * scale);
     split.primaryWidth = fit(primaryWidth);
     split.min = fit(min);
@@ -1101,21 +1101,28 @@ function applyStageSettings(node, stage) {
   node.dataset.brandStrength = settings.brand || 'inherit-host';
   node.dataset.displayMode = settings.display || 'inline';
 
-  for (const name of [...stage.style]) {
+  const styles = Array.from({ length: stage.style.length }, (_, index) => stage.style.item(index));
+  for (const name of styles) {
     if (name.startsWith('--aui-')) stage.style.removeProperty(name);
   }
-  const prefs: Parameters<typeof toTokenOverrides>[0] = {};
+  for (const [token, value] of Object.entries(stageTokenOverrides(settings))) stage.style.setProperty(token, value);
+}
+
+function stageTokenOverrides(settings: Pick<UserPreferences, 'accent'> & {
+  density?: UserPreferences['density'] | '';
+  textScale?: string;
+  motion?: UserPreferences['motion'];
+}) {
+  const prefs: UserPreferences = {};
   if (settings.accent) prefs.accent = settings.accent;
   if (settings.density) prefs.density = settings.density;
   if (settings.textScale && Number(settings.textScale) !== 1) prefs.textScale = Number(settings.textScale);
   if (settings.motion && settings.motion !== 'full') prefs.motion = settings.motion;
-  let overrides = {};
   try {
-    overrides = toTokenOverrides(prefs);
+    return toTokenOverrides(prefs);
   } catch {
-    overrides = {};
+    return {};
   }
-  for (const [token, value] of Object.entries(overrides)) stage.style.setProperty(token, value);
 }
 
 /**
@@ -1644,7 +1651,7 @@ function stageDeckMarkup(palettes) {
   <label>Theme <select data-stage="theme">${options(['inherit', 'system', 'light', 'dark', 'truedark'], { inherit: 'page theme' })}</select></label>
   <label>Brand strength <select data-stage="brand">${options(['inherit-host', 'blend', 'brand-forward'])}</select></label>
   <label>Display mode <select data-stage="display">${options(['inline', 'fullscreen', 'pip'])}</select></label>
-  <label>Palette <select data-stage="palette">${options(['', ...palettes], { '': 'neutral' })}</select></label>
+  <label>Stage palette <select data-stage="palette" aria-description="Colors the stage and previews that inherit its palette.">${options(['', ...palettes], { '': 'default' })}</select></label>
   <label>Density <select data-stage="density">${options(['', 'compact', 'comfortable', 'spacious'], { '': 'default' })}</select></label>
   <label>Text scale <input type="range" data-stage="textScale" min="0.85" max="1.6" step="0.05" value="1"> <output data-stage-output="textScale">1</output></label>
   <label>Accent <input type="color" data-stage="accent" value="#3b82f6" data-unset="true"> <button type="button" data-stage-clear="accent">Clear</button></label>
@@ -1708,6 +1715,7 @@ function buildExampleNode(entry, palettes) {
   const bar = `
 <div class="example-bar">
   <span class="example-title">${entry.tagName}</span>
+  ${entry.variants?.picker ?? ''}
   <div class="segmented" role="group" aria-label="Example view">
     <button type="button" data-example-view="preview" aria-pressed="true">Preview</button>
     <button type="button" data-example-view="code" aria-pressed="false">Code</button>
@@ -1727,6 +1735,7 @@ function buildExampleNode(entry, palettes) {
 ${entry.events.length > 0 ? '<ul class="event-log" data-event-log aria-live="polite" aria-label="Emitted events"><li data-event-empty><span>Interact with the example above to see its events.</span></li></ul>' : ''}`;
   node.innerHTML = `
 ${entry.compact ? '' : bar + stageDeckMarkup(palettes)}
+${entry.variants?.description ?? ''}
 <p class="example-notice" data-example-notice role="status"></p>
 ${entry.launcher ? `<button class="showcase-launcher" type="button" data-showcase-launcher aria-controls="playground-stage" aria-expanded="false">${esc(entry.launcher)}</button>` : ''}
 <div class="example-stage" id="playground-stage" data-example-stage></div>
@@ -1743,6 +1752,13 @@ ${entry.compact ? `<details class="conversation-inspector"><summary>Inspect comp
     acceptsChildren: entry.acceptsChildren, attributes: entry.attributes, controls: entry.controls,
   });
   node.append(propsScript, controlsScript);
+  if (entry.variants) {
+    const options = document.createElement('script');
+    options.type = 'application/json';
+    options.dataset.variantOptions = '';
+    options.textContent = JSON.stringify(entry.variants.options);
+    node.append(options);
+  }
   return node;
 }
 

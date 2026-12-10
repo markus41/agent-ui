@@ -108,4 +108,32 @@ describe('DocumentBuilder sheet', () => {
     expect(sheetText(el, '.live-preview .paper .section-title')).toBe('Executive summary');
     el.remove();
   });
+
+  it('ignores a late input event from a removed table row', async () => {
+    const el = await mountSheet(SAMPLE_DOCUMENT);
+    try {
+      await press(el, 'Design Word');
+      await press(el, 'More');
+      await press(el, 'Edit table');
+      const input = el.shadowRoot?.querySelector<HTMLInputElement>('input[aria-label="Row 2, Workstream"]');
+      if (!input) throw new Error('The second row was not rendered.');
+
+      const next = structuredClone(SAMPLE_DOCUMENT);
+      next.table?.rows.pop();
+      el.document = next;
+      await el.updateComplete;
+      expect(input.isConnected).toBe(false);
+
+      let proposals = 0;
+      el.addEventListener(DocumentBuilderEntry.events.ChangeRequested.browserName, () => {
+        proposals += 1;
+      });
+      input.value = 'This row was removed';
+      input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      expect(proposals).toBe(0);
+      expect(sheetText(el, '.table-editor .table-scroll')).not.toContain('This row was removed');
+    } finally {
+      el.remove();
+    }
+  });
 });

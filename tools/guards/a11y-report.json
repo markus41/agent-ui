@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "8cbb031",
+  "commit": "c5f0979",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -914,6 +914,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "Heading": {
+      "tagName": "aui-heading",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 18,
+      "surfaces": 108,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "HonestState": {
       "tagName": "aui-honest-state",
       "states": [
@@ -1096,6 +1111,21 @@
     },
     "MessageThread": {
       "tagName": "aui-message-thread",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Meter": {
+      "tagName": "aui-meter",
       "states": [
         "loading",
         "streaming",
@@ -1421,6 +1451,21 @@
       ],
       "variants": 5,
       "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Section": {
+      "tagName": "aui-section",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1766,6 +1811,21 @@
       ],
       "variants": 1,
       "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Text": {
+      "tagName": "aui-text",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
       "rulesEvaluated": 87,
       "violations": 0
     },

@@ -491,7 +491,7 @@
         },
         "./components/document-builder": {
           "declaration": "dist/components/document-builder/document-builder.d.ts",
-          "sha256": "315a6205afd8717447c03073cb4b404858b9ef671e1cb88c402b3e0f716ed91a",
+          "sha256": "74ef5d37fe4e4b30713b7547b349b05ebe9309b2be2bfdf74f1116270092394f",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/document-builder/document-builder.d.ts",
@@ -594,6 +594,16 @@
           "sha256": "106b80db44b38add75e463138cd6835f9fd596055d79c6bfd4e0a7dfe98f47e1",
           "files": [
             "dist/components/grid/grid.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/heading": {
+          "declaration": "dist/components/heading/heading.d.ts",
+          "sha256": "f56ba0181e4dc9a5247fd95694bc09dd27ad1254aaef35d6438e208bc76c8d54",
+          "files": [
+            "dist/components/heading/heading.d.ts",
+            "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -714,6 +724,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/meter": {
+          "declaration": "dist/components/meter/meter.d.ts",
+          "sha256": "08b4d0e482a3a6c63965dfc2309cb7143974ce2e0a1f32aaf5394eff7f5764d1",
+          "files": [
+            "dist/components/meter/meter.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/nav-item": {
           "declaration": "dist/components/nav-item/nav-item.d.ts",
           "sha256": "0bae8545ea6b1c7c9fba7d09020b5ddf2a132145ecee71bb5e49c5983136fe06",
@@ -743,9 +762,10 @@
         },
         "./components/page-header": {
           "declaration": "dist/components/page-header/page-header.d.ts",
-          "sha256": "78b63ac967caa8adb96c2d880cfdcab525da5daa4d7e08784b43d4aa3ec2a8b3",
+          "sha256": "958974f77bf1672671d8132b32d9b9c199eec80346a1bdbe171784e0cd88a4a0",
           "files": [
             "dist/components/page-header/page-header.d.ts",
+            "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -842,7 +862,7 @@
         },
         "./components/record-header": {
           "declaration": "dist/components/record-header/record-header.d.ts",
-          "sha256": "0c7523a3c0608170a9dc98cd9d0784c4b2617afbeb306d07b9c73c2ec7b8196d",
+          "sha256": "8f038063757d0b3ace67f49cd51d7e09cf5d1f4f04228dd3d53923d0c3d61ea0",
           "files": [
             "dist/components/record-header/record-header.d.ts",
             "dist/states.d.ts",
@@ -900,6 +920,15 @@
           "sha256": "bbc079c59ff5b744016a29c77143c91d8b1fb5b64e73b8d08dafc52cd645b33b",
           "files": [
             "dist/components/search-progress/search-progress.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/section": {
+          "declaration": "dist/components/section/section.d.ts",
+          "sha256": "fb7ca7c901f53b0c26407e477547e6a0ef4da2d14d0d9797b1cadda2aefe3f4b",
+          "files": [
+            "dist/components/section/section.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1139,6 +1168,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/text": {
+          "declaration": "dist/components/text/text.d.ts",
+          "sha256": "ba9938ba25d97723a07b30cacd5b718dabfc1575feeed47f4cbde563b8d926dd",
+          "files": [
+            "dist/components/text/text.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/text-input": {
           "declaration": "dist/components/text-input/text-input.d.ts",
           "sha256": "82b4899a46919772c6563d294b0f32c3b1b67a708517679b51698c46a908a5e3",
@@ -1263,7 +1301,7 @@
         },
         "./components/workbook-builder": {
           "declaration": "dist/components/workbook-builder/workbook-builder.d.ts",
-          "sha256": "895f753c9a043b6ec51e1e1047e4a96bf9748a42cda90b8431f8447f7cd6dfef",
+          "sha256": "78ee732c776338677e83855606e0f9d08c125f555aa0c5049f3432fdba02cbef",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/workbook-builder/workbook-builder.d.ts",
@@ -1282,7 +1320,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "f27b7bf9c9096f87686a537cd31aabe75a05da659398ea1cc3eda1650289ba35",
+          "sha256": "878bb04ee9eb694e5206f798e09d0d759c9d08f6ae5550fd8eb5b91b706fac5e",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1343,6 +1381,7 @@
             "dist/components/flex/flex.d.ts",
             "dist/components/flow/flow.d.ts",
             "dist/components/grid/grid.d.ts",
+            "dist/components/heading/heading.d.ts",
             "dist/components/honest-state/honest-state.d.ts",
             "dist/components/inspection-summary/inspection-summary.d.ts",
             "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
@@ -1357,6 +1396,7 @@
             "dist/components/message-composer/message-composer.d.ts",
             "dist/components/message-composer/message-model.d.ts",
             "dist/components/message-thread/message-thread.d.ts",
+            "dist/components/meter/meter.d.ts",
             "dist/components/nav-item/nav-item.d.ts",
             "dist/components/number-input/number-input.d.ts",
             "dist/components/output-tray/output-tray.d.ts",
@@ -1380,6 +1420,7 @@
             "dist/components/rich-composer/rich-composer.d.ts",
             "dist/components/schedule-grid/schedule-grid.d.ts",
             "dist/components/search-progress/search-progress.d.ts",
+            "dist/components/section/section.d.ts",
             "dist/components/select/select.d.ts",
             "dist/components/send-card/send-card.d.ts",
             "dist/components/send-card/send-model.d.ts",
@@ -1407,6 +1448,7 @@
             "dist/components/task-list/task-list.d.ts",
             "dist/components/terminal-output/terminal-output.d.ts",
             "dist/components/text-input/text-input.d.ts",
+            "dist/components/text/text.d.ts",
             "dist/components/textarea/textarea.d.ts",
             "dist/components/timeline/timeline.d.ts",
             "dist/components/toast/toast.d.ts",
@@ -1424,6 +1466,7 @@
             "dist/components/workbook-builder/workbook-model.d.ts",
             "dist/components/wrap/wrap.d.ts",
             "dist/controlled.d.ts",
+            "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1444,7 +1487,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "a8c74b633a210f453dc82b01ab543daf6b8a479565c893e23df59b1ab8a43c06",
+          "sha256": "8d5d293ab22247474f4f1044db7c5046031b7f7350be06ed353d5b88dc7045ff",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1461,17 +1504,19 @@
             "dist/mcp-server/stdio.d.ts",
             "dist/mcp-server/tools.d.ts",
             "dist/mcp-server/types.d.ts",
-            "dist/mcp-server/validation.d.ts"
+            "dist/mcp-server/validation.d.ts",
+            "dist/recipes/placement.d.ts"
           ]
         },
         "./recipes": {
           "declaration": "dist/recipes/index.d.ts",
-          "sha256": "66bde943ba69d153c79536c3663622c31ec87d137eab9370fcb77ebff622ed6e",
+          "sha256": "d8e74c3fb57a7f89abdfdea425842f60560b0dcf4a6e04e06af1abf2d72f503d",
           "files": [
             "dist/recipes/a2ui.d.ts",
             "dist/recipes/define.d.ts",
             "dist/recipes/index.d.ts",
             "dist/recipes/markup.d.ts",
+            "dist/recipes/placement.d.ts",
             "dist/states.d.ts"
           ]
         },

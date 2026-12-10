@@ -812,12 +812,16 @@ td .prop-kind {
   overflow-x: auto;
 }
 
+.example-stage[data-palette] {
+  background-color: color-mix(in srgb, var(--aui-palette-solid) 16%, var(--aui-surface-base));
+}
+
 .example-slotted {
   color: var(--aui-text-soft);
   font-size: var(--aui-fs-caption);
 }
 
-.example:has(> .example-bar [data-example-variant]) > .example-stage {
+.example:not([data-playground-host] .example):has(> .example-bar [data-example-variant]) > .example-stage {
   background-image: none;
 }
 
@@ -2042,6 +2046,13 @@ td .prop-kind {
 
   .playground-bar select {
     inline-size: 100%;
+  }
+
+  .playground-bar select,
+  [data-playground-host] .example-variant select,
+  [data-playground-host] .stage-deck select {
+    block-size: 44px;
+    min-block-size: 44px;
   }
 
   .controls-actions {
@@ -3480,6 +3491,10 @@ aui-eyebrow:not(:defined) {
   border-radius: var(--aui-radius-md);
   background: var(--aui-surface-raised);
   block-size: 100%;
+}
+
+[data-split-demo]::part(handle) {
+  inline-size: var(--aui-space-6);
 }
 
 [data-split-demo]::part(primary),
