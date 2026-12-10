@@ -3,11 +3,11 @@ import { Deferred, Effect, Exit, Fiber, ManagedRuntime, Stream } from 'effect';
 import { describe, expect, it, vi } from 'vitest';
 import { McpAppSurface } from './effect.js';
 import { parseJsonRpcMessage, type JsonRpcRequest } from './protocol.js';
-import { MCP_APPS_PROTOCOL_VERSION, type HostCapabilities, type JsonObject, type JsonValue } from './types.js';
+import { MCP_APPS_PROTOCOL_VERSION, type JsonObject, type JsonValue } from './types.js';
 
 const safeAreaInsets = { top: 12, right: 0, bottom: 8, left: 0 };
 
-function fakeHost(hostCapabilities: HostCapabilities = {}) {
+function fakeHost(hostCapabilities: JsonObject = {}) {
   const { port1, port2 } = new MessageChannel();
   const removeListener = vi.spyOn(port1, 'removeEventListener');
   const runtime = ManagedRuntime.make(McpAppSurface.layer({
