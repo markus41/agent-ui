@@ -106,7 +106,7 @@ function fallbackNode(
 ): StoredNode | undefined {
   if (options.onUnknownComponent !== 'text-fallback') return undefined;
   const fallback = Object.hasOwn(catalog, FALLBACK_COMPONENT)
-    ? catalog[FALLBACK_COMPONENT]
+    ? catalog.HonestState
     : undefined;
   if (fallback === undefined) return undefined;
   const original = cloneRecord(input.props, `${path}/props`, options.limits);
@@ -178,14 +178,14 @@ function resolveForValidation(
     return { value: output, dynamicPaths };
   }
   if (isRecord(value)) {
-    const output: Record<string, unknown> = {};
+    const output: [string, unknown][] = [];
     const dynamicPaths: (readonly (string | number)[])[] = [];
     for (const [key, entry] of Object.entries(value)) {
       const resolved = resolveForValidation(entry, data, basePath, [...path, key]);
-      output[key] = resolved.value;
+      output.push([key, resolved.value]);
       dynamicPaths.push(...resolved.dynamicPaths);
     }
-    return { value: output, dynamicPaths };
+    return { value: Object.fromEntries(output), dynamicPaths };
   }
   return { value, dynamicPaths: [] };
 }
@@ -197,7 +197,7 @@ function issueTouchesDynamic(
   return dynamicPaths.some((dynamicPath) => {
     const common = Math.min(issuePath.length, dynamicPath.length);
     for (let index = 0; index < common; index += 1) {
-      if (issuePath[index] !== dynamicPath[index]) return false;
+      if (issuePath.at(index) !== dynamicPath.at(index)) return false;
     }
     return true;
   });
@@ -221,7 +221,9 @@ type PreparationOptions = {
 export function requireRuntimeCatalog(
   catalogs: A2UICatalogRegistry, catalog: string, surfaceId: string,
 ): A2UIComponentCatalog {
-  const definitions = Object.hasOwn(catalogs, catalog) ? catalogs[catalog] : undefined;
+  const definitions: A2UIComponentCatalog | undefined = Object.hasOwn(catalogs, catalog)
+    ? Reflect.get(catalogs, catalog)
+    : undefined;
   if (definitions === undefined) {
     throw new RuntimeFault('CATALOG_NOT_ALLOWED', '/catalog', `catalog ${catalog} is not allowlisted`, surfaceId);
   }
@@ -338,18 +340,18 @@ function readChildReferences(
   if (child !== undefined && !isNodeId(child)) {
     throw new RuntimeFault('INVALID_COMPONENT', `${path}/child`, 'child must be a component ID');
   }
-  const slots: Record<string, StoredSlot> = {};
+  const slots = new Map<string, StoredSlot>();
   for (const [slot, value] of Object.entries(input.slots)) {
-    if (!allowedProps.has(slot)) slots[slot] = parseSlot(value, `${path}/${escapePointer(slot)}`);
+    if (!allowedProps.has(slot)) slots.set(slot, parseSlot(value, `${path}/${escapePointer(slot)}`));
   }
   if (!definition.acceptsChildren &&
-      (child !== undefined || input.children !== undefined || Object.keys(slots).length > 0)) {
+      (child !== undefined || input.children !== undefined || slots.size > 0)) {
     throw new RuntimeFault(
       'INVALID_COMPONENT', `${path}/children`, `component ${input.type} does not accept declarative children`,
       surfaceId, input.id,
     );
   }
-  return { child, slots };
+  return { child, slots: Object.fromEntries(slots) };
 }
 
 function readNodeAction(

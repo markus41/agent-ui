@@ -48,8 +48,9 @@ export function parseAction(
   if (!isRecord(value)) {
     throw new RuntimeFault('INVALID_COMPONENT', path, 'action must be a declarative object');
   }
-  const [key, extra] = Object.keys(value);
-  if (extra !== undefined || (key !== 'event' && key !== 'functionCall')) {
+  const keys = Object.keys(value);
+  const key = keys.at(0);
+  if (keys.length !== 1 || (key !== 'event' && key !== 'functionCall')) {
     throw new RuntimeFault('INVALID_COMPONENT', path, 'action contains unsupported executable fields');
   }
   return key === 'functionCall'
@@ -183,8 +184,8 @@ export function parseAccessibility(
   if (extra !== undefined) {
     throw new RuntimeFault('INVALID_COMPONENT', `${path}/${escapePointer(extra)}`, 'unknown accessibility field');
   }
-  for (const field of ['label', 'description'] as const) {
-    const entry = cloned[field];
+  const textFields = [['label', cloned.label], ['description', cloned.description]] as const;
+  for (const [field, entry] of textFields) {
     if (entry !== undefined && typeof entry !== 'string' && !isBinding(entry) && !isFunctionCall(entry)) {
       throw new RuntimeFault('INVALID_COMPONENT', `${path}/${field}`, 'must resolve to a string');
     }

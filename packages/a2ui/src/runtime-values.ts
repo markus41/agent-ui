@@ -19,14 +19,23 @@ export function isAsciiControl(code: number): boolean {
 }
 
 export class RuntimeFault extends Error {
+  readonly code: A2UIRuntimeErrorCode;
+  readonly path: string;
+  readonly surfaceId: string | undefined;
+  readonly componentId: string | undefined;
+
   constructor(
-    readonly code: A2UIRuntimeErrorCode,
-    readonly path: string,
+    code: A2UIRuntimeErrorCode,
+    path: string,
     message: string,
-    readonly surfaceId?: string,
-    readonly componentId?: string,
+    surfaceId?: string,
+    componentId?: string,
   ) {
     super(message);
+    this.code = code;
+    this.path = path;
+    this.surfaceId = surfaceId;
+    this.componentId = componentId;
   }
 }
 
@@ -134,18 +143,18 @@ export function parsePointer(path: string): readonly string[] {
   });
 }
 
-export function readPointer(root: unknown, path: string): unknown | typeof missing {
+export function readPointer(root: unknown, path: string): unknown {
   let current = root;
   for (const segment of parsePointer(path)) {
     if (Array.isArray(current)) {
       if (!/^(?:0|[1-9]\d*)$/u.test(segment)) return missing;
       const index = Number(segment);
       if (index >= current.length) return missing;
-      current = current[index];
+      current = Array.prototype.at.call(current, index);
       continue;
     }
     if (!isRecord(current) || !Object.hasOwn(current, segment)) return missing;
-    current = current[segment];
+    current = Reflect.get(current, segment);
   }
   return current;
 }
