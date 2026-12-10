@@ -274,8 +274,8 @@ export function getToolUiResourceUri(tool: { readonly _meta?: unknown }): string
   const meta = cloneJsonObject(tool._meta);
   const ui = meta['ui'];
   const nested = isJsonObject(ui) ? ui['resourceUri'] : undefined;
-  const uri = nested === undefined ? meta['ui/resourceUri'] : nested;
-  return uri === undefined ? undefined : validateUiUri(uri);
+  if (nested !== undefined) return validateUiUri(nested);
+  return Object.hasOwn(meta, 'ui/resourceUri') ? validateUiUri(meta['ui/resourceUri']) : undefined;
 }
 
 export function createUiToolMetadata(

@@ -1,16 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { FunctionN } from 'effect/Function';
 import {
   CapabilityUnavailableError,
   DEFAULT_PROTOCOL_LIMITS,
   DisconnectedError,
+  MCP_APPS_PROTOCOL_VERSION,
   McpAppBridge,
   McpAppHostPeer,
   ProtocolError,
   SandboxRelay,
   getToolUiResourceUri,
+  parseJsonRpcMessage,
+  type BridgeOptions,
   type McpAppHostPeerAuditRecord,
   type McpAppHostPeerOptions,
   type MessageEventLike,
+  type MessageEventSource,
   type PostMessageTarget,
 } from './index.js';
 
@@ -18,15 +23,33 @@ const hostOrigin = 'https://host.example';
 const proxyOrigin = 'https://proxy.example';
 const resourceUri = 'ui://test/widget';
 const result = { content: [{ type: 'text', text: 'Done' }] };
+const initialize = {
+  jsonrpc: '2.0', id: 'initialize', method: 'ui/initialize',
+  params: {
+    protocolVersion: MCP_APPS_PROTOCOL_VERSION,
+    appInfo: { name: 'Inline widget', version: '1' },
+    appCapabilities: {},
+  },
+};
+
+type MessageListener = Parameters<MessageEventSource['addEventListener']>[1];
+
+function deferred<T>() {
+  let resolve!: FunctionN<[value: T], void>;
+  const promise = new Promise<T>(complete => { resolve = complete; });
+  return { promise, resolve };
+}
 
 class Inbox {
-  readonly listeners = new Set<(event: MessageEventLike) => void>();
+  readonly listeners = new Set<MessageListener>();
 
-  addEventListener(_type: 'message', listener: (event: MessageEventLike) => void): void {
+  addEventListener(type: 'message', listener: MessageListener): void {
+    expect(type).toBe('message');
     this.listeners.add(listener);
   }
 
-  removeEventListener(_type: 'message', listener: (event: MessageEventLike) => void): void {
+  removeEventListener(type: 'message', listener: MessageListener): void {
+    expect(type).toBe('message');
     this.listeners.delete(listener);
   }
 
@@ -37,35 +60,35 @@ class Inbox {
 
 function fixture(
   options: Partial<McpAppHostPeerOptions> = {},
-  onTeardown?: (reason: string) => void | Promise<void>,
+  onTeardown?: BridgeOptions['onTeardown'],
 ) {
   const hostInbox = new Inbox();
   const proxyInbox = new Inbox();
   const viewInbox = new Inbox();
-  const hostTraffic = vi.fn<(data: unknown) => void>();
+  const hostTraffic = vi.fn();
   const proxyAtHost: PostMessageTarget = {
     postMessage(data, targetOrigin) {
       expect(targetOrigin).toBe(proxyOrigin);
       hostTraffic(data);
-      queueMicrotask(() => proxyInbox.deliver({ data, source: hostAtProxy, origin: hostOrigin }));
+      queueMicrotask(() => { proxyInbox.deliver({ data, source: hostAtProxy, origin: hostOrigin }); });
     },
   };
   const hostAtProxy: PostMessageTarget = {
     postMessage(data, targetOrigin) {
       expect(targetOrigin).toBe(hostOrigin);
-      queueMicrotask(() => hostInbox.deliver({ data, source: proxyAtHost, origin: proxyOrigin }));
+      queueMicrotask(() => { hostInbox.deliver({ data, source: proxyAtHost, origin: proxyOrigin }); });
     },
   };
   const proxyAtView: PostMessageTarget = {
     postMessage(data, targetOrigin) {
       expect(targetOrigin).toBe(proxyOrigin);
-      queueMicrotask(() => proxyInbox.deliver({ data, source: viewAtProxy, origin: 'null' }));
+      queueMicrotask(() => { proxyInbox.deliver({ data, source: viewAtProxy, origin: 'null' }); });
     },
   };
   const viewAtProxy: PostMessageTarget = {
     postMessage(data, targetOrigin) {
       expect(targetOrigin).toBe('*');
-      queueMicrotask(() => viewInbox.deliver({ data, source: proxyAtView, origin: proxyOrigin }));
+      queueMicrotask(() => { viewInbox.deliver({ data, source: proxyAtView, origin: proxyOrigin }); });
     },
   };
   const relay = new SandboxRelay({
@@ -121,7 +144,7 @@ describe('McpAppHostPeer through SandboxRelay', () => {
     view.on('toolInputPartial', partial);
     view.on('toolResult', output);
     try {
-      expect(() => host.sendToolInput()).toThrow(DisconnectedError);
+      expect(() => { host.sendToolInput(); }).toThrow(DisconnectedError);
       const ready = host.waitUntilInitialized();
       const initialized = await view.connect();
       await ready;
@@ -131,10 +154,10 @@ describe('McpAppHostPeer through SandboxRelay', () => {
         hostContext: { theme: 'dark', locale: 'en-US', safeAreaInsets: { top: 4 } },
         hostCapabilities: { serverTools: {}, serverResources: {}, openLinks: {}, message: { text: {} } },
       });
-      expect(() => host.sendToolResult(result)).toThrow(ProtocolError);
+      expect(() => { host.sendToolResult(result); }).toThrow(ProtocolError);
       host.sendToolInputPartial({ arguments: { query: 'a' } });
       host.sendToolInput({ arguments: { query: 'abc' } });
-      expect(() => host.sendToolInput()).toThrow(ProtocolError);
+      expect(() => { host.sendToolInput(); }).toThrow(ProtocolError);
       host.sendToolResult(result);
       host.updateHostContext({ theme: 'light' });
       view.reportSize(50, 100);
@@ -213,10 +236,79 @@ describe('McpAppHostPeer through SandboxRelay', () => {
     }
   });
 
+  it('keeps a view with no display-mode declaration inline', async () => {
+    const requestDisplayMode = vi.fn(() => 'fullscreen' as const);
+    const { host, view, relay, hostTraffic, proxyAtView } = fixture({
+      hostContext: { availableDisplayModes: ['inline', 'fullscreen'] },
+      handlers: { requestDisplayMode },
+    });
+    try {
+      proxyAtView.postMessage(initialize, proxyOrigin);
+      proxyAtView.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized' }, proxyOrigin);
+      await host.waitUntilInitialized();
+      proxyAtView.postMessage({
+        jsonrpc: '2.0', id: 'expand', method: 'ui/request-display-mode', params: { mode: 'fullscreen' },
+      }, proxyOrigin);
+      await vi.waitFor(() => {
+        expect(hostTraffic).toHaveBeenCalledWith({ jsonrpc: '2.0', id: 'expand', result: { mode: 'inline' } });
+      }, { timeout: 1000 });
+      expect(requestDisplayMode).not.toHaveBeenCalled();
+    } finally {
+      host.destroy();
+      relay.destroy();
+      view.destroy();
+    }
+  });
+
+  it('waits for teardown when the view has received its initialize reply', async () => {
+    const { host, view, relay, hostTraffic, proxyAtView } = fixture();
+    try {
+      proxyAtView.postMessage(initialize, proxyOrigin);
+      await vi.waitFor(() => {
+        expect(hostTraffic).toHaveBeenCalledWith(expect.objectContaining({ id: 'initialize', result: expect.anything() }));
+      }, { timeout: 1000 });
+      const closed = host.teardownResource().then(() => true, () => false);
+      const teardown = parseJsonRpcMessage(hostTraffic.mock.lastCall?.[0]);
+      expect(teardown).toMatchObject({ kind: 'request', method: 'ui/resource-teardown' });
+      if (teardown?.kind !== 'request') throw new Error('The peer did not send teardown.');
+      proxyAtView.postMessage({ jsonrpc: '2.0', id: teardown.id, result: {} }, proxyOrigin);
+      expect(await closed).toBe(true);
+    } finally {
+      host.destroy();
+      relay.destroy();
+      view.destroy();
+    }
+  });
+
+  it('stops dispatch when the host retires the peer on grant revocation', async () => {
+    const callTool = vi.fn(() => result);
+    const { host, view, relay, proxyAtView, hostTraffic } = fixture({
+      grantedCapabilities: ['invoke-host-tool'], handlers: { callTool },
+    });
+    try {
+      await view.connect();
+      await host.waitUntilInitialized();
+      host.destroy();
+      proxyAtView.postMessage({
+        jsonrpc: '2.0', id: 'revoked', method: 'tools/call', params: { name: 'lookup' },
+      }, proxyOrigin);
+      await new Promise<void>(resolve => { setTimeout(resolve, 0); });
+      expect(callTool).not.toHaveBeenCalled();
+      expect(hostTraffic).not.toHaveBeenCalledWith(expect.objectContaining({ id: 'revoked' }));
+    } finally {
+      host.destroy();
+      relay.destroy();
+      view.destroy();
+    }
+  });
+
   it('aborts only the cancelled view tool call and drops its late reply', async () => {
-    let complete!: (value: typeof result) => void;
-    const pending = new Promise<typeof result>((resolve) => { complete = resolve; });
-    const callTool = vi.fn((_params: unknown, _context: { signal: AbortSignal }) => pending);
+    const { promise: pending, resolve: complete } = deferred<typeof result>();
+    const signals = new Map<string, AbortSignal>();
+    const callTool = vi.fn(({ name }: { name: string }, { signal }: { signal: AbortSignal }) => {
+      signals.set(name, signal);
+      return pending;
+    });
     const { host, view, relay, hostTraffic, proxyAtView } = fixture({
       grantedCapabilities: ['invoke-host-tool'],
       handlers: { callTool },
@@ -235,8 +327,8 @@ describe('McpAppHostPeer through SandboxRelay', () => {
         jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 'stopped' },
       }, proxyOrigin);
       await view.ping();
-      expect(callTool.mock.calls[0]?.[1].signal.aborted).toBe(true);
-      expect(callTool.mock.calls[1]?.[1].signal.aborted).toBe(false);
+      expect(signals.get('lookup')?.aborted).toBe(true);
+      expect(signals.get('sibling')?.aborted).toBe(false);
 
       complete(result);
       expect(await sibling).toEqual(result);
@@ -250,9 +342,9 @@ describe('McpAppHostPeer through SandboxRelay', () => {
   });
 
   it('aborts in-flight handlers and drops late replies during teardown', async () => {
-    let complete!: (value: typeof result) => void;
-    const pending = new Promise<typeof result>((resolve) => { complete = resolve; });
-    const callTool = vi.fn((_params: unknown, { signal }: { signal: AbortSignal }) => {
+    const { promise: pending, resolve: complete } = deferred<typeof result>();
+    const callTool = vi.fn(({ name }: { name: string }, { signal }: { signal: AbortSignal }) => {
+      expect(name).toBe('lookup');
       expect(signal.aborted).toBe(false);
       return pending;
     });

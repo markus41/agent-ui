@@ -17,24 +17,10 @@ export const INVALID_PARAMS = -32602;
 export const INTERNAL_ERROR = -32603;
 export const NOT_INITIALIZED = -32002;
 
-const METHODS = {
-  'tools/call': 'invoke-host-tool',
-  'resources/read': 'read-host-resource',
-  'ui/open-link': 'open-external-link',
-  'ui/message': 'send-host-message',
-} as const satisfies Record<string, McpAppHostPeerCapability>;
-
-type Action = keyof typeof METHODS;
-type ActionState = { readonly [K in Action]: boolean };
-
-function isAction(method: string): method is Action {
-  return Object.hasOwn(METHODS, method);
-}
-
 function parseToolCall(params: JsonObject) {
   const name = validateToolName(params['name']);
+  if (!Object.hasOwn(params, 'arguments')) return { name };
   const args = params['arguments'];
-  if (args === undefined) return { name };
   if (!isJsonObject(args)) throw new ProtocolError('Tool arguments must be an object.');
   return { name, arguments: args };
 }
@@ -61,12 +47,10 @@ function parseParams<T>(parse: () => T): T {
   }
 }
 
-async function runHandler<T>(handle: () => T | Promise<T>): Promise<T> {
-  try {
-    return await handle();
-  } catch {
+function runHandler<T>(handle: () => T | Promise<T>): Promise<T> {
+  return new Promise<T>(resolve => { resolve(handle()); }).catch(() => {
     throw new RpcError(INTERNAL_ERROR, 'Host action failed.');
-  }
+  });
 }
 
 /** Resolves the same grants for negotiation and dispatch. */
@@ -78,34 +62,39 @@ export function createHostPeerActions(options: McpAppHostPeerOptions) {
     message: message?.modalities ?? { text: {} },
   }, limits))?.message;
   const granted: readonly McpAppHostPeerCapability[] = options.grantedCapabilities ?? DEFAULT_GRANTED_CAPABILITIES;
-  const allowed: ActionState = {
-    'tools/call': Boolean(callTool) && granted.includes(METHODS['tools/call']),
-    'resources/read': Boolean(readResource) && granted.includes(METHODS['resources/read']),
-    'ui/open-link': Boolean(openLink) && granted.includes(METHODS['ui/open-link']),
-    'ui/message': Boolean(handleMessage) && granted.includes(METHODS['ui/message']),
-  };
+  function action<Method extends string>(method: Method, grant: McpAppHostPeerCapability, handler: unknown) {
+    return { method, grant, available: Boolean(handler) && granted.includes(grant) };
+  }
+
+  const call = action('tools/call', 'invoke-host-tool', callTool);
+  const read = action('resources/read', 'read-host-resource', readResource);
+  const open = action('ui/open-link', 'open-external-link', openLink);
+  const send = action('ui/message', 'send-host-message', handleMessage);
+  const actions = [call, read, open, send];
+  const byMethod = new Map<string, (typeof actions)[number]>(actions.map(entry => [entry.method, entry]));
   const capabilities: HostCapabilities = {
-    ...(allowed['tools/call'] && { serverTools: {} }),
-    ...(allowed['resources/read'] && { serverResources: {} }),
-    ...(allowed['ui/open-link'] && { openLinks: {} }),
-    ...(allowed['ui/message'] && modalities && { message: modalities }),
+    ...(call.available && { serverTools: {} }),
+    ...(read.available && { serverResources: {} }),
+    ...(open.available && { openLinks: {} }),
+    ...(send.available && modalities && { message: modalities }),
     ...(options.sandbox && { sandbox: options.sandbox }),
   };
 
   async function handle(request: JsonRpcRequest, signal: AbortSignal): Promise<JsonObject> {
     const { method, params = {} } = request;
-    if (!isAction(method)) throw new RpcError(METHOD_NOT_FOUND, 'Host method unavailable.');
+    const entry = byMethod.get(method);
+    if (!entry) throw new RpcError(METHOD_NOT_FOUND, 'Host method unavailable.');
     const audit = (outcome: 'blocked' | 'used') => {
       options.onAudit?.(Object.freeze({
         resourceUri: options.resourceUri,
-        capability: METHODS[method],
+        capability: entry.grant,
         outcome,
         requestId: String(request.id),
         atMs: Date.now(),
       }));
     };
-    if (!allowed[method]) {
-      await runHandler(() => audit('blocked'));
+    if (!entry.available) {
+      await runHandler(() => { audit('blocked'); });
       throw new RpcError(-32000, 'Host capability unavailable.');
     }
     const invoke = <T>(handler: () => T | Promise<T>) => runHandler(() => {
@@ -113,7 +102,7 @@ export function createHostPeerActions(options: McpAppHostPeerOptions) {
       signal.throwIfAborted();
       return handler();
     });
-    switch (method) {
+    switch (entry.method) {
       case 'tools/call': {
         const input = parseParams(() => parseToolCall(params));
         const result = cloneJsonObject(await invoke(() => callTool?.(input, { signal })), limits);

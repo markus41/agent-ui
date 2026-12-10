@@ -114,10 +114,16 @@ Check each tool name, URI, and link destination against your application's
 policy inside its handler. `onAudit` receives records of capability use
 and denials. Set `message.modalities` to accept content types beyond text.
 The display-mode handler returns the mode the host actually applied. It
-only receives requests for modes that the host and view support.
+only receives requests for modes that the host and view support. A view
+without a display-mode list defaults to inline.
+
+Grants apply to one peer lifetime. When the host revokes a grant, call
+`destroy()` to stop dispatch and abort in-flight handlers. Create a fresh
+peer and view with the updated grants.
 
 Call `await peer.teardownResource({ reason })` before removing the frames.
-The peer aborts active handler signals, then detaches after the view replies
+The peer sends teardown during negotiation or after initialization. It aborts
+active handler signals, then detaches after the view replies
 or the request times out. For immediate cleanup, use `destroy()`. For an
 Effect scope, use `mountMcpAppHostPeer` from `./effect-host`.
 

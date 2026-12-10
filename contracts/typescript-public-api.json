@@ -22,7 +22,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "66922b427b12bafae4bbb03ec6f9221679055e72d71188e9ff510c91eb93c67b",
+          "sha256": "e54ddbd696226218743a4cbb429b8d89ea79c8d6af2a8478eb5217eafd96f875",
           "files": [
             "dist/bridge.d.ts",
             "dist/host-peer.d.ts",
@@ -47,7 +47,7 @@
         },
         "./effect-host": {
           "declaration": "dist/effect-host.d.ts",
-          "sha256": "708f7706eab5e136c3d0acc7cce0f9c06c5f614a314beccf8a748e33c837dfa8",
+          "sha256": "fa8b07ee2d1052fcf050283b3a2df1b3083606b5e62bc9a7938c6a4b6340af70",
           "files": [
             "dist/bridge.d.ts",
             "dist/effect-host.d.ts",

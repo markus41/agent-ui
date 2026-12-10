@@ -47,7 +47,7 @@ function contentCapability(type: string): keyof SupportedContentBlockModalities 
 }
 
 function requireString(record: JsonObject, key: string, label: string, allowEmpty = false): string {
-  const value = record[key];
+  const value: unknown = Object.getOwnPropertyDescriptor(record, key)?.value;
   if (typeof value !== 'string' || (!allowEmpty && value.length === 0)) {
     throw new ProtocolError(`${label}.${key} must be ${allowEmpty ? 'a string' : 'a non-empty string'}.`);
   }
@@ -63,7 +63,8 @@ function requireMimeType(record: JsonObject, label: string): void {
 
 function requireBase64(record: JsonObject, key: string, label: string): void {
   const value = requireString(record, key, label);
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(value)) {
+  const end = value.endsWith('==') ? value.length - 2 : value.endsWith('=') ? value.length - 1 : value.length;
+  if (value.length % 4 !== 0 || /[^A-Za-z0-9+/]/u.test(value.slice(0, end))) {
     throw new ProtocolError(`${label}.${key} must be valid base64.`);
   }
 }
@@ -74,6 +75,14 @@ function requireUri(record: JsonObject, key: string, label: string): void {
     void new URL(value);
   } catch (error) {
     throw new ProtocolError(`${label}.${key} must be an absolute URI.`, { cause: error });
+  }
+}
+
+function validateResourceLinkSize(record: JsonObject, label: string): void {
+  if (!Object.hasOwn(record, 'size')) return;
+  const size = record['size'];
+  if (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0) {
+    throw new ProtocolError(`${label}.size must be a non-negative integer when supplied.`);
   }
 }
 
@@ -90,18 +99,15 @@ export function validateContentBlock(block: ContentBlock, label: string): void {
     case 'resource_link': {
       requireString(block, 'name', label);
       requireUri(block, 'uri', label);
-      if (block['mimeType'] !== undefined) requireMimeType(block, label);
-      const size = block['size'];
-      if (size !== undefined && (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0)) {
-        throw new ProtocolError(`${label}.size must be a non-negative integer when supplied.`);
-      }
+      if (Object.hasOwn(block, 'mimeType')) requireMimeType(block, label);
+      validateResourceLinkSize(block, label);
       return;
     }
     case 'resource': {
       const resource = block['resource'];
       if (!isJsonObject(resource)) throw new ProtocolError(`${label}.resource must be an object.`);
       requireUri(resource, 'uri', `${label}.resource`);
-      if (resource['mimeType'] !== undefined) requireMimeType(resource, `${label}.resource`);
+      if (Object.hasOwn(resource, 'mimeType')) requireMimeType(resource, `${label}.resource`);
       const hasText = Object.hasOwn(resource, 'text');
       const hasBlob = Object.hasOwn(resource, 'blob');
       if (hasText === hasBlob) {
@@ -123,6 +129,7 @@ export function normalizeContent(
   if (!Array.isArray(content) || content.length === 0) {
     throw new ProtocolError(`${capability} content must be a non-empty array.`);
   }
+  const enabled = new Map(Object.entries(modalities));
   return content.map((block) => {
     const parsed = cloneJsonObject(block, limits);
     const type = parsed['type'];
@@ -131,7 +138,7 @@ export function normalizeContent(
     }
     const modality = contentCapability(type);
     if (!modality) throw new ProtocolError(`${capability} contains an unsupported content block type.`);
-    if (!modalities[modality]) throw new CapabilityUnavailableError(`${capability}.${modality}`);
+    if (!enabled.get(modality)) throw new CapabilityUnavailableError(`${capability}.${modality}`);
     const contentBlock = { ...parsed, type };
     validateContentBlock(contentBlock, `${capability}.${type}`);
     return contentBlock;

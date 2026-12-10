@@ -1,3 +1,4 @@
+import type { FunctionN } from 'effect/Function';
 import type { MessageEventLike, MessageEventSource, PostMessageTarget } from './bridge.js';
 import type { McpAppAuditRecord, McpAppCapability } from './host.js';
 import {
@@ -36,10 +37,10 @@ import {
 } from './types.js';
 import { assertTimeout, safeExternalUrl } from './wire-validation.js';
 
-type HostHandler<Params, Result> = (
-  params: Params,
-  context: { readonly signal: AbortSignal },
-) => Result | Promise<Result>;
+type HostHandler<Params, Result> = FunctionN<
+  [params: Params, context: { readonly signal: AbortSignal }],
+  Result | Promise<Result>
+>;
 
 export type McpAppHostHandlers = {
   /** The peer validates the MCP client result before it crosses into the view. */
@@ -54,7 +55,7 @@ export type McpAppHostHandlers = {
   };
   /** Returns the mode the host actually applied, including when it declines a change. */
   readonly requestDisplayMode?: HostHandler<{ readonly mode: DisplayMode }, DisplayMode>;
-  readonly sizeChanged?: (size: { readonly width?: number; readonly height?: number }) => void;
+  readonly sizeChanged?: FunctionN<[size: { readonly width?: number; readonly height?: number }], void>;
 };
 
 export type McpAppHostPeerCapability = McpAppCapability | 'read-host-resource' | 'send-host-message';
@@ -74,9 +75,10 @@ export type McpAppHostPeerOptions = {
   readonly hostContext?: HostContext;
   /** The policy already applied by the host and relay. */
   readonly sandbox?: HostCapabilities['sandbox'];
+  /** Fixed for this peer's lifetime. Destroy the peer when a grant is revoked. */
   readonly grantedCapabilities?: readonly McpAppHostPeerCapability[];
   readonly handlers?: McpAppHostHandlers;
-  readonly onAudit?: (record: McpAppHostPeerAuditRecord) => void;
+  readonly onAudit?: FunctionN<[record: McpAppHostPeerAuditRecord], void>;
   readonly protocolLimits?: ProtocolLimits;
   /** Bounds the initialization wait and the teardown acknowledgement. Defaults to 15 seconds. */
   readonly requestTimeoutMs?: number;
@@ -90,7 +92,7 @@ const MAX_ACTIVE_REQUESTS = 16;
 
 function pendingReply() {
   let resolve!: () => void;
-  let reject!: (reason: unknown) => void;
+  let reject!: FunctionN<[reason: unknown], void>;
   const promise = new Promise<void>((accept, refuse) => {
     resolve = accept;
     reject = refuse;
@@ -104,19 +106,18 @@ function exactOrigin(value: string): string {
   return value;
 }
 
-function appDisplayModes(params: JsonObject | undefined): readonly DisplayMode[] | undefined {
+function appDisplayModes(params: JsonObject | undefined): readonly DisplayMode[] {
   const info = params?.['appInfo'];
   const capabilities = params?.['appCapabilities'];
   const version = params?.['protocolVersion'];
   if (!isJsonObject(info) || !isJsonObject(capabilities) || typeof version !== 'string' || !version) {
     throw new RpcError(INVALID_PARAMS, 'Expected app info, capabilities, and protocol version.');
   }
-  for (const key of ['name', 'version']) {
-    const value = info[key];
+  for (const value of [info['name'], info['version']]) {
     if (typeof value !== 'string' || !value) throw new RpcError(INVALID_PARAMS, 'Invalid app info.');
   }
+  if (!Object.hasOwn(capabilities, 'availableDisplayModes')) return ['inline'];
   const modes = capabilities['availableDisplayModes'];
-  if (modes === undefined) return undefined;
   if (!Array.isArray(modes)) throw new RpcError(INVALID_PARAMS, 'Invalid app display modes.');
   return modes.map(parseDisplayMode).filter((mode): mode is DisplayMode => mode !== undefined);
 }
@@ -140,11 +141,11 @@ export class McpAppHostPeer {
   readonly #lifetime = new AbortController();
   readonly #ready = pendingReply();
   readonly #active = new Map<RequestId, AbortController | undefined>();
-  readonly #receive = (event: MessageEventLike) => this.#receiveEvent(event);
+  readonly #receive = (event: MessageEventLike) => { this.#receiveEvent(event); };
   #phase: Phase = 'waiting';
   #toolPhase: ToolPhase = 'pending';
   #context: HostContext;
-  #appModes: readonly DisplayMode[] | undefined;
+  #appModes: readonly DisplayMode[] = ['inline'];
   #changingMode = false;
   #readyTimer: ReturnType<typeof setTimeout> | undefined;
   #teardownTimer: ReturnType<typeof setTimeout> | undefined;
@@ -153,7 +154,11 @@ export class McpAppHostPeer {
 
   constructor(options: McpAppHostPeerOptions) {
     validateUiUri(options.resourceUri);
-    this.#options = { ...options, handlers: { ...options.handlers } };
+    this.#options = {
+      ...options,
+      handlers: { ...options.handlers },
+      ...(options.grantedCapabilities && { grantedCapabilities: [...options.grantedCapabilities] }),
+    };
     this.#origin = exactOrigin(options.targetOrigin);
     this.#timeoutMs = assertTimeout(options.requestTimeoutMs, 15_000);
     this.#actions = createHostPeerActions(this.#options);
@@ -215,17 +220,17 @@ export class McpAppHostPeer {
     this.#context = mergeHostContext(this.#context, context);
   }
 
-  /** Ask an initialized view to clean up, then detach on reply, transport error, or timeout. */
+  /** Ask a negotiating or initialized view to clean up, then detach on reply, transport error, or timeout. */
   teardownResource(params: { readonly reason?: string } = {}): Promise<void> {
     if (this.#teardownPromise) return this.#teardownPromise;
-    if (this.#phase !== 'ready') {
+    if (this.#phase !== 'ready' && this.#phase !== 'initializing') {
       this.destroy();
       return Promise.resolve();
     }
     const reply = pendingReply();
     this.#phase = 'tearing-down';
     this.#teardownReply = reply;
-    this.#teardownPromise = reply.promise.finally(() => this.destroy());
+    this.#teardownPromise = reply.promise.finally(() => { this.destroy(); });
     this.#teardownTimer = setTimeout(() => {
       reply.reject(new RequestTimeoutError('ui/resource-teardown', this.#timeoutMs));
     }, this.#timeoutMs);
@@ -264,7 +269,7 @@ export class McpAppHostPeer {
     if (!message) return;
     switch (message.kind) {
       case 'request':
-        void this.#handleRequest(message).catch(() => this.destroy());
+        void this.#handleRequest(message).catch(() => { this.destroy(); });
         return;
       case 'notification':
         this.#handleNotification(message.method, message.params);
@@ -340,7 +345,7 @@ export class McpAppHostPeer {
   }
 
   #viewSupportsMode(mode: DisplayMode): boolean {
-    return this.#appModes?.includes(mode) ?? true;
+    return this.#appModes.includes(mode);
   }
 
   #modeAvailable(mode: DisplayMode): boolean {
