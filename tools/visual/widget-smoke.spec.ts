@@ -229,14 +229,14 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
   await page.goto(await withHostCsp('data-grid.html'));
   await page.waitForFunction(() => customElements.get('aui-data-grid') !== undefined);
 
-  // This page loads from a file, whose opaque origin cannot be a postMessage target.
+  // The page loads from a file, whose opaque origin cannot be a postMessage target, so the host's messages are dispatched directly.
   await page.evaluate(() => {
-    window.postMessage({
+    window.dispatchEvent(new MessageEvent('message', { source: window, data: {
       jsonrpc: '2.0',
       method: 'ui/notifications/host-context-changed',
       params: { displayMode: 'inline', containerDimensions: { width: 590, maxHeight: 2000 } },
-    }, '*');
-    window.postMessage({
+    } }));
+    window.dispatchEvent(new MessageEvent('message', { source: window, data: {
       jsonrpc: '2.0',
       method: 'ui/notifications/tool-result',
       params: {
@@ -248,7 +248,7 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
           rows: [{ name: 'Field guide' }, { name: 'Retention plan' }, { name: 'Release notes' }],
         },
       },
-    }, '*');
+    } }));
   });
 
   const grid = page.locator('aui-data-grid');
@@ -262,11 +262,11 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
   expect(heights.body).toBeGreaterThan(80);
 
   await page.evaluate(() => {
-    window.postMessage({
+    window.dispatchEvent(new MessageEvent('message', { source: window, data: {
       jsonrpc: '2.0',
       method: 'ui/notifications/host-context-changed',
       params: { displayMode: 'inline', containerDimensions: { width: 590, maxHeight: 100 } },
-    }, '*');
+    } }));
   });
   await expect.poll(() => grid.evaluate(element => {
     const scroll = element.shadowRoot?.querySelector('.scroll');
@@ -275,11 +275,11 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
   })).toBe(true);
 
   await page.evaluate(() => {
-    window.postMessage({
+    window.dispatchEvent(new MessageEvent('message', { source: window, data: {
       jsonrpc: '2.0',
       method: 'ui/notifications/host-context-changed',
       params: { displayMode: 'inline', containerDimensions: { width: 590, height: 80 } },
-    }, '*');
+    } }));
   });
   await expect.poll(() => grid.evaluate(element => {
     const scroll = element.shadowRoot?.querySelector('.scroll');
