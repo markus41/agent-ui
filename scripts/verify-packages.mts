@@ -1,7 +1,7 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
 import { verifyStarter } from './consumer/verify-starter.mts';
 import { createHash } from 'node:crypto';
-import { constants as FS, existsSync } from 'node:fs';
+import { constants as FS, existsSync, readdirSync } from 'node:fs';
 import {
   access,
   cp,
@@ -42,6 +42,25 @@ const repositoryHomepage = 'https://github.com/markus41/agent-ui#readme';
 const repositoryIssues = 'https://github.com/markus41/agent-ui/issues';
 const supportUrl = 'https://github.com/markus41/agent-ui/blob/main/SUPPORT.md';
 const upgradingUrl = 'https://github.com/markus41/agent-ui/blob/main/UPGRADING.md';
+
+/** Every installed directory of `name`, at any depth, hoisted or nested. */
+function findPackageCopies(modulesDir: string, name: string): string[] {
+  if (!existsSync(modulesDir)) return [];
+  return readdirSync(modulesDir, { withFileTypes: true }).flatMap((entry) => {
+    if (!entry.isDirectory() || entry.name.startsWith('.')) return [];
+    const dir = join(modulesDir, entry.name);
+    if (entry.name.startsWith('@')) {
+      return readdirSync(dir, { withFileTypes: true }).filter((inner) => inner.isDirectory())
+        .flatMap((inner) => copiesUnder(join(dir, inner.name), `${entry.name}/${inner.name}`, name));
+    }
+    return copiesUnder(dir, entry.name, name);
+  });
+}
+
+function copiesUnder(dir: string, installedAs: string, name: string): string[] {
+  const own = installedAs === name ? [dir] : [];
+  return [...own, ...findPackageCopies(join(dir, 'node_modules'), name)];
+}
 
 function fail(message) {
   throw new Error(`Package verification failed: ${message}`);
@@ -397,10 +416,11 @@ try {
   for (const pkg of PACKAGES) {
     const installed = await lstat(join(consumerDir, 'node_modules', ...pkg.name.split('/')));
     if (installed.isSymbolicLink()) fail(`${pkg.name} consumer resolved a workspace symlink`);
-    // Effect is a peer: the consumer's own copy must be the only one.
-    if (existsSync(join(consumerDir, 'node_modules', ...pkg.name.split('/'), 'node_modules', 'effect'))) {
-      fail(`${pkg.name} installed a private effect copy instead of the consumer's peer`);
-    }
+  }
+  // Effect is a peer: the consumer's own copy must be the only one anywhere in the tree.
+  const effectCopies = findPackageCopies(join(consumerDir, 'node_modules'), 'effect');
+  if (effectCopies.length !== 1) {
+    fail(`consumer resolved ${effectCopies.length} effect copies instead of the host's one peer: ${effectCopies.join(', ')}`);
   }
 
   // Follow only the standard package.json discovery field, exactly as an IDE does.
