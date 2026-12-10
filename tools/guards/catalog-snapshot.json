@@ -3087,6 +3087,37 @@
         "unread"
       ]
     },
+    "Meter": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "max": {
+          "optional": true
+        },
+        "reading": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "fill",
+        "label",
+        "reading",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "track"
+      ]
+    },
     "NavItem": {
       "props": {
         "active": {
@@ -4763,6 +4794,27 @@
         "state-action",
         "state-glyph",
         "viewport"
+      ]
+    },
+    "Text": {
+      "props": {
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        },
+        "tone": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
       ]
     },
     "TextInput": {

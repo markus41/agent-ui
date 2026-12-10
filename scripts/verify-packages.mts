@@ -596,8 +596,8 @@ try {
   const packedRecipes = JSON.parse(
     await readFile(join(installedCoreRoot, 'dist', 'recipes.json'), 'utf8'),
   );
-  if (packedRecipes.count !== 32 || packedRecipes.recipes.length !== 32) {
-    fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected 32`);
+  if (packedRecipes.count !== 34 || packedRecipes.recipes.length !== 34) {
+    fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected 34`);
   }
   if (packedRecipes.catalogId !== packedCatalog.catalogId) {
     fail('installed recipes.json catalogId does not match catalog.json');
@@ -609,8 +609,8 @@ try {
       "import * as recipes from '@ahling_dev/agent-ui-core/recipes';",
       "if (typeof recipes.defineRecipe !== 'function') throw new Error('recipes export is missing defineRecipe');",
       "if (typeof recipes.getRecipes !== 'function') throw new Error('recipes export is missing getRecipes');",
-      "if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== 32) {",
-      "  throw new Error('recipes export RECIPE_MODULES does not list 32 recipes');",
+      "if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== 34) {",
+      "  throw new Error('recipes export RECIPE_MODULES does not list 34 recipes');",
       '}',
     ].join('\n'),
     'utf8',

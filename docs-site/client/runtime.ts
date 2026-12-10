@@ -1644,7 +1644,7 @@ function stageDeckMarkup(palettes) {
   <label>Theme <select data-stage="theme">${options(['inherit', 'system', 'light', 'dark', 'truedark'], { inherit: 'page theme' })}</select></label>
   <label>Brand strength <select data-stage="brand">${options(['inherit-host', 'blend', 'brand-forward'])}</select></label>
   <label>Display mode <select data-stage="display">${options(['inline', 'fullscreen', 'pip'])}</select></label>
-  <label>Palette <select data-stage="palette">${options(['', ...palettes], { '': 'neutral' })}</select></label>
+  <label>Stage palette <select data-stage="palette" aria-description="Colors the stage and previews that inherit its palette.">${options(['', ...palettes], { '': 'default' })}</select></label>
   <label>Density <select data-stage="density">${options(['', 'compact', 'comfortable', 'spacious'], { '': 'default' })}</select></label>
   <label>Text scale <input type="range" data-stage="textScale" min="0.85" max="1.6" step="0.05" value="1"> <output data-stage-output="textScale">1</output></label>
   <label>Accent <input type="color" data-stage="accent" value="#3b82f6" data-unset="true"> <button type="button" data-stage-clear="accent">Clear</button></label>
@@ -1708,6 +1708,7 @@ function buildExampleNode(entry, palettes) {
   const bar = `
 <div class="example-bar">
   <span class="example-title">${entry.tagName}</span>
+  ${entry.variants?.picker ?? ''}
   <div class="segmented" role="group" aria-label="Example view">
     <button type="button" data-example-view="preview" aria-pressed="true">Preview</button>
     <button type="button" data-example-view="code" aria-pressed="false">Code</button>
@@ -1727,6 +1728,7 @@ function buildExampleNode(entry, palettes) {
 ${entry.events.length > 0 ? '<ul class="event-log" data-event-log aria-live="polite" aria-label="Emitted events"><li data-event-empty><span>Interact with the example above to see its events.</span></li></ul>' : ''}`;
   node.innerHTML = `
 ${entry.compact ? '' : bar + stageDeckMarkup(palettes)}
+${entry.variants?.description ?? ''}
 <p class="example-notice" data-example-notice role="status"></p>
 ${entry.launcher ? `<button class="showcase-launcher" type="button" data-showcase-launcher aria-controls="playground-stage" aria-expanded="false">${esc(entry.launcher)}</button>` : ''}
 <div class="example-stage" id="playground-stage" data-example-stage></div>
@@ -1743,6 +1745,13 @@ ${entry.compact ? `<details class="conversation-inspector"><summary>Inspect comp
     acceptsChildren: entry.acceptsChildren, attributes: entry.attributes, controls: entry.controls,
   });
   node.append(propsScript, controlsScript);
+  if (entry.variants) {
+    const options = document.createElement('script');
+    options.type = 'application/json';
+    options.dataset.variantOptions = '';
+    options.textContent = JSON.stringify(entry.variants.options);
+    node.append(options);
+  }
   return node;
 }
 

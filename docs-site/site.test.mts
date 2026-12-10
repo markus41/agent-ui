@@ -110,6 +110,31 @@ test('the live Select snippet preserves the current option and escaped text', as
   }
 });
 
+test('the playground applies a named variant and keeps the selected stage palette', async () => {
+  const win = await renderPage('playground.html');
+  try {
+    const component = win.document.querySelector('[data-playground-entry]');
+    component.value = 'SplitShell';
+    component.dispatchEvent(new win.Event('change', { bubbles: true }));
+
+    const host = win.document.querySelector('[data-playground-host]');
+    const picker = host.querySelector('[data-example-variant]');
+    const palette = host.querySelector('[data-stage="palette"]');
+    const stage = host.querySelector('[data-example-stage]');
+
+    palette.value = 'danger';
+    palette.dispatchEvent(new win.Event('change', { bubbles: true }));
+    picker.value = 'trailing-inspector';
+    picker.dispatchEvent(new win.Event('change', { bubbles: true }));
+
+    assert.equal(stage.getAttribute('data-palette'), 'danger');
+    assert.equal(stage.querySelector('aui-split-shell').handleEdge, 'trailing');
+    assert.match(host.querySelector('.example-code code').textContent, /trailing/);
+  } finally {
+    await win.close();
+  }
+});
+
 test('the live DiffView example imports the published module after a variant change', async () => {
   const win = await renderPage('components/aui-diff.html');
   try {
@@ -189,12 +214,19 @@ test('the docs site lets people play with every component from the built catalog
   const modelJson = playground.match(/<script type="application\/json" data-playground-model>([\s\S]*?)<\/script>/);
   assert.ok(modelJson, 'playground embeds its model');
   const model = JSON.parse(modelJson[1].replace(/\\u003c/g, '<').replace(/\\u003e/g, '>').replace(/\\u0026/g, '&'));
-  assert.equal(model.length, catalog.components.length, 'every catalog component is in the playground');
+  assert.deepEqual(
+    model.map(entry => [entry.name, entry.tagName]).sort(),
+    catalog.components.map(component => [component.name, component.tagName]).sort(),
+    'every catalog component is in the playground exactly once',
+  );
   for (const entry of model) {
     assert.ok(Array.isArray(entry.controls) && entry.controls.length > 0, `${entry.name} has controls`);
     const state = entry.controls.find((c) => c.name === 'state');
     assert.ok(state && state.control === 'enum' && state.options.length >= 5, `${entry.name} exposes state as an enum control`);
+    assert.ok(entry.variants.options.length >= 2, `${entry.name} exposes its catalog variants`);
   }
+  const options = [...playground.matchAll(/<option value="([^"]+)">[^<]+ \(aui-[^<]+\)<\/option>/g)];
+  assert.deepEqual(options.map(option => option[1]).sort(), model.map(entry => entry.name).sort());
   assert.match(playground, /data-playground-entry/);
   assert.match(playground, /data-example-controls/);
 

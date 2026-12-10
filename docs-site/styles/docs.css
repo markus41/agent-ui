@@ -812,12 +812,16 @@ td .prop-kind {
   overflow-x: auto;
 }
 
+.example-stage[data-palette] {
+  background-color: color-mix(in srgb, var(--aui-palette-solid) 16%, var(--aui-surface-base));
+}
+
 .example-slotted {
   color: var(--aui-text-soft);
   font-size: var(--aui-fs-caption);
 }
 
-.example:has(> .example-bar [data-example-variant]) > .example-stage {
+.example:not([data-playground-host] .example):has(> .example-bar [data-example-variant]) > .example-stage {
   background-image: none;
 }
 

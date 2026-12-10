@@ -164,3 +164,36 @@ test('a tool result binds its structuredContent onto the slotted component', asy
   expect(await tile.evaluate((element) => element.innerHTML)).toBe('');
   expect(problems, problems.join('\n')).toEqual([]);
 });
+
+test('a recipe app discards its previous view when a replacement result is invalid', async ({ page }) => {
+  await page.goto(await withHostCsp('quota-usage.html'));
+  await page.waitForFunction(() => customElements.get('aui-meter') !== undefined);
+
+  const deliver = (structuredContent: object) => page.evaluate(data => {
+    window.postMessage({
+      jsonrpc: '2.0',
+      method: 'ui/notifications/tool-result',
+      params: { content: [], structuredContent: data },
+    }, '*');
+  }, structuredContent);
+  const valid = {
+    root: { state: 'ready' },
+    header: { title: 'Workspace quotas', state: 'ready' },
+    storage: { label: 'Storage', value: 72, state: 'ready' },
+    exports: { label: 'Exports', value: 12, max: 10, state: 'ready' },
+    note: { text: 'The quota resets at midnight UTC.', state: 'ready' },
+  };
+
+  await deliver(valid);
+  const shell = page.locator('aui-surface-shell');
+  const meter = page.getByRole('meter', { name: 'Exports' });
+  await expect(meter).toHaveAttribute('aria-valuenow', '10');
+  await expect(meter).toHaveAttribute('aria-valuetext', '12 / 10');
+
+  await deliver({ ...valid, exports: { ...valid.exports, max: 0 } });
+  await expect(shell).toHaveAttribute('state', 'error');
+  await expect(page.locator('aui-meter')).toHaveCount(0);
+
+  await deliver(valid);
+  await expect(meter).toBeVisible();
+});
