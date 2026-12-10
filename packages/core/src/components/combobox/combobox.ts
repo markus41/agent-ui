@@ -43,7 +43,7 @@ export class Combobox extends SurfaceElement {
   private composing = false;
 
   protected override get stateKind(): SurfaceState {
-    return this.requireNonBlank(super.stateKind, this.label);
+    return this.requireNonBlank(super.stateKind, this.label ?? '');
   }
 
   protected override renderLoading(): TemplateResult {
