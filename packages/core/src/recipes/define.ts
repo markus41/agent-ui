@@ -163,8 +163,10 @@ function validateNamedSlots(
   parent: RecipeNode,
   entry: ReturnType<typeof getCatalog>[number],
 ): void {
+  const slots = entry.slots;
+  if (!slots) return;
   for (const child of parent.children) {
-    if (!child.slot || entry.slots?.some((slot) => slot.name === child.slot)) continue;
+    if (!child.slot || slots.some((slot) => slot.name === child.slot)) continue;
     fail(
       recipeName,
       `variant "${variantName}": child id="${child.id}" uses slot="${child.slot}", which <${parent.tag}> (id="${parent.id}") does not declare.`,

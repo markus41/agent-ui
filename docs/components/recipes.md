@@ -113,8 +113,9 @@ way to carry an array or object prop at all, since an HTML attribute can only
 ever be a string. A nested child fills its parent's DEFAULT slot; a child that
 should fill one of the generic named slots (`aui-split-shell`'s `primary`
 and `secondary`, for instance) carries a plain `slot="primary"` attribute,
-the same as ordinary light-DOM slot assignment. Recipe authoring requires each
-named slot to be declared by its parent catalog entry.
+the same as ordinary light-DOM slot assignment. When a parent catalog entry
+declares `slots`, recipe authoring checks each named child slot against that
+list. Use an empty list for a component that accepts default children only.
 
 Only catalog elements — nothing hand-styled, nothing that is not already a
 registered component. A recipe that needs a composition the catalog cannot

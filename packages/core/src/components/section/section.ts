@@ -57,6 +57,7 @@ export const SectionEntry = defineComponent({
   ],
   events: {},
   acceptsChildren: true,
+  slots: [],
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,

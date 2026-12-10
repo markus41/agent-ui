@@ -17,11 +17,11 @@ const layout = {
 it('points to a child whose named slot belongs to a different parent', () => {
   expect(() => defineRecipe({
     ...layout,
-    uses: ['aui-stack'],
+    uses: ['aui-section', 'aui-stack'],
     variants: [{
       name: 'default',
-      html: '<aui-stack id="root"><aui-stack id="item" slot="secondary"></aui-stack></aui-stack>',
+      html: '<aui-section id="root"><aui-stack id="item" slot="secondary"></aui-stack></aui-section>',
       data: { root: { state: 'ready' }, item: { state: 'ready' } },
     }],
-  })).toThrow('child id="item" uses slot="secondary", which <aui-stack> (id="root") does not declare');
+  })).toThrow('child id="item" uses slot="secondary", which <aui-section> (id="root") does not declare');
 });
