@@ -11,6 +11,7 @@ import {
   isJsonObject,
   mergeHostContext,
   parseCallToolResult,
+  parseDisplayMode,
   parseHostContext,
   parseHostActionResult,
   parseInitializeResult,
@@ -91,9 +92,14 @@ export type BridgeOptions = {
   readonly onTeardown?: (reason: string) => void | Promise<void>;
 };
 
+export type BridgeRequestOptions = {
+  /** Aborts the local request and asks the host to cancel a pending tool call. */
+  readonly signal?: AbortSignal;
+};
+
 type PendingRequest = {
   readonly method: string;
-  readonly timer: ReturnType<typeof setTimeout>;
+  readonly cleanup: () => void;
   readonly resolve: (value: unknown) => void;
   readonly reject: (error: Error) => void;
   readonly parse: (value: JsonValue) => unknown;
@@ -129,6 +135,7 @@ const NOT_INITIALIZED = -32002;
 const APP_TOOL_CAPACITY_EXHAUSTED = -32000;
 /** Implementation-defined JSON-RPC code reserved here for an app-tool handler budget. */
 const APP_TOOL_TIMED_OUT = -32001;
+const MAX_ABANDONED_REQUEST_IDS = 128;
 
 type RegisteredAppTool = {
   readonly tool: AppTool;
@@ -226,6 +233,11 @@ function requestKey(id: RequestId): string {
   return `${typeof id}:${String(id)}`;
 }
 
+function abortError(signal: AbortSignal | undefined): Error {
+  const reason: unknown = signal?.reason;
+  return reason instanceof Error ? reason : new DOMException('MCP Apps request was aborted.', 'AbortError');
+}
+
 function serializeCapabilities(capabilities: AppCapabilities): JsonObject {
   const output: Record<string, JsonValue> = Object.create(null) as Record<string, JsonValue>;
   if (capabilities.experimental) output['experimental'] = capabilities.experimental;
@@ -256,6 +268,7 @@ export class McpAppBridge {
   readonly #appToolTimeoutMs: number;
   readonly #targetOrigin: string;
   readonly #pending = new Map<string, PendingRequest>();
+  readonly #abandonedRequests = new Map<string, PendingRequest['parse'] | undefined>();
   readonly #listeners = new Map<keyof AppEventMap, Set<(payload: unknown) => void>>();
   readonly #tools = new Map<string, RegisteredAppTool>();
   readonly #activeAppToolCalls = new Set<AppToolCall>();
@@ -351,6 +364,7 @@ export class McpAppBridge {
       'ui/initialize',
       params,
       parseInitializeResult,
+      undefined,
       this.#initializeTimeoutMs,
       true,
     ).then((result) => {
@@ -457,7 +471,7 @@ export class McpAppBridge {
     this.#notifyToolsListChanged();
   }
 
-  async callTool(name: string, arguments_: JsonObject = {}): Promise<CallToolResult> {
+  async callTool(name: string, arguments_: JsonObject = {}, options?: BridgeRequestOptions): Promise<CallToolResult> {
     this.#requireConnected();
     if (!this.#initializeResult?.hostCapabilities.serverTools) {
       throw new CapabilityUnavailableError('serverTools');
@@ -466,10 +480,11 @@ export class McpAppBridge {
       'tools/call',
       { name: validateToolName(name), arguments: cloneJsonObject(arguments_) },
       parseCallToolResult,
+      options?.signal,
     );
   }
 
-  async readResource(uri: string): Promise<ReadResourceResult> {
+  async readResource(uri: string, options?: BridgeRequestOptions): Promise<ReadResourceResult> {
     this.#requireConnected();
     if (!this.#initializeResult?.hostCapabilities.serverResources) {
       throw new CapabilityUnavailableError('serverResources');
@@ -477,23 +492,23 @@ export class McpAppBridge {
     if (typeof uri !== 'string' || uri.length === 0 || uri.length > 2_048) {
       throw new ProtocolError('Resource URI must be a bounded non-empty string.');
     }
-    return this.#request('resources/read', { uri }, parseReadResourceResult);
+    return this.#request('resources/read', { uri }, parseReadResourceResult, options?.signal);
   }
 
-  async ping(): Promise<void> {
+  async ping(options?: BridgeRequestOptions): Promise<void> {
     this.#requireConnected();
-    await this.#request('ping', {}, EMPTY_RESULT);
+    await this.#request('ping', {}, EMPTY_RESULT, options?.signal);
   }
 
-  async openLink(url: string): Promise<HostActionResult> {
+  async openLink(url: string, options?: BridgeRequestOptions): Promise<HostActionResult> {
     this.#requireConnected();
     if (!this.#initializeResult?.hostCapabilities.openLinks) {
       throw new CapabilityUnavailableError('openLinks');
     }
-    return this.#request('ui/open-link', { url: safeExternalUrl(url) }, parseHostActionResult);
+    return this.#request('ui/open-link', { url: safeExternalUrl(url) }, parseHostActionResult, options?.signal);
   }
 
-  async sendMessage(content: string | readonly ContentBlock[]): Promise<HostActionResult> {
+  async sendMessage(content: string | readonly ContentBlock[], options?: BridgeRequestOptions): Promise<HostActionResult> {
     this.#requireConnected();
     const modalities = this.#initializeResult?.hostCapabilities.message;
     if (!modalities) throw new CapabilityUnavailableError('message');
@@ -511,13 +526,14 @@ export class McpAppBridge {
       'ui/message',
       { role: 'user', content: safeContent },
       parseHostActionResult,
+      options?.signal,
     );
   }
 
   async updateModelContext(update: {
     readonly content?: readonly ContentBlock[];
     readonly structuredContent?: JsonObject;
-  }): Promise<void> {
+  }, options?: BridgeRequestOptions): Promise<void> {
     this.#requireConnected();
     const modalities = this.#initializeResult?.hostCapabilities.updateModelContext;
     if (!modalities) throw new CapabilityUnavailableError('updateModelContext');
@@ -534,10 +550,10 @@ export class McpAppBridge {
       }
       params['structuredContent'] = cloneJsonObject(update.structuredContent);
     }
-    await this.#request('ui/update-model-context', params, EMPTY_RESULT);
+    await this.#request('ui/update-model-context', params, EMPTY_RESULT, options?.signal);
   }
 
-  async downloadFile(contents: readonly ContentBlock[]): Promise<HostActionResult> {
+  async downloadFile(contents: readonly ContentBlock[], options?: BridgeRequestOptions): Promise<HostActionResult> {
     this.#requireConnected();
     if (!this.#initializeResult?.hostCapabilities.downloadFile) {
       throw new CapabilityUnavailableError('downloadFile');
@@ -553,10 +569,10 @@ export class McpAppBridge {
       validateContentBlock(parsed, `downloadFile.${parsed.type}`);
       return parsed;
     });
-    return this.#request('ui/download-file', { contents: safeContents }, parseHostActionResult);
+    return this.#request('ui/download-file', { contents: safeContents }, parseHostActionResult, options?.signal);
   }
 
-  async createSamplingMessage(params: JsonObject): Promise<SamplingResult> {
+  async createSamplingMessage(params: JsonObject, options?: BridgeRequestOptions): Promise<SamplingResult> {
     this.#requireConnected();
     const sampling = this.#initializeResult?.hostCapabilities.sampling;
     if (!sampling) throw new CapabilityUnavailableError('sampling');
@@ -574,10 +590,10 @@ export class McpAppBridge {
     return this.#request('sampling/createMessage', safeParams, (value) => {
       if (!isJsonObject(value)) throw new ProtocolError('Sampling response must be an object.');
       return value;
-    });
+    }, options?.signal);
   }
 
-  async requestDisplayMode(mode: DisplayMode): Promise<DisplayMode> {
+  async requestDisplayMode(mode: DisplayMode, options?: BridgeRequestOptions): Promise<DisplayMode> {
     this.#requireConnected();
     if (!this.#appCapabilities.availableDisplayModes?.includes(mode)) {
       throw new CapabilityUnavailableError(`app display mode: ${mode}`);
@@ -589,17 +605,14 @@ export class McpAppBridge {
     if (!this.#hostContext?.availableDisplayModes?.includes(mode)) {
       throw new CapabilityUnavailableError(`host display mode: ${mode}`);
     }
-    const actual = await this.#request('ui/request-display-mode', { mode }, (value) => {
+    return this.#request('ui/request-display-mode', { mode }, (value) => {
       if (!isJsonObject(value)) throw new ProtocolError('Display mode response must be an object.');
-      const result = value['mode'];
-      if (result !== 'inline' && result !== 'fullscreen' && result !== 'pip') {
-        throw new ProtocolError('Host returned an invalid display mode.');
-      }
-      return result;
-    });
-    this.#hostContext = mergeHostContext(this.#hostContext, { displayMode: actual });
-    this.#emit('hostContextChanged', this.#hostContext);
-    return actual;
+      const actual = parseDisplayMode(value['mode']);
+      if (!actual) throw new ProtocolError('Host returned an invalid display mode.');
+      // The reply reports the mode the host applied by the time it sent the message.
+      this.#updateHostContext({ displayMode: actual });
+      return actual;
+    }, options?.signal);
   }
 
   reportSize(width: number, height: number): void {
@@ -685,13 +698,12 @@ export class McpAppBridge {
 
   #receiveResponse(message: JsonRpcSuccess | JsonRpcFailure): void {
     const key = requestKey(message.id);
-    const pending = this.#pending.get(key);
+    if (this.#receiveAbandonedResponse(key, message)) return;
+    const pending = this.#takePending(key);
     if (!pending) {
       this.#emitProtocolError(new ProtocolError(`Host responded with unknown request id ${String(message.id)}.`));
       return;
     }
-    this.#pending.delete(key);
-    clearTimeout(pending.timer);
     if (message.kind === 'failure') {
       pending.reject(new RpcError(message.error.code, message.error.message, message.error.data));
       return;
@@ -707,6 +719,42 @@ export class McpAppBridge {
     }
   }
 
+  #receiveAbandonedResponse(key: string, message: JsonRpcSuccess | JsonRpcFailure): boolean {
+    const parse = this.#abandonedRequests.get(key);
+    if (!this.#abandonedRequests.delete(key)) return false;
+    if (parse && message.kind === 'success') {
+      try {
+        parse(message.result);
+      } catch {
+        // The caller has already received the interruption.
+      }
+    }
+    return true;
+  }
+
+  #updateHostContext(patch: HostContext): void {
+    this.#hostContext = mergeHostContext(this.#hostContext, patch);
+    this.#emit('hostContextChanged', this.#hostContext);
+  }
+
+  #receiveHostContext(params: JsonObject | undefined): void {
+    if (params && Object.keys(params).length === 0) return;
+    const patch = parseHostContext(params, true);
+    if (!patch) throw new ProtocolError('Host context patch has no valid fields.');
+    this.#updateHostContext(patch);
+  }
+
+  #receiveToolInput(method: string, params: JsonObject | undefined): void {
+    const arguments_ = params?.['arguments'];
+    if (arguments_ !== undefined && !isJsonObject(arguments_)) {
+      throw new ProtocolError(`${method} arguments must be an object when supplied.`);
+    }
+    this.#emit(
+      method.endsWith('-partial') ? 'toolInputPartial' : 'toolInput',
+      arguments_ === undefined ? {} : { arguments: arguments_ },
+    );
+  }
+
   #receiveNotification(method: string, params: JsonObject | undefined): void {
     if (this.#state !== 'connected') {
       this.#emitProtocolError(new ProtocolError(`Host sent ${method} before initialization completed.`));
@@ -714,26 +762,13 @@ export class McpAppBridge {
     }
     try {
       switch (method) {
-        case 'ui/notifications/host-context-changed': {
-          if (params && Object.keys(params).length === 0) break;
-          const patch = parseHostContext(params, true);
-          if (!patch) throw new ProtocolError('Host context patch has no valid fields.');
-          this.#hostContext = mergeHostContext(this.#hostContext, patch);
-          this.#emit('hostContextChanged', this.#hostContext);
+        case 'ui/notifications/host-context-changed':
+          this.#receiveHostContext(params);
           break;
-        }
         case 'ui/notifications/tool-input-partial':
-        case 'ui/notifications/tool-input': {
-          const arguments_ = params?.['arguments'];
-          if (arguments_ !== undefined && !isJsonObject(arguments_)) {
-            throw new ProtocolError(`${method} arguments must be an object when supplied.`);
-          }
-          this.#emit(
-            method.endsWith('-partial') ? 'toolInputPartial' : 'toolInput',
-            arguments_ === undefined ? {} : { arguments: arguments_ },
-          );
+        case 'ui/notifications/tool-input':
+          this.#receiveToolInput(method, params);
           break;
-        }
         case 'ui/notifications/tool-result':
           this.#emit('toolResult', parseCallToolResult(params ?? {}));
           break;
@@ -1002,35 +1037,55 @@ export class McpAppBridge {
     method: string,
     params: JsonObject,
     parse: (value: JsonValue) => T,
+    signal?: AbortSignal,
     timeoutMs = this.#requestTimeoutMs,
     allowConnecting = false,
   ): Promise<T> {
     if (!allowConnecting && this.#state !== 'connected') {
       return Promise.reject(new DisconnectedError());
     }
+    if (signal?.aborted) return Promise.reject(abortError(signal));
     const safeParams = cloneJsonObject(params, this.#options.protocolLimits);
     const id = this.#nextId++;
     return new Promise<T>((resolve, reject) => {
       const key = requestKey(id);
       const timer = setTimeout(() => {
-        this.#pending.delete(key);
-        reject(new RequestTimeoutError(method, timeoutMs));
+        this.#takePending(key)?.reject(new RequestTimeoutError(method, timeoutMs));
       }, timeoutMs);
+      const abort = () => {
+        if (!this.#takePending(key)) return;
+        // A display reply can reflect a layout the host already applied.
+        this.#rememberAbandonedRequest(key, method === 'ui/request-display-mode' ? parse : undefined);
+        reject(abortError(signal));
+        if (method === 'tools/call') this.#notifyToolCancellation(id);
+      };
       this.#pending.set(key, {
         method,
-        timer,
+        cleanup: () => {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', abort);
+        },
         resolve: (value) => resolve(value as T),
         reject,
         parse,
       });
+      signal?.addEventListener('abort', abort, { once: true });
       try {
         this.#post({ jsonrpc: '2.0', id, method, params: safeParams });
       } catch (error) {
-        clearTimeout(timer);
-        this.#pending.delete(key);
-        reject(error instanceof Error ? error : new ProtocolError(`Failed to post ${method}.`));
+        this.#takePending(key)?.reject(
+          error instanceof Error ? error : new ProtocolError(`Failed to post ${method}.`),
+        );
       }
     });
+  }
+
+  #notifyToolCancellation(id: RequestId): void {
+    try {
+      this.#notify('notifications/cancelled', { requestId: id });
+    } catch {
+      // Local interruption already settled the request if the transport closed.
+    }
   }
 
   #notify(method: string, params?: JsonObject): void {
@@ -1055,11 +1110,22 @@ export class McpAppBridge {
   }
 
   #rejectPending(error: Error): void {
-    for (const pending of this.#pending.values()) {
-      clearTimeout(pending.timer);
-      pending.reject(error);
-    }
-    this.#pending.clear();
+    for (const key of this.#pending.keys()) this.#takePending(key)?.reject(error);
+    this.#abandonedRequests.clear();
+  }
+
+  #takePending(key: string): PendingRequest | undefined {
+    const pending = this.#pending.get(key);
+    this.#pending.delete(key);
+    pending?.cleanup();
+    return pending;
+  }
+
+  #rememberAbandonedRequest(key: string, parse: PendingRequest['parse'] | undefined): void {
+    this.#abandonedRequests.set(key, parse);
+    if (this.#abandonedRequests.size <= MAX_ABANDONED_REQUEST_IDS) return;
+    const oldest = this.#abandonedRequests.keys().next();
+    if (!oldest.done) this.#abandonedRequests.delete(oldest.value);
   }
 
   #emit<K extends keyof AppEventMap>(event: K, payload: AppEventMap[K]): void {

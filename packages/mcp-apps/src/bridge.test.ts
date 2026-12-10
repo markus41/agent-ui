@@ -383,6 +383,80 @@ describe('stable MCP Apps interaction surface', () => {
       (message as { method?: string }).method === 'ui/notifications/size-changed')).toHaveLength(1);
   });
 
+  it('normalizes non-Error abort reasons before sending and during a request', async () => {
+    const h = harness();
+    await h.initialize();
+    h.sent.length = 0;
+    await expect(h.bridge.ping({ signal: AbortSignal.abort('already stopped') }))
+      .rejects.toMatchObject({ name: 'AbortError' });
+    expect(h.sent).toHaveLength(0);
+
+    const controller = new AbortController();
+    const pending = h.bridge.ping({ signal: controller.signal });
+    controller.abort('stop');
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+
+    const failure = new Error('stop');
+    await expect(h.bridge.ping({ signal: AbortSignal.abort(failure) })).rejects.toBe(failure);
+  });
+
+  it.each([
+    { interim: 'inline', applied: 'fullscreen' },
+    { interim: 'fullscreen', applied: 'inline' },
+  ] as const)('applies a late $applied confirmation after a $interim context update', async ({ interim, applied }) => {
+    const h = harness();
+    await h.initialize();
+    const controller = new AbortController();
+    const pending = h.bridge.requestDisplayMode(applied, { signal: controller.signal });
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+
+    h.deliver({
+      jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { displayMode: interim, theme: 'light' },
+    });
+    expect(h.bridge.hostContext).toMatchObject({ displayMode: interim, theme: 'light' });
+
+    h.deliver({ jsonrpc: '2.0', id: 2, result: { mode: applied } });
+    expect(h.bridge.hostContext).toMatchObject({ displayMode: applied, theme: 'light' });
+
+    h.deliver({ jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { displayMode: interim } });
+    expect(h.bridge.hostContext).toMatchObject({ displayMode: interim, theme: 'light' });
+  });
+
+  it.each([
+    {
+      order: 'in request order',
+      replies: [{ id: 2, mode: 'fullscreen' }, { id: 3, mode: 'inline' }],
+      modes: ['fullscreen', 'inline'],
+    },
+    {
+      order: 'after a concurrent request was declined',
+      replies: [{ id: 3, mode: 'inline' }, { id: 2, mode: 'fullscreen' }],
+      modes: ['inline', 'fullscreen'],
+    },
+    {
+      order: 'when the host confirms inline last',
+      replies: [{ id: 3, mode: 'fullscreen' }, { id: 2, mode: 'inline' }],
+      modes: ['fullscreen', 'inline'],
+    },
+  ])('reconciles interrupted display replies $order', async ({ replies, modes }) => {
+    const h = harness();
+    await h.initialize();
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const expand = h.bridge.requestDisplayMode('fullscreen', { signal });
+    const collapse = h.bridge.requestDisplayMode('inline', { signal });
+    controller.abort();
+    await expect(expand).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(collapse).rejects.toMatchObject({ name: 'AbortError' });
+
+    const received = replies.map(({ id, mode }) => {
+      h.deliver({ jsonrpc: '2.0', id, result: { mode } });
+      return h.bridge.hostContext?.displayMode;
+    });
+    expect(received).toEqual(modes);
+  });
+
   it('gates message/context modalities, downloads, and sampling tools', async () => {
     const h = harness({ hostCapabilities: {
       message: { text: {} },

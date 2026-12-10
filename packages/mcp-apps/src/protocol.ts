@@ -502,6 +502,15 @@ export function parseCallToolResult(value: JsonValue): CallToolResult {
   return result;
 }
 
+/** A failed result still has a state to display when it contains no content. */
+export function isEmptyToolResult(result: {
+  readonly content: readonly unknown[];
+  readonly structuredContent?: unknown;
+  readonly isError?: unknown;
+}): boolean {
+  return result.content.length === 0 && result.structuredContent === undefined && result.isError !== true;
+}
+
 export function parseHostActionResult(value: JsonValue): HostActionResult {
   if (!isJsonObject(value)) throw new ProtocolError('Host action response must be an object.');
   if (value['isError'] !== undefined && typeof value['isError'] !== 'boolean') {
