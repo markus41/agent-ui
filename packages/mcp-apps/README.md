@@ -29,6 +29,7 @@ npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 
 | `./server` | `createUiResource`, `withUiToolMetadata`, `getToolUiResourceUri`, the validators, the capability helpers, `buildMcpAppCsp`, `buildIframeAllow`. | [Publishing](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/publishing.md) |
 | `./sandbox` | `createSandboxResourceReadyNotification`, the two parsers, `SandboxRelay`. | [Sandbox proxy](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md) |
 | `./effect-host` | Scoped acquisition and cleanup for `McpAppBridge`, `McpAppHostPeer`, and `SandboxRelay`. | [Host integration](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md#host-side) |
+| `./effect` | `McpAppSurface`, its scoped Layer, shell snapshots, and tagged host-call errors. | [Observe the shell with Effect](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/surface-shell.md#observe-the-shell-with-effect) |
 
 All are ESM with type declarations.
 

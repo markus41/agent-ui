@@ -41,11 +41,6 @@ export class Meter extends SurfaceElement {
       && maxSchema.safeParse(this.max).success;
   }
 
-  protected override willUpdate(): void {
-    const overLimit = this.hasReading && (this.value ?? 0) > this.max;
-    this.setAttribute('data-palette', overLimit ? 'danger' : 'primary');
-  }
-
   protected override get stateKind(): SurfaceState {
     const kind = super.stateKind;
     return kind === 'ready' && !this.hasReading ? 'error' : kind;
@@ -82,7 +77,8 @@ export class Meter extends SurfaceElement {
           <span class="label" part="label" dir="auto">${this.label}</span>
           <span class="reading" part="reading" dir="auto">${displayedReading}</span>
         </div>
-        <div class="track" part="track" role="meter" aria-label=${this.label} aria-valuemin="0"
+        <div class="track" part="track" role="meter" ?data-over-limit=${measured > upperLimit}
+          aria-label=${this.label} aria-valuemin="0"
           aria-valuemax=${upperLimit} aria-valuenow=${boundedValue} aria-valuetext=${displayedReading}>
           <span class="fill" part="fill" style=${styleMap({ inlineSize: `${percent}%` })}></span>
         </div>

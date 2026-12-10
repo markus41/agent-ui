@@ -11,6 +11,20 @@
   gap: var(--aui-space-2, 8px);
 }
 
+:host(:not([data-palette])) .track {
+  --aui-palette-solid: var(--aui-color-primary, #3dd6d0);
+  --aui-palette-muted: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 18%, transparent);
+}
+
+:host(:not([data-palette])) .track[data-over-limit] {
+  --aui-palette-solid: var(--aui-color-danger, #ea8270);
+  --aui-palette-muted: color-mix(in srgb, var(--aui-color-danger, #ea8270) 18%, transparent);
+}
+
+:host([data-palette]) .track[data-over-limit] {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-color-danger, #ea8270);
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

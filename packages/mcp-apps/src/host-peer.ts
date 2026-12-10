@@ -322,8 +322,13 @@ export class McpAppHostPeer {
     const signal = controller ? AbortSignal.any([lifetime, controller.signal]) : lifetime;
     try {
       const dispatched = this.#dispatch(request, signal);
-      const result = dispatched instanceof Promise ? await dispatched : dispatched;
-      if (!signal.aborted) this.#post({ jsonrpc: '2.0', id: request.id, result });
+      const payload = dispatched instanceof Promise ? await dispatched : dispatched;
+      if (signal.aborted) return;
+      // Host context can change between applying a mode and posting the reply.
+      const result = request.method === 'ui/request-display-mode'
+        ? { mode: this.#context.displayMode ?? 'inline' }
+        : payload;
+      this.#post({ jsonrpc: '2.0', id: request.id, result });
     } catch (error) {
       if (!signal.aborted) this.#respondError(request.id, error);
     } finally {
@@ -331,7 +336,7 @@ export class McpAppHostPeer {
     }
   }
 
-  #dispatch(request: JsonRpcRequest, signal: AbortSignal): object | Promise<object> {
+  #dispatch(request: JsonRpcRequest, signal: AbortSignal): object | Promise<object> | Promise<void> {
     if (request.method === 'ui/initialize' && this.#phase === 'waiting') {
       this.#appModes = appDisplayModes(request.params);
       if (!this.#viewSupportsMode(this.#context.displayMode ?? 'inline')) {
@@ -356,18 +361,17 @@ export class McpAppHostPeer {
     return Boolean(this.#context.availableDisplayModes?.includes(mode)) && this.#viewSupportsMode(mode);
   }
 
-  async #requestDisplayMode(params: JsonObject | undefined): Promise<{ mode: DisplayMode }> {
+  async #requestDisplayMode(params: JsonObject | undefined): Promise<void> {
     const mode = parseDisplayMode(params?.['mode']);
     const current = this.#context.displayMode ?? 'inline';
     const handle = this.#options.handlers?.requestDisplayMode;
     if (!mode) throw new RpcError(INVALID_PARAMS, 'Invalid display mode.');
-    if (!handle || this.#changingMode || !this.#modeAvailable(mode)) return { mode: current };
+    if (!handle || this.#changingMode || !this.#modeAvailable(mode)) return;
     this.#changingMode = true;
     try {
       const next = await handle({ mode }, { signal: this.#lifetime.signal });
       if (next !== current && !this.#modeAvailable(next)) throw new ProtocolError('Invalid resulting display mode.');
       this.#context = mergeHostContext(this.#context, { displayMode: next });
-      return { mode: next };
     } catch {
       throw new RpcError(INTERNAL_ERROR, 'Host display change failed.');
     } finally {

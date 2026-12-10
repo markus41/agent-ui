@@ -22,7 +22,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "e54ddbd696226218743a4cbb429b8d89ea79c8d6af2a8478eb5217eafd96f875",
+          "sha256": "7748d4219998be2e62ece7af693521288ce3d8912ca916c1aedb094bfdc1b69c",
           "files": [
             "dist/bridge.d.ts",
             "dist/host-peer.d.ts",
@@ -37,7 +37,7 @@
         },
         "./bridge": {
           "declaration": "dist/bridge.d.ts",
-          "sha256": "428715948600e66c65f9c3fd3f6bf63d8c0be54363e451ed3c0199c479f8523c",
+          "sha256": "3a58711729bf6a95a2d28dbee28a90f7f392e6b6c5af12a8e9bb3c6e72407600",
           "files": [
             "dist/bridge.d.ts",
             "dist/json-schema.d.ts",
@@ -45,9 +45,22 @@
             "dist/types.d.ts"
           ]
         },
+        "./effect": {
+          "declaration": "dist/effect.d.ts",
+          "sha256": "e1a0f449b87a7f2b5c16e44c4ac8b0a771f619c6a0115accc7f831c01e6f6510",
+          "files": [
+            "dist/bridge.d.ts",
+            "dist/effect-bridge.d.ts",
+            "dist/effect-surface-state.d.ts",
+            "dist/effect.d.ts",
+            "dist/json-schema.d.ts",
+            "dist/protocol.d.ts",
+            "dist/types.d.ts"
+          ]
+        },
         "./effect-host": {
           "declaration": "dist/effect-host.d.ts",
-          "sha256": "fa8b07ee2d1052fcf050283b3a2df1b3083606b5e62bc9a7938c6a4b6340af70",
+          "sha256": "a13041f8b6f20bcfcd14a1e68e4e819473dfbab9dc80adc068a014f9864d795e",
           "files": [
             "dist/bridge.d.ts",
             "dist/effect-host.d.ts",
@@ -62,7 +75,7 @@
         },
         "./protocol": {
           "declaration": "dist/protocol.d.ts",
-          "sha256": "12ddbfb9758c9a3979ae508a5289ffbfe69019c51069e76c96a20d87ab52b073",
+          "sha256": "52a7d64d387621a0381b8960d0989f4c3fdee511d9b5b3cd22929354f42f187a",
           "files": [
             "dist/protocol.d.ts",
             "dist/types.d.ts"
@@ -70,7 +83,7 @@
         },
         "./sandbox": {
           "declaration": "dist/sandbox.d.ts",
-          "sha256": "4638cd8e89838360791a9041508231dd58cdc11d94288cfe9496d459e8862283",
+          "sha256": "17c849cbca86b45fc175496a056bcbcc01d29a5abb8019bca7cd38afaa6359f9",
           "files": [
             "dist/bridge.d.ts",
             "dist/json-schema.d.ts",
@@ -703,7 +716,7 @@
         },
         "./components/meter": {
           "declaration": "dist/components/meter/meter.d.ts",
-          "sha256": "2a6a8c1cf1e307fcb78cd77a1b745e5ac7c8e34f7b802fd89e6cae291a7c5e98",
+          "sha256": "08b4d0e482a3a6c63965dfc2309cb7143974ce2e0a1f32aaf5394eff7f5764d1",
           "files": [
             "dist/components/meter/meter.d.ts",
             "dist/states.d.ts",
@@ -1287,7 +1300,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "6e758c0fa3c8279055627ac274b370c4324467a3a02c8f3c4ab710a0ad9d0c1e",
+          "sha256": "6d83c36c2a1e39cc877f6f40daee69e9691ee43d1163abeaf7138165babd9385",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
