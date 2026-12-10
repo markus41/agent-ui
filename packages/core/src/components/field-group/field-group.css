@@ -24,6 +24,19 @@ legend {
   overflow-wrap: anywhere;
 }
 
+.legend-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--aui-space-2, 8px);
+}
+
+.state-notice[data-kind] {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
 p {
   margin-block: var(--aui-space-1, 4px) 0;
   font-size: var(--aui-fs-caption, 14px);

@@ -546,7 +546,7 @@
         },
         "./components/field-group": {
           "declaration": "dist/components/field-group/field-group.d.ts",
-          "sha256": "e0c57717359c111f0b1e8cbc3ca5dd2282973adf6ff85b2b7bedf235dec6372b",
+          "sha256": "dbbe6adfca9352039b6d2bfef066963dec3e9a067415cbc519751fb5f1cacdaa",
           "files": [
             "dist/components/field-group/field-group.d.ts",
             "dist/states.d.ts",
@@ -1309,7 +1309,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "b463cbe8a7a1a0483de1a8cf4a2d83ef90bada53fb2a6c8dc0d541ff32b2415d",
+          "sha256": "5fab229202be3d7f6926a37b925ecf1f6fe80702fc584f2d3f896741ac109750",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",

@@ -4,7 +4,7 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SURFACE_STATES, type SurfaceState } from '../../states.js';
 import { stateStyles } from '../../state-styles.js';
-import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
+import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import styles from './field-group.css?inline';
 
 const STATE_COPY = {
@@ -29,13 +29,22 @@ export class FieldGroup extends SurfaceElement {
     return this.requireNonBlank(super.stateKind, this.legend ?? '');
   }
 
-  protected override renderReady(): TemplateResult {
+  protected override renderReady(kind: SurfaceState = this.stateKind): TemplateResult {
+    const legend = this.legend?.trim();
     const hint = (this.hint ?? '').trim();
     const error = (this.error ?? '').trim();
-    const describedBy = [hint && 'group-hint', error && 'group-error'].filter(Boolean).join(' ');
+    const arriving = kind === 'loading' || kind === 'streaming';
+    const describedBy = [hint && 'group-hint', error && 'group-error', arriving && 'group-activity'].filter(Boolean).join(' ');
     return html`
       <fieldset part="root" aria-describedby=${describedBy || nothing}>
-        <legend part="legend" dir="auto" ?hidden=${!this.legend?.trim()}>${this.legend}</legend>
+        <legend part="legend" dir="auto" ?hidden=${!legend && !arriving}>
+          <span class="legend-line">
+            ${legend}
+            ${arriving ? html`<span id="group-activity" class="state state-notice" part="state" data-kind=${kind} aria-hidden="true">
+              ${stateMark(kind)}<span>${this.stateCopyFor(kind).title}</span>
+            </span>` : nothing}
+          </span>
+        </legend>
         <p id="group-hint" class="hint" part="hint" dir="auto" ?hidden=${!hint}>${hint}</p>
         <p id="group-error" class="error" part="error" dir="auto" ?hidden=${!error}>${error}</p>
         <div class="fields" part="fields"><slot></slot></div>
@@ -43,14 +52,11 @@ export class FieldGroup extends SurfaceElement {
     `;
   }
 
-  protected override renderLoading(): TemplateResult {
-    return html`<span class="sk-line"></span><span class="sk-block"></span>`;
-  }
-
   protected override renderStateView(kind: SurfaceState): TemplateResult {
+    const hasStateBlock = kind === 'empty' || kind === 'error' || kind === 'offline';
     return html`<div>
-      ${kind === 'ready' ? nothing : this.renderStateBlock(kind)}
-      ${this.renderReady()}
+      ${hasStateBlock ? this.renderStateBlock(kind) : nothing}
+      ${this.renderReady(kind)}
     </div>`;
   }
 }

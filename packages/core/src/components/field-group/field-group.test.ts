@@ -14,7 +14,7 @@ it('keeps shared help and corrections associated with the native fieldset', asyn
   try {
     await group.updateComplete;
     const fieldset = group.shadowRoot?.querySelector('fieldset');
-    expect(fieldset?.querySelector('legend')?.textContent).toBe('Delivery window');
+    expect(fieldset?.querySelector('legend')?.textContent?.trim()).toBe('Delivery window');
     expect(fieldset?.getAttribute('aria-describedby')).toBe('group-hint group-error');
     expect(fieldset?.querySelector('#group-error')?.textContent).toBe('End time follows start time.');
 
