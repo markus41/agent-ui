@@ -23,7 +23,7 @@
 }
 
 :host([data-aui-content-height]) .scroll {
-  max-block-size: var(--content-max-height, none);
+  max-block-size: none;
 }
 
 table {

@@ -34,6 +34,21 @@ export const PARTIAL_INPUT_WINDOW_MS = 50;
 const TOOL_INPUT_EVENT = 'aui-tool-input';
 const TOOL_RESULT_EVENT = 'aui-tool-result';
 
+const gridScrollCaps = new WeakMap<Element, CSSStyleSheet>();
+
+/** Caps a grid's scroll area at the host's maximum height, or lifts the cap. */
+function capGridScroll(grid: HTMLElement, maxHeight: number | undefined): void {
+  const shadow = grid.shadowRoot;
+  if (!shadow) return;
+  let sheet = gridScrollCaps.get(grid);
+  if (!sheet) {
+    sheet = new CSSStyleSheet();
+    gridScrollCaps.set(grid, sheet);
+    shadow.adoptedStyleSheets = [...shadow.adoptedStyleSheets, sheet];
+  }
+  sheet.replaceSync(maxHeight === undefined ? '' : `:host([data-aui-content-height]) .scroll { max-block-size: ${maxHeight}px; }`);
+}
+
 /**
  * Spec "Container Dimensions — View Behavior": a fixed axis fills the
  * container, a flexible axis is content-sized up to its bound, an omitted
@@ -65,9 +80,9 @@ export function applyContainerDimensions(
   // from the body. A viewport-relative scroll cap would shrink with the frame,
   // so the host's own maximum height becomes the cap instead.
   const grid = root.querySelector<HTMLElement>('body > aui-surface-shell > aui-data-grid:only-child');
-  grid?.toggleAttribute('data-aui-content-height', dimensions?.height === undefined);
-  if (dimensions?.maxHeight !== undefined) grid?.style.setProperty('--content-max-height', `${dimensions.maxHeight}px`);
-  else grid?.style.removeProperty('--content-max-height');
+  if (!grid) return;
+  grid.toggleAttribute('data-aui-content-height', dimensions?.height === undefined);
+  capGridScroll(grid, dimensions?.maxHeight);
 }
 
 /**
