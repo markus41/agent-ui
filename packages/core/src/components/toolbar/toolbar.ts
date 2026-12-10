@@ -40,8 +40,9 @@ export class Toolbar extends SurfaceElement {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['disabled', 'hidden', 'state'],
+      attributeFilter: ['busy', 'disabled', 'hidden', 'state'],
     });
+    this.syncButtons();
   }
 
   override disconnectedCallback(): void {
@@ -63,9 +64,7 @@ export class Toolbar extends SurfaceElement {
     if (!this.isConnected) return [];
     const buttons = Array.from(this.children).filter((item): item is Button => item instanceof Button);
     this.restoreDeparted(buttons);
-    const enabled = buttons.filter((button) =>
-      !button.disabled && !button.hidden && (button.state === 'ready' || button.state === 'streaming'),
-    );
+    const enabled = buttons.filter((button) => !button.hidden && button.canActivate);
     if (!this.active || !enabled.includes(this.active)) this.active = enabled.at(0);
     for (const button of buttons) {
       this.managed.add(button);
@@ -93,10 +92,11 @@ export class Toolbar extends SurfaceElement {
     if (!button) return;
     const enabled = this.syncButtons();
     const index = enabled.indexOf(button);
-    if (index < 0) return;
-    const axis = this.orientation === 'vertical' ? 'vertical' : 'horizontal';
-    const target = this.navigation[axis].targetFor(event, index, enabled.length);
-    if (target !== null) enabled.at(target)?.focus();
+    const navigation = this.orientation === 'vertical' ? this.navigation.vertical : this.navigation.horizontal;
+    const target = navigation.targetFor(event, Math.max(0, index), enabled.length);
+    if (target === null) return;
+    const next = index < 0 ? this.active : enabled.at(target);
+    next?.focus();
   };
 
   protected override renderReady(): TemplateResult {

@@ -1,5 +1,6 @@
 import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { renderArrivingLayout, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
@@ -37,7 +38,7 @@ export class Disclosure extends SurfaceElement {
 
   protected override renderReady(): TemplateResult {
     const label = this.label?.trim() ?? '';
-    return html`<details part="root" .open=${this.open} @toggle=${this.onToggle}>
+    return html`<details part="root" .open=${live(this.open)} @toggle=${this.onToggle}>
       <summary part="trigger">${label.length > 0 ? label : 'Details'}</summary>
       <div class="content" part="content"><slot></slot></div>
     </details>`;

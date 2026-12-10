@@ -8,12 +8,19 @@ test('Icon-only Button keeps its accessible name and falls back to visible text'
   await page.waitForFunction(() => document.body.dataset.ready === 'true');
   const host = page.locator('aui-button');
   await host.evaluate((element) => {
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('stroke', 'currentColor');
+    const path = document.createElementNS(icon.namespaceURI, 'path');
+    path.setAttribute('d', 'M15 18L9 12L15 6');
+    icon.append(path);
     Object.assign(element, {
       label: 'Back',
       accessibleLabel: 'Back to drafts',
-      iconSvg: '<svg viewBox="0 0 24 24" stroke="currentColor"><path d="M15 18L9 12L15 6"/></svg>',
+      iconSvg: icon.outerHTML,
       iconOnly: true,
       size: 'lg',
+      variant: 'outline',
     });
   });
   const button = host.getByRole('button', { name: 'Back to drafts' });
@@ -24,6 +31,10 @@ test('Icon-only Button keeps its accessible name and falls back to visible text'
   await host.evaluate((element) => Object.assign(element, { iconSvg: '' }));
   await expect(button.locator('[part="label"]')).toHaveText('Back');
   await expect(button.locator('[part="label"]')).toBeVisible();
+  const releasedColor = await button.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await host.evaluate((element) => Object.assign(element, { pressed: true }));
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).not.toHaveCSS('background-color', releasedColor);
 });
 
 test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activation', async ({ page }) => {
@@ -69,7 +80,9 @@ test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activ
   await expect(italic).toBeFocused();
   await page.keyboard.press('Home');
   await expect(bold).toBeFocused();
-  await group.locator('aui-button[label="Bold"]').evaluate((button) => button.setAttribute('disabled', ''));
+  await group.locator('aui-button[label="Bold"]').evaluate((button) => {
+    button.setAttribute('disabled', '');
+  });
   await page.getByRole('button', { name: 'Before formatting' }).focus();
   await page.keyboard.press('Tab');
   await expect(italic).toBeFocused();
@@ -82,6 +95,27 @@ test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activ
   await page.keyboard.press('ArrowUp');
   await expect(bold).toBeFocused();
   await page.keyboard.press('ArrowRight');
+  await expect(bold).toBeFocused();
+
+  const boldHost = group.locator('aui-button[label="Bold"]');
+  await boldHost.evaluate((element) => {
+    element.setAttribute('state', 'streaming');
+  });
+  await expect(bold).toHaveAttribute('tabindex', '-1');
+  await page.keyboard.press('ArrowDown');
+  await expect(italic).toBeFocused();
+  await boldHost.evaluate((element) => {
+    element.setAttribute('state', 'ready');
+  });
+  await group.evaluate((element) => {
+    const parent = element.parentElement;
+    const next = element.nextSibling;
+    element.remove();
+    parent?.insertBefore(element, next);
+  });
+  await expect(italic).toHaveAttribute('tabindex', '-1');
+  await page.getByRole('button', { name: 'Before formatting' }).focus();
+  await page.keyboard.press('Tab');
   await expect(bold).toBeFocused();
 });
 
@@ -108,4 +142,15 @@ test('Disclosure uses native keyboard operation and keeps projected values', asy
   await expect(input).toBeHidden();
   await trigger.press('Enter');
   await expect(input).toHaveValue('Keep this draft');
+
+  await trigger.press('Enter');
+  await expect(input).toBeHidden();
+  await disclosure.evaluate((element) => {
+    element.addEventListener('aui-disclosure-toggled', () => {
+      Object.assign(element, { open: false });
+    }, { once: true });
+  });
+  await trigger.press('Enter');
+  await expect(disclosure).toHaveAttribute('data-open-event', 'true');
+  await expect(input).toBeHidden();
 });

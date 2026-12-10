@@ -272,6 +272,11 @@ export class Button extends SurfaceElement {
     this.toolbarTabStop = tabStop;
   }
 
+  /** Whether an activation can run in the current state. */
+  get canActivate(): boolean {
+    return !this.disabled && !this.busy && this.stateKind === 'ready';
+  }
+
   private activate(event: MouseEvent): void {
     // A busy control keeps its name and its place in the tab order rather than
     // becoming `disabled`: disabling it here would move focus somewhere else
@@ -281,7 +286,7 @@ export class Button extends SurfaceElement {
     // real button in the tree under `streaming`, focusable and named, and a
     // press on a control whose meaning "is not settled yet" is dropped the
     // same way a busy one's is.
-    if (this.disabled || this.busy || this.stateKind !== 'ready') return;
+    if (!this.canActivate) return;
     this.dispatchEvent(
       new CustomEvent('aui-button-activated', {
         detail: { label: this.label },
