@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import type { RecipesDocument } from '../packages/core/src/mcp-server/recipes-document.js';
 import { spawnCliSync } from './run-cli.mts';
 import { readNpmPackRow, readSourceState, verifyPackManifest, verifyPackPin, verifyRepackedTarball } from './pack-pin.mts';
 import {
@@ -584,11 +585,16 @@ try {
   // the count including host-supported run controls -- and the package's separate
   // "./recipes" export (data plus the a2ui payload, no Lit/DOM import) loads
   // as an isolated npm consumer would load it, not just from the working tree.
-  const packedRecipes = JSON.parse(
+  const packedRecipes: RecipesDocument = JSON.parse(
     await readFile(join(installedCoreRoot, 'dist', 'recipes.json'), 'utf8'),
   );
-  if (packedRecipes.count !== 34 || packedRecipes.recipes.length !== 34) {
-    fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected 34`);
+  const expectedRecipeCount = 35;
+  if (packedRecipes.count !== expectedRecipeCount || packedRecipes.recipes.length !== expectedRecipeCount) {
+    fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected ${expectedRecipeCount}`);
+  }
+  const reviewQueue = packedRecipes.recipes.find((recipe) => recipe.name === 'review-queue');
+  if (!reviewQueue?.variants[0]?.fit?.placements.includes('inline')) {
+    fail('installed review-queue recipe is missing its inline placement');
   }
   if (packedRecipes.catalogId !== packedCatalog.catalogId) {
     fail('installed recipes.json catalogId does not match catalog.json');
@@ -600,8 +606,8 @@ try {
       "import * as recipes from '@ahling_dev/agent-ui-core/recipes';",
       "if (typeof recipes.defineRecipe !== 'function') throw new Error('recipes export is missing defineRecipe');",
       "if (typeof recipes.getRecipes !== 'function') throw new Error('recipes export is missing getRecipes');",
-      "if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== 34) {",
-      "  throw new Error('recipes export RECIPE_MODULES does not list 34 recipes');",
+      `if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== ${expectedRecipeCount}) {`,
+      `  throw new Error('recipes export RECIPE_MODULES does not list ${expectedRecipeCount} recipes');`,
       '}',
     ].join('\n'),
     'utf8',

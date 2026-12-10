@@ -19,13 +19,13 @@ export const CATEGORIES = [
     id: 'layout',
     label: 'Layout',
     blurb: 'The boxes everything else sits in: the surface shell, containers, stacks, grids, split panes and seams.',
-    members: ['SurfaceShell', 'Container', 'Box', 'Center', 'Flex', 'Stack', 'Grid', 'SimpleGrid', 'Wrap', 'Spacer', 'AspectRatio', 'SplitShell', 'ResizeHandle', 'Separator'],
+    members: ['SurfaceShell', 'Container', 'Box', 'Center', 'Flex', 'Stack', 'Grid', 'SimpleGrid', 'Wrap', 'Spacer', 'AspectRatio', 'Section', 'SplitShell', 'ResizeHandle', 'Separator'],
   },
   {
     id: 'navigation',
     label: 'Navigation and structure',
     blurb: 'Where a person is and where they can go: headers, breadcrumbs, tabs, menus, steppers, flows, paging.',
-    members: ['PageHeader', 'RecordHeader', 'Breadcrumb', 'NavItem', 'Tabs', 'Pagination', 'Menu', 'CommandPalette', 'Stepper', 'Flow', 'UserCard', 'TreeView', 'KeyChord'],
+    members: ['Heading', 'PageHeader', 'RecordHeader', 'Breadcrumb', 'NavItem', 'Tabs', 'Pagination', 'Menu', 'CommandPalette', 'Stepper', 'Flow', 'UserCard', 'TreeView', 'KeyChord'],
   },
   {
     id: 'data',

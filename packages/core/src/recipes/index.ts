@@ -51,6 +51,7 @@ const RECIPE_LOADERS: readonly { readonly path: string; readonly load: () => Pro
   { path: 'application/profile', load: () => import('./application/profile.recipe.js') },
   { path: 'application/quota-usage', load: () => import('./application/quota-usage.recipe.js') },
   { path: 'application/record-detail', load: () => import('./application/record-detail.recipe.js') },
+  { path: 'application/review-queue', load: () => import('./application/review-queue.recipe.js') },
   { path: 'application/sidebar-with-groups', load: () => import('./application/sidebar-with-groups.recipe.js') },
   { path: 'application/split-shell-master-detail', load: () => import('./application/split-shell-master-detail.recipe.js') },
   { path: 'application/step-with-cards', load: () => import('./application/step-with-cards.recipe.js') },

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { recipeFitSchema, type RecipeFit } from '../recipes/placement.js';
 
 /**
  * The shape of `dist/recipes.json`, shared verbatim between the recipes
@@ -13,6 +14,7 @@ import { z } from 'zod';
 
 export interface RecipeVariant {
   readonly name: string;
+  readonly fit?: RecipeFit;
   /** Controlled-mode markup of catalog elements only, plus plain HTML structure. */
   readonly html: string;
   /** Props bound by element id or tag, when the markup needs them supplied separately. */
@@ -74,6 +76,7 @@ const recipeA2uiSchema = z.object({
 const recipeVariantSchema = z.object({
   name: z.string(),
   html: z.string(),
+  fit: recipeFitSchema.optional(),
   data: z.record(z.unknown()).optional(),
   a2ui: recipeA2uiSchema.optional(),
   effect: z.string().optional(),
