@@ -86,7 +86,7 @@ kit=/absolute/path/to/agent-ui-kit
 npm init -y
 npm install "$kit"/artifacts/packages/*.tgz
 npm install @modelcontextprotocol/sdk@1.32.2 @modelcontextprotocol/ext-apps@1.1.2 zod@4.6.7
-cp "$kit/examples/mcp-badge/server.mjs" .
+cp "$kit/examples/mcp-badge/server.mjs" "$kit/examples/mcp-badge/chat-fixtures.mjs" .
 ```
 
 Configure the client to launch `node /absolute/path/to/server.mjs /absolute/path/to/agent-ui-kit/artifacts/widgets` over stdio.

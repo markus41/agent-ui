@@ -251,13 +251,19 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
   });
 
   const grid = page.locator('aui-data-grid');
-  await expect(grid.getByText('Release notes')).toBeVisible();
-  const heights = await grid.evaluate(element => {
-    const scroll = element.shadowRoot!.querySelector('.scroll')!;
-    return { scroller: scroll.clientHeight, rows: scroll.scrollHeight, body: document.body.scrollHeight };
+  for (const name of ['Field guide', 'Retention plan', 'Release notes']) {
+    await expect(grid.getByText(name)).toBeVisible();
+  }
+  const scrollMetrics = () => grid.evaluate(element => {
+    const scroll = element.shadowRoot?.querySelector('.scroll');
+    return scroll
+      ? { scroller: scroll.clientHeight, rows: scroll.scrollHeight, body: document.body.scrollHeight }
+      : undefined;
   });
-  expect(heights.scroller).toBe(heights.rows);
-  expect(heights.body).toBeGreaterThan(80);
+  const heights = await scrollMetrics();
+  expect(heights).toBeDefined();
+  expect(heights?.scroller).toBe(heights?.rows);
+  expect(heights?.body).toBeGreaterThan(80);
 
   await page.evaluate(() => {
     window.postMessage({
@@ -266,5 +272,5 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
       params: { displayMode: 'inline', containerDimensions: { width: 590, height: 80 } },
     }, '*');
   });
-  await expect.poll(() => grid.evaluate(element => element.shadowRoot!.querySelector('.scroll')!.clientHeight)).toBe(48);
+  await expect.poll(async () => (await scrollMetrics())?.scroller).toBe(48);
 });
