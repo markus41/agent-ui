@@ -41,6 +41,7 @@ import { esc } from '../lib/html.mts';
 import { getCatalog, type CatalogEntry } from '../../packages/core/dist/index.js';
 import type { SplitShell } from '../../packages/core/dist/components/split-shell/split-shell.js';
 import { toTokenOverrides } from '../../packages/tokens/dist/index.js';
+import type { UserPreferences } from '../../packages/tokens/src/personalization.js';
 import { initThemeEditor } from './theme-editor.ts';
 import { bindReviewQueue } from '../../examples/first-component/review-queue.mjs';
 
@@ -1108,14 +1109,12 @@ function applyStageSettings(node, stage) {
   for (const [token, value] of Object.entries(stageTokenOverrides(settings))) stage.style.setProperty(token, value);
 }
 
-type StagePersonalization = Parameters<typeof toTokenOverrides>[0];
-
-function stageTokenOverrides(settings: Partial<Pick<StagePersonalization, 'accent'>> & {
-  density?: StagePersonalization['density'] | '';
+function stageTokenOverrides(settings: Pick<UserPreferences, 'accent'> & {
+  density?: UserPreferences['density'] | '';
   textScale?: string;
-  motion?: StagePersonalization['motion'];
+  motion?: UserPreferences['motion'];
 }) {
-  const prefs: StagePersonalization = {};
+  const prefs: UserPreferences = {};
   if (settings.accent) prefs.accent = settings.accent;
   if (settings.density) prefs.density = settings.density;
   if (settings.textScale && Number(settings.textScale) !== 1) prefs.textScale = Number(settings.textScale);

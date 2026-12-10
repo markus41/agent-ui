@@ -35,5 +35,7 @@ export function mountRecipeSnapshot(tree: RecipeNode, schemas: NodeSchemas): voi
     }
     content.replaceChildren(createNode(tree, result.data));
   }, { signal: connection.signal });
-  connection.signal.addEventListener('abort', () => content.remove(), { once: true });
+  connection.signal.addEventListener('abort', () => {
+    content.remove();
+  }, { once: true });
 }

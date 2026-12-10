@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Meter, MeterEntry } from './meter.js';
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  document.body.replaceChildren();
+});
 
 describe('Meter', () => {
   it('keeps the measured overage in the reading and bounds the track', async () => {
