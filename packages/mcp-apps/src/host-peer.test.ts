@@ -267,6 +267,49 @@ describe('McpAppHostPeer through SandboxRelay', () => {
     }
   });
 
+  it('reports the mode active when an interrupted display request replies', async () => {
+    const started = deferred<undefined>();
+    const transition = deferred<'fullscreen'>();
+    const requestDisplayMode = vi.fn(() => {
+      started.resolve(undefined);
+      return transition.promise;
+    });
+    const { host, view, relay, hostTraffic } = fixture({
+      hostContext: { availableDisplayModes: ['inline', 'fullscreen'] },
+      handlers: { requestDisplayMode },
+    });
+    try {
+      await view.connect();
+      await host.waitUntilInitialized();
+      const controller = new AbortController();
+      const expanding = expect(view.requestDisplayMode('fullscreen', { signal: controller.signal }))
+        .rejects.toMatchObject({ name: 'AbortError' });
+      await started.promise;
+      controller.abort();
+      await expanding;
+      expect(await view.requestDisplayMode('inline')).toBe('inline');
+      expect(requestDisplayMode).toHaveBeenCalledOnce();
+      hostTraffic.mockClear();
+
+      transition.resolve('fullscreen');
+      // This context update runs after the handler commits the mode and before the reply.
+      queueMicrotask(() => { host.updateHostContext({ displayMode: 'inline', theme: 'dark' }); });
+
+      await vi.waitFor(() => {
+        expect(hostTraffic).toHaveBeenNthCalledWith(1, expect.objectContaining({
+          method: 'ui/notifications/host-context-changed', params: { displayMode: 'inline', theme: 'dark' },
+        }));
+        expect(hostTraffic).toHaveBeenNthCalledWith(2, expect.objectContaining({ result: { mode: 'inline' } }));
+        expect(view.hostContext).toMatchObject({ displayMode: 'inline', theme: 'dark' });
+      }, { timeout: 1000 });
+    } finally {
+      transition.resolve('fullscreen');
+      host.destroy();
+      relay.destroy();
+      view.destroy();
+    }
+  });
+
   it('waits for teardown past the original initialization deadline', async () => {
     const { host, view, relay, hostTraffic, proxyAtView } = fixture({ requestTimeoutMs: 100 });
     vi.useFakeTimers();
