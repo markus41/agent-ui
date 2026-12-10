@@ -491,7 +491,7 @@
         },
         "./components/document-builder": {
           "declaration": "dist/components/document-builder/document-builder.d.ts",
-          "sha256": "5eaa41602c1738a55bff63b63ac89120cda09ad84a0fdf28e0ea5b84ec060f74",
+          "sha256": "74ef5d37fe4e4b30713b7547b349b05ebe9309b2be2bfdf74f1116270092394f",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/document-builder/document-builder.d.ts",
@@ -1300,7 +1300,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "7ec8905d5865c2475d9aa10fc8176c04e2a0e5fbbccb2110996fd6635bc4f3fc",
+          "sha256": "5ca27a4f4ed5f9bea1ef8b1d57c2c54e4088367ca030c928acc044ff7a46b9fd",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
