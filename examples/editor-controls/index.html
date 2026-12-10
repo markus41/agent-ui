@@ -11,7 +11,7 @@
   <main>
     <h1 class="visually-hidden">Document editor</h1>
     <aui-disclosure label="Try an example" state="ready">
-      <aui-button id="example" label="Open sample draft" variant="outline" state="ready"></aui-button>
+      <aui-button id="example" label="Open sample draft" variant="outline" size="lg" state="ready"></aui-button>
     </aui-disclosure>
     <section id="editor" class="editor" aria-label="Document editor">
       <header class="document-bar">
@@ -20,7 +20,7 @@
         <aui-button id="save" label="Save" tone="primary" size="lg" state="ready"></aui-button>
       </header>
       <div class="format-bar">
-        <aui-select id="style" label="Paragraph style" state="ready"></aui-select>
+        <aui-select id="style" label="Paragraph style" size="lg" state="ready"></aui-select>
         <aui-toolbar label="Formatting" state="ready">
           <aui-button id="bold" label="B" variant="outline" size="lg" state="ready"></aui-button>
           <aui-button id="italic" label="I" variant="outline" size="lg" state="ready"></aui-button>
@@ -29,7 +29,7 @@
         </aui-toolbar>
       </div>
       <div class="extra" id="extra" hidden>
-        <aui-button id="clear" label="Clear formatting" variant="outline" state="ready"></aui-button>
+        <aui-button id="clear" label="Clear formatting" variant="outline" size="lg" state="ready"></aui-button>
       </div>
       <label for="draft" class="visually-hidden">Document text</label>
       <textarea id="draft" placeholder="Start writing"></textarea>
@@ -37,7 +37,7 @@
     </section>
     <section id="drafts" class="editor drafts" aria-label="Drafts" hidden>
       <h2>Drafts</h2>
-      <aui-button id="resume" label="Untitled document" variant="outline" state="ready"></aui-button>
+      <aui-button id="resume" label="Untitled document" variant="outline" size="lg" state="ready"></aui-button>
     </section>
   </main>
 </body>

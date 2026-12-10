@@ -1992,6 +1992,33 @@
         "state-glyph"
       ]
     },
+    "Disclosure": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "open": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Toggled": {
+          "browserName": "aui-disclosure-toggled"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "content",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "trigger"
+      ]
+    },
     "DocumentBuilder": {
       "props": {
         "artifactContext": {
@@ -5220,6 +5247,27 @@
         "state-action",
         "state-glyph",
         "summary"
+      ]
+    },
+    "Toolbar": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "orientation": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
       ]
     },
     "Tooltip": {

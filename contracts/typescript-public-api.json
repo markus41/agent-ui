@@ -273,7 +273,7 @@
         },
         "./components/button": {
           "declaration": "dist/components/button/button.d.ts",
-          "sha256": "238bbbc2188055d94a9d774c877ec2a52964a746174a4e37c8d2fc4f77c7e30b",
+          "sha256": "bd6a88c214a3e61dad4953efdfe9e3ae4288f8de6d6dc31c85b0f491aa6ee810",
           "files": [
             "dist/components/button/button.d.ts",
             "dist/states.d.ts",
@@ -497,6 +497,15 @@
           "sha256": "4acc007ef0127643b0bb69842010aa59bfad54ed41ceb1fa4536bf4ac3b326a9",
           "files": [
             "dist/components/diff-view/diff-view.d.ts"
+          ]
+        },
+        "./components/disclosure": {
+          "declaration": "dist/components/disclosure/disclosure.d.ts",
+          "sha256": "8eda14e0de8e00d54a2fd6220583486e5b76c53c38639f9b149fd10b4289c66b",
+          "files": [
+            "dist/components/disclosure/disclosure.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
           ]
         },
         "./components/document-builder": {
@@ -1246,6 +1255,16 @@
             "dist/components/tool-call-card/tool-call-card.d.ts"
           ]
         },
+        "./components/toolbar": {
+          "declaration": "dist/components/toolbar/toolbar.d.ts",
+          "sha256": "89aaa84cc36c30fad9547e69a685aa4203053ccd75459a75c3e0521f4c1f7ef2",
+          "files": [
+            "dist/components/toolbar/toolbar.d.ts",
+            "dist/controllers/roving-tabindex-controller.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/tooltip": {
           "declaration": "dist/components/tooltip/tooltip.d.ts",
           "sha256": "805c920acc8d785186f4dba170d73f7a42359011d3131b4dd5339024a79791f3",
@@ -1339,7 +1358,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "04320e60c642bfb70642a839fd58c95805369a02e1c6cc047c4051a0f95e3324",
+          "sha256": "c3fdde878f03e4754e3a4cd004ce210aac41c2982f2ce8c7678ee70706f98242",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1389,6 +1408,7 @@
             "dist/components/destination-batch-picker/destination-batch-picker.d.ts",
             "dist/components/dialog/dialog.d.ts",
             "dist/components/diff-view/diff-view.d.ts",
+            "dist/components/disclosure/disclosure.d.ts",
             "dist/components/document-builder/document-builder.d.ts",
             "dist/components/document-builder/document-model.d.ts",
             "dist/components/drawer/drawer.d.ts",
@@ -1476,6 +1496,7 @@
             "dist/components/toast/toast.d.ts",
             "dist/components/toggle/toggle.d.ts",
             "dist/components/tool-call-card/tool-call-card.d.ts",
+            "dist/components/toolbar/toolbar.d.ts",
             "dist/components/tooltip/tooltip.d.ts",
             "dist/components/transcript-viewer/transcript-viewer.d.ts",
             "dist/components/transcript/transcript.d.ts",
@@ -1488,6 +1509,7 @@
             "dist/components/workbook-builder/workbook-model.d.ts",
             "dist/components/wrap/wrap.d.ts",
             "dist/controlled.d.ts",
+            "dist/controllers/roving-tabindex-controller.d.ts",
             "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
