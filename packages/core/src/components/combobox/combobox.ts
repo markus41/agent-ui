@@ -1,4 +1,4 @@
-import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
+import { css, html, noChange, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
@@ -38,6 +38,9 @@ export class Combobox extends SurfaceElement {
   @state() private accessor requestId = 0;
   @state() private accessor open = false;
   @state() private accessor activeValue: string | undefined;
+
+  private requestedQuery: string | undefined;
+  private composing = false;
 
   protected override get stateKind(): SurfaceState {
     return this.requireNonBlank(super.stateKind, this.label);
@@ -82,12 +85,22 @@ export class Combobox extends SurfaceElement {
     const input = event.currentTarget;
     if (!(input instanceof HTMLInputElement) || input.value === this.query) return;
     this.query = input.value;
+    this.requestedQuery = this.query;
     this.requestId += 1;
     this.activeValue = undefined;
     this.open = true;
     this.dispatchEvent(new CustomEvent(QUERY_EVENT, {
       bubbles: true, composed: true, detail: { query: this.query, requestId: this.requestId },
     }));
+  }
+
+  private startComposition(): void {
+    this.composing = true;
+  }
+
+  private finishComposition(event: CompositionEvent): void {
+    this.composing = false;
+    this.edit(event);
   }
 
   private choose(option: ComboboxOption): void {
@@ -110,7 +123,7 @@ export class Combobox extends SurfaceElement {
   }
 
   private onKey(event: KeyboardEvent): void {
-    if (!this.editable || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (!this.editable || this.composing || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp':
@@ -137,7 +150,7 @@ export class Combobox extends SurfaceElement {
     const locale = getLocaleContext(this);
     const result = this.currentResult;
     if (result?.kind === 'error') return formatMessage(locale, 'combobox.error', 'Search failed. Edit your search to try again.');
-    if (result?.kind === 'loading' || (!result && this.requestId > 0)) {
+    if (result?.kind === 'loading' || (!result && this.requestedQuery === this.query)) {
       return formatMessage(locale, 'combobox.loading', 'Searching…');
     }
     if (!result) return '';
@@ -157,9 +170,10 @@ export class Combobox extends SurfaceElement {
         maxlength=${COMBOBOX_QUERY_LIMIT} aria-autocomplete="list"
         aria-expanded=${String(expanded)} aria-controls="options"
         aria-activedescendant=${activeIndex === -1 ? nothing : `option-${activeIndex}`}
-        .value=${live(this.query)} ?disabled=${!this.editable}
+        .value=${this.composing ? noChange : live(this.query)} ?disabled=${!this.editable}
         @focus=${this.openResults} @click=${this.openResults} @blur=${this.closeResults}
-        @input=${this.edit} @compositionend=${this.edit} @keydown=${this.onKey}>
+        @input=${this.edit} @compositionstart=${this.startComposition}
+        @compositionend=${this.finishComposition} @keydown=${this.onKey}>
       <ul id="options" part="list" role="listbox" aria-label=${this.label} ?hidden=${!expanded}>
         ${options.map((option, index) => this.renderOption(option, index, activeIndex === index))}
       </ul>

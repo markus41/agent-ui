@@ -1,9 +1,12 @@
 :host {
+  box-sizing: border-box;
+  isolation: isolate;
   display: block;
   min-inline-size: 0;
   color: var(--aui-text, #f7f9fc);
   font-family: var(--aui-font-sans, system-ui);
   font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
 }
 
 [part="label"] {
@@ -13,6 +16,7 @@
 }
 
 [part="input"] {
+  appearance: none;
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
@@ -20,7 +24,7 @@
   padding-inline: var(--aui-space-3, 12px);
   color: inherit;
   font: inherit;
-  background: var(--aui-surface-raised, #0b1521);
+  background: var(--aui-surface-sunken, #03070d);
   border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
   border-radius: var(--aui-radius-md, 10px);
 }

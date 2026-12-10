@@ -94,6 +94,27 @@ describe('Combobox', () => {
     }
   });
 
+  it('preserves an IME draft through an asynchronous update and emits once on commit', async () => {
+    const { picker, input } = await mount();
+    const requests: unknown[] = [];
+    picker.addEventListener('aui-combobox-query-changed', (event) => {
+      if (event instanceof CustomEvent) requests.push(event.detail);
+    });
+    input.focus();
+    input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    input.value = '設';
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+    picker.result = { kind: 'loading', query: 'design', requestId: 0 };
+    await picker.updateComplete;
+    expect(input.value).toBe('設');
+    expect(requests).toEqual([]);
+    input.value = '設計';
+    input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '設計' }));
+    type(input, '設計');
+    await picker.updateComplete;
+    expect(requests).toEqual([{ query: '設計', requestId: 1 }]);
+  });
+
   it('refuses duplicate option keys in the catalog schema', () => {
     const invalid = { label: 'Project', result: { kind: 'ready', requestId: 0, query: '', options: [options[0], options[0]] }, state: 'ready' };
     expect(ComboboxEntry.props.safeParse(invalid).success).toBe(false);
