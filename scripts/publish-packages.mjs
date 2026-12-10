@@ -1,5 +1,6 @@
+import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
+import { Effect, FileSystem } from 'effect';
 import { createHash } from 'node:crypto';
-import { readFile, realpath } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { PACKAGES, PACKAGE_VERSION, REPO_ROOT, tarballName } from './package-config.mts';
 import { spawnCliSync } from './run-cli.mts';
@@ -7,13 +8,13 @@ import { spawnCliSync } from './run-cli.mts';
 const registry = 'https://registry.npmjs.org';
 const artifactDir = resolve(REPO_ROOT, 'artifacts', 'packages');
 
-async function resolveTarball(name) {
+const resolveTarball = Effect.fnUntraced(function* (fs, name) {
   const path = resolve(artifactDir, tarballName(name));
-  if (dirname(path) !== artifactDir || await realpath(path) !== path) {
+  if (dirname(path) !== artifactDir || (yield* fs.realPath(path)) !== path) {
     throw new Error(`Tarball escapes the artifacts directory for ${name}.`);
   }
   return path;
-}
+});
 
 async function readPublishedIntegrity(name) {
   const response = await fetch(`${registry}/${encodeURIComponent(name)}`, {
@@ -39,27 +40,33 @@ async function readPublishedIntegrity(name) {
   return integrity;
 }
 
-async function inspectPackage({ name }) {
+const inspectPackage = Effect.fnUntraced(function* ({ name }) {
+  const fs = yield* FileSystem.FileSystem;
   const spec = `${name}@${PACKAGE_VERSION}`;
-  const path = await resolveTarball(name);
-  const integrity = 'sha512-' + createHash('sha512').update(await readFile(path)).digest('base64');
-  const publishedIntegrity = await readPublishedIntegrity(name);
+  const path = yield* resolveTarball(fs, name);
+  const bytes = yield* fs.readFile(path);
+  const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64');
+  const publishedIntegrity = yield* Effect.promise(() => readPublishedIntegrity(name));
   if (publishedIntegrity && publishedIntegrity !== integrity) {
     throw new Error(`${spec} already exists with different bytes. Prepare a new version.`);
   }
   return { spec, path, published: publishedIntegrity === integrity };
-}
+});
 
-// Check every tarball before the first registry write. PACKAGES is in dependency order.
-const packages = await Promise.all(PACKAGES.map(inspectPackage));
-for (const { spec, path, published } of packages) {
-  if (published) {
-    process.stdout.write(`Already published ${spec} with matching integrity.\n`);
-    continue;
+const publishPackages = Effect.gen(function* () {
+  // Check every tarball before the first registry write. PACKAGES is in dependency order.
+  const packages = yield* Effect.forEach(PACKAGES, inspectPackage, { concurrency: 'unbounded' });
+  for (const { spec, path, published } of packages) {
+    if (published) {
+      process.stdout.write(`Already published ${spec} with matching integrity.\n`);
+      continue;
+    }
+    const result = spawnCliSync('npm', [
+      'publish', path, '--registry', registry, '--access', 'public', '--provenance', '--ignore-scripts',
+    ], { cwd: REPO_ROOT, stdio: 'inherit' });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error(`npm publish failed for ${spec}.`);
   }
-  const result = spawnCliSync('npm', [
-    'publish', path, '--registry', registry, '--access', 'public', '--provenance', '--ignore-scripts',
-  ], { cwd: REPO_ROOT, stdio: 'inherit' });
-  if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`npm publish failed for ${spec}.`);
-}
+});
+
+await Effect.runPromise(publishPackages.pipe(Effect.provide(NodeFileSystem.layer)));

@@ -1,34 +1,36 @@
+import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
+import { Effect, FileSystem } from 'effect';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { PACKAGES, PACKAGE_VERSION, tarballName } from './package-config.mts';
+import { PACKAGES, PACKAGE_VERSION, REPO_ROOT, tarballName } from './package-config.mts';
 
 const tarballs = PACKAGES.map(({ name }) => tarballName(name));
 const integrity = (bytes) => 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 const existing = (bytes) => ({ versions: { [PACKAGE_VERSION]: { dist: { integrity: integrity(bytes) } } } });
 const fresh = { versions: {} };
 
-async function runPublisher(t, { lastResponse = fresh, status = 200, symlinkTarball = false } = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'agent-ui-publish-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
+const publisherFixture = Effect.fnUntraced(function* ({ lastResponse = fresh, status = 200, symlinkTarball = false } = {}) {
+  const fs = yield* FileSystem.FileSystem;
+  const temp = yield* fs.makeTempDirectoryScoped({ prefix: 'agent-ui-publish-' });
+  const root = yield* fs.realPath(temp);
   const scripts = join(root, 'scripts');
   const artifacts = join(root, 'artifacts', 'packages');
-  await mkdir(scripts);
-  await mkdir(artifacts, { recursive: true });
+  yield* fs.makeDirectory(scripts);
+  yield* fs.makeDirectory(artifacts, { recursive: true });
+  yield* fs.symlink(join(REPO_ROOT, 'node_modules'), join(root, 'node_modules'));
   for (const file of ['publish-packages.mjs', 'package-config.mts', 'run-cli.mts']) {
-    await cp(new URL(file, import.meta.url), join(scripts, file));
+    yield* fs.copyFile(join(REPO_ROOT, 'scripts', file), join(scripts, file));
   }
-  for (const file of tarballs) await writeFile(join(artifacts, file), file);
+  for (const file of tarballs) yield* fs.writeFileString(join(artifacts, file), file);
   if (symlinkTarball) {
     const last = tarballs.at(-1);
     const outside = join(root, last);
-    await writeFile(outside, last);
-    await rm(join(artifacts, last));
-    await symlink(outside, join(artifacts, last));
+    yield* fs.writeFileString(outside, last);
+    yield* fs.remove(join(artifacts, last));
+    yield* fs.symlink(outside, join(artifacts, last));
   }
 
   const responses = PACKAGES.map((pkg, index) => [pkg.name, { body: index === 0 ? existing(tarballs[0]) : fresh, status: 200 }]);
@@ -39,8 +41,9 @@ async function runPublisher(t, { lastResponse = fresh, status = 200, symlinkTarb
     const responses = new Map(${JSON.stringify(responses)});
     const require = createRequire(process.cwd() + '/package.json');
     require('node:child_process').spawnSync = (_command, args) => {
-      if (args[0] !== 'publish') throw Error('Unexpected CLI call');
-      process.stdout.write('publish ' + basename(args[1]) + '\\n');
+      const [cli, action, tarball] = args;
+      if (basename(cli) !== 'npm-cli.js' || action !== 'publish') throw Error('Unexpected CLI call');
+      process.stdout.write('publish ' + basename(tarball) + '\\n');
       return { status: 0 };
     };
     syncBuiltinESMExports();
@@ -50,16 +53,20 @@ async function runPublisher(t, { lastResponse = fresh, status = 200, symlinkTarb
     };
   `;
   const preloadPath = join(root, 'preload.mjs');
-  await writeFile(preloadPath, preload);
+  yield* fs.writeFileString(preloadPath, preload);
   const result = spawnSync(process.execPath, ['--import', preloadPath, join(scripts, 'publish-packages.mjs')], {
     cwd: root, encoding: 'utf8', timeout: 5_000,
   });
   if (result.error) throw result.error;
   return { ...result, published: result.stdout.split('\n').filter(line => line.startsWith('publish ')) };
-}
+});
 
-test('a retry skips matching bytes and publishes dependencies first', async (t) => {
-  const result = await runPublisher(t);
+const runPublisher = (options) => Effect.runPromise(
+  publisherFixture(options).pipe(Effect.scoped, Effect.provide(NodeFileSystem.layer)),
+);
+
+test('a retry skips matching bytes and publishes dependencies first', async () => {
+  const result = await runPublisher();
   assert.equal(result.status, 0, result.stderr);
   const expected = ['mcp-apps', 'core', 'ag-ui', 'a2ui'].map(
     suffix => 'publish ' + tarballName('@ahling_dev/agent-ui-' + suffix),
@@ -75,8 +82,8 @@ for (const [name, options, expected] of [
   ['a malformed published entry', { lastResponse: { versions: { [PACKAGE_VERSION]: { dist: {} } } } }, /Invalid integrity from npm/],
   ['a tarball symlink outside the artifacts directory', { symlinkTarball: true }, /Tarball escapes the artifacts directory/],
 ]) {
-  test(`preflight rejects ${name} before any publish`, async (t) => {
-    const result = await runPublisher(t, options);
+  test(`preflight rejects ${name} before any publish`, async () => {
+    const result = await runPublisher(options);
     assert.equal(result.status, 1, result.stdout);
     assert.match(result.stderr, expected);
     assert.deepEqual(result.published, []);
