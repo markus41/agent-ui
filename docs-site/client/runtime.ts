@@ -1105,18 +1105,20 @@ function applyStageSettings(node, stage) {
   for (const name of styles) {
     if (name.startsWith('--aui-')) stage.style.removeProperty(name);
   }
+  for (const [token, value] of Object.entries(stageTokenOverrides(settings))) stage.style.setProperty(token, value);
+}
+
+function stageTokenOverrides(settings: Partial<typeof STAGE_DEFAULTS>) {
   const prefs: Parameters<typeof toTokenOverrides>[0] = {};
   if (settings.accent) prefs.accent = settings.accent;
   if (settings.density) prefs.density = settings.density;
   if (settings.textScale && Number(settings.textScale) !== 1) prefs.textScale = Number(settings.textScale);
   if (settings.motion && settings.motion !== 'full') prefs.motion = settings.motion;
-  let overrides = {};
   try {
-    overrides = toTokenOverrides(prefs);
+    return toTokenOverrides(prefs);
   } catch {
-    overrides = {};
+    return {};
   }
-  for (const [token, value] of Object.entries(overrides)) stage.style.setProperty(token, value);
 }
 
 /**
