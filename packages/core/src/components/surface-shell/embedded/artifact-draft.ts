@@ -55,7 +55,12 @@ function createDraftToolbar() {
   label.textContent = 'Motion';
   const motion = document.createElement('select');
   motion.setAttribute('aria-labelledby', label.id);
-  motion.append(new Option('System', 'full'), new Option('Reduced', 'reduced'), new Option('Off', 'none'));
+  for (const [value, caption] of [['full', 'System'], ['reduced', 'Reduced'], ['none', 'Off']] as const) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = caption;
+    motion.append(option);
+  }
   motionLabel.append(label, motion);
 
   const discard = document.createElement('aui-button');

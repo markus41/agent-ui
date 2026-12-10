@@ -1,26 +1,13 @@
-import { Effect, FileSystem, Schema } from 'effect';
+import { Effect, FileSystem } from 'effect';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
 import * as NodeRuntime from '@effect/platform-node-shared/NodeRuntime';
 import { join } from 'node:path';
 import { PACKAGES, REPO_ROOT } from './package-config.mts';
 import { spawnCliSync } from './run-cli.mts';
-import { PACK_PIN_FILE, readSourceState, writtenPackPin, type SourceState } from './pack-pin.mts';
+import { PACK_PIN_FILE, readNpmPackRow, readSourceState, writtenPackPin } from './pack-pin.mts';
 
 const dryRun = process.argv.includes('--dry-run');
 const artifactDir = join(REPO_ROOT, 'artifacts', 'packages');
-const PackResult = Schema.StructWithRest(Schema.Struct({
-  name: Schema.String,
-  version: Schema.String,
-  entryCount: Schema.Number,
-  size: Schema.Number,
-}), [Schema.Record(Schema.String, Schema.Unknown)]);
-const readPackResults = Schema.decodeUnknownSync(Schema.Array(PackResult));
-const readPackedTarball = Schema.decodeUnknownSync(Schema.Struct({
-  name: Schema.String,
-  version: Schema.String,
-  filename: Schema.String,
-}));
-const PIN_REPOSITORY = 'https://github.com/markus41/agent-ui';
 
 function pack(pkg: (typeof PACKAGES)[number]) {
   return Effect.try(() => {
@@ -37,16 +24,13 @@ function pack(pkg: (typeof PACKAGES)[number]) {
     }
 
     // Preserve npm's original property order in the generated manifest.
-    const payload: unknown = JSON.parse(result.stdout);
-    const [packed] = readPackResults(payload);
-    if (!packed || packed.name !== pkg.name) {
-      throw new Error(`npm pack returned the wrong package for ${pkg.name}`);
-    }
+    const resultRow = readNpmPackRow(JSON.parse(result.stdout), pkg.name);
+    const { packed } = resultRow;
     process.stdout.write(
       `${dryRun ? 'DRY-RUN' : 'PACKED'} ${packed.name}@${packed.version}: ` +
       `${packed.entryCount} files, ${packed.size} bytes\n`,
     );
-    return Array.isArray(payload) ? payload[0] : packed;
+    return resultRow;
   });
 }
 
@@ -78,20 +62,12 @@ const program = Effect.gen(function* () {
   }
 
   const source = { commit: before.commit, dirty: before.dirty || after.dirty };
-  yield* fs.writeFileString(join(artifactDir, 'pack-manifest.json'), `${JSON.stringify(results, null, 2)}\n`);
-  yield* writePin(fs, results, source);
+  const pin = yield* writtenPackPin(artifactDir, results.map(result => result.packed), source);
+  const manifest = results.map(result => result.manifestEntry);
+  yield* fs.writeFileString(join(artifactDir, 'pack-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  yield* fs.writeFileString(join(artifactDir, PACK_PIN_FILE), `${JSON.stringify(pin, null, 2)}\n`);
+  process.stdout.write(`PINNED ${source.commit}${source.dirty ? ' (DIRTY: checkout has uncommitted changes)' : ''} -> ${PACK_PIN_FILE}\n`);
+  for (const entry of pin.packages) process.stdout.write(`  ${entry.filename} sha256 ${entry.sha256}\n`);
 });
-
-// The pin is what a consumer vendors against: the source commit and each
-// tarball's sha256, hashed from the bytes on disk rather than npm's report.
-function writePin(fs: FileSystem.FileSystem, results: readonly unknown[], source: SourceState) {
-  return Effect.gen(function* () {
-    const packed = results.map(result => readPackedTarball(result));
-    const pin = yield* writtenPackPin(fs, artifactDir, packed, source, PIN_REPOSITORY);
-    yield* fs.writeFileString(join(artifactDir, PACK_PIN_FILE), `${JSON.stringify(pin, null, 2)}\n`);
-    process.stdout.write(`PINNED ${source.commit}${source.dirty ? ' (DIRTY: checkout has uncommitted changes)' : ''} -> ${PACK_PIN_FILE}\n`);
-    for (const entry of pin.packages) process.stdout.write(`  ${entry.filename} sha256 ${entry.sha256}\n`);
-  });
-}
 
 NodeRuntime.runMain(program.pipe(Effect.provide(NodeFileSystem.layer)));
