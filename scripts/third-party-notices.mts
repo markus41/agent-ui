@@ -16,12 +16,27 @@ type Entry = { name: string; versions: string[]; paths: string[]; license: strin
 const ROOT = join(import.meta.dirname, '..');
 const OUTPUT = join(ROOT, 'THIRD-PARTY-NOTICES.md');
 
+function licenseEntries(args: string[]): Entry[] {
+  const json = execFileSync('pnpm', ['licenses', 'list', ...args, '--json'], { cwd: ROOT, encoding: 'utf8' });
+  return Object.values(JSON.parse(json) as Record<string, Entry[]>).flat();
+}
+
+// Peers (effect) are host-owned, so --prod omits them, yet the docs site and
+// showcase bundles still ship their code and must carry their notices.
+function publishedPeerNames(): Set<string> {
+  const dirs = readdirSync(join(ROOT, 'packages'));
+  return new Set(dirs.flatMap((dir) => {
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'packages', dir, 'package.json'), 'utf8'));
+    return Object.keys(manifest.peerDependencies ?? {});
+  }));
+}
+
 function productionDependencies(): Entry[] {
-  const json = execFileSync('pnpm', ['licenses', 'list', '--prod', '--json'], { cwd: ROOT, encoding: 'utf8' });
-  const byLicense = JSON.parse(json) as Record<string, Entry[]>;
-  return Object.values(byLicense)
-    .flat()
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const production = licenseEntries(['--prod']);
+  const peers = publishedPeerNames();
+  const seen = new Set(production.map((entry) => entry.name));
+  const bundledPeers = licenseEntries([]).filter((entry) => peers.has(entry.name) && !seen.has(entry.name));
+  return [...production, ...bundledPeers].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function licenseText(entry: Entry): string {

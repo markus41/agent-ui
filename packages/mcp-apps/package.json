@@ -60,7 +60,11 @@
     "url": "git+https://github.com/markus41/agent-ui.git",
     "directory": "packages/mcp-apps"
   },
-  "dependencies": {
-    "effect": "4.1.7"
+  "dependencies": {},
+  "peerDependencies": {
+    "effect": "^4.1.7"
+  },
+  "devDependencies": {
+    "effect": "4.2.0"
   }
 }
