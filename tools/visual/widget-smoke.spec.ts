@@ -223,3 +223,48 @@ async function exerciseRecipeApp(page: Page) {
   await deliver(valid);
   await expect(meter).toBeVisible();
 }
+
+test('a content-sized DataGrid reports its rows beyond the initial viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 590, height: 80 });
+  await page.goto(await withHostCsp('data-grid.html'));
+  await page.waitForFunction(() => customElements.get('aui-data-grid') !== undefined);
+
+  await page.evaluate(() => {
+    window.postMessage({
+      jsonrpc: '2.0',
+      method: 'ui/notifications/host-context-changed',
+      params: { displayMode: 'inline', containerDimensions: { width: 590, maxHeight: 2000 } },
+    }, '*');
+    window.postMessage({
+      jsonrpc: '2.0',
+      method: 'ui/notifications/tool-result',
+      params: {
+        content: [],
+        structuredContent: {
+          state: 'ready',
+          label: 'Review queue',
+          columns: [{ key: 'name', label: 'Document' }],
+          rows: [{ name: 'Field guide' }, { name: 'Retention plan' }, { name: 'Release notes' }],
+        },
+      },
+    }, '*');
+  });
+
+  const grid = page.locator('aui-data-grid');
+  await expect(grid.getByText('Release notes')).toBeVisible();
+  const heights = await grid.evaluate(element => {
+    const scroll = element.shadowRoot!.querySelector('.scroll')!;
+    return { scroller: scroll.clientHeight, rows: scroll.scrollHeight, body: document.body.scrollHeight };
+  });
+  expect(heights.scroller).toBe(heights.rows);
+  expect(heights.body).toBeGreaterThan(80);
+
+  await page.evaluate(() => {
+    window.postMessage({
+      jsonrpc: '2.0',
+      method: 'ui/notifications/host-context-changed',
+      params: { displayMode: 'inline', containerDimensions: { width: 590, height: 80 } },
+    }, '*');
+  });
+  await expect.poll(() => grid.evaluate(element => element.shadowRoot!.querySelector('.scroll')!.clientHeight)).toBe(48);
+});
