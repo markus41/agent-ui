@@ -57,6 +57,12 @@ export type McpAppHostHandlers = {
   readonly sizeChanged?: (size: { readonly width?: number; readonly height?: number }) => void;
 };
 
+export type McpAppHostPeerCapability = McpAppCapability | 'read-host-resource' | 'send-host-message';
+
+export type McpAppHostPeerAuditRecord = Omit<McpAppAuditRecord, 'capability'> & {
+  readonly capability: McpAppHostPeerCapability;
+};
+
 export type McpAppHostPeerOptions = {
   /** The WindowProxy for the sandbox proxy iframe. Also authenticates the sender. */
   readonly target: PostMessageTarget;
@@ -68,9 +74,9 @@ export type McpAppHostPeerOptions = {
   readonly hostContext?: HostContext;
   /** The policy already applied by the host and relay. */
   readonly sandbox?: HostCapabilities['sandbox'];
-  readonly grantedCapabilities?: readonly McpAppCapability[];
+  readonly grantedCapabilities?: readonly McpAppHostPeerCapability[];
   readonly handlers?: McpAppHostHandlers;
-  readonly onAudit?: (record: McpAppAuditRecord) => void;
+  readonly onAudit?: (record: McpAppHostPeerAuditRecord) => void;
   readonly protocolLimits?: ProtocolLimits;
   /** Bounds the initialization wait and the teardown acknowledgement. Defaults to 15 seconds. */
   readonly requestTimeoutMs?: number;

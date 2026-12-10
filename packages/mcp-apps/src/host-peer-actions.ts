@@ -1,10 +1,5 @@
-import {
-  createAuditRecord,
-  DEFAULT_GRANTED_CAPABILITIES,
-  partitionCapabilities,
-  type McpAppCapability,
-} from './host.js';
-import type { McpAppHostPeerOptions } from './host-peer.js';
+import { DEFAULT_GRANTED_CAPABILITIES } from './host.js';
+import type { McpAppHostPeerCapability, McpAppHostPeerOptions } from './host-peer.js';
 import {
   cloneJsonObject,
   isJsonObject,
@@ -27,7 +22,7 @@ const METHODS = {
   'resources/read': 'read-host-resource',
   'ui/open-link': 'open-external-link',
   'ui/message': 'send-host-message',
-} as const satisfies Record<string, McpAppCapability>;
+} as const satisfies Record<string, McpAppHostPeerCapability>;
 
 type Action = keyof typeof METHODS;
 type ActionState = { readonly [K in Action]: boolean };
@@ -82,10 +77,7 @@ export function createHostPeerActions(options: McpAppHostPeerOptions) {
   const modalities = parseHostCapabilities(cloneJsonObject({
     message: message?.modalities ?? { text: {} },
   }, limits))?.message;
-  const { granted } = partitionCapabilities(
-    Object.values(METHODS),
-    options.grantedCapabilities ?? DEFAULT_GRANTED_CAPABILITIES,
-  );
+  const granted: readonly McpAppHostPeerCapability[] = options.grantedCapabilities ?? DEFAULT_GRANTED_CAPABILITIES;
   const allowed: ActionState = {
     'tools/call': Boolean(callTool) && granted.includes(METHODS['tools/call']),
     'resources/read': Boolean(readResource) && granted.includes(METHODS['resources/read']),
@@ -104,7 +96,7 @@ export function createHostPeerActions(options: McpAppHostPeerOptions) {
     const { method, params = {} } = request;
     if (!isAction(method)) throw new RpcError(METHOD_NOT_FOUND, 'Host method unavailable.');
     const audit = (outcome: 'blocked' | 'used') => {
-      options.onAudit?.(createAuditRecord({
+      options.onAudit?.(Object.freeze({
         resourceUri: options.resourceUri,
         capability: METHODS[method],
         outcome,

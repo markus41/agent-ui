@@ -34,6 +34,8 @@ peer before sending the resource so it can receive the view's
 import { McpAppHostPeer } from '@ahling_dev/agent-ui-mcp-apps';
 import { createSandboxResourceReadyNotification, parseSandboxProxyReady } from '@ahling_dev/agent-ui-mcp-apps/sandbox';
 
+const permissions = (descriptor._meta?.ui ?? content._meta?.ui)?.permissions;
+
 function waitForProxy() {
 	return new Promise<Window>((resolve) => {
 		function onProxyReady(event: MessageEvent) {
@@ -75,7 +77,11 @@ async function startPeer() {
 	});
 
 	try {
-		target.postMessage(createSandboxResourceReadyNotification({ html: plan.document }), proxyOrigin);
+		target.postMessage(createSandboxResourceReadyNotification({
+			html: plan.document,
+			...(permissions === undefined ? {} : { permissions }),
+			sandbox: plan.sandbox,
+		}), proxyOrigin);
 		await peer.waitUntilInitialized();
 		peer.sendToolInput({ arguments: toolArguments });
 		peer.sendToolResult(toolResult);
@@ -95,7 +101,7 @@ tool input once before the tool result. If tool execution is cancelled, call
 `sendToolCancelled(reason)`.
 
 The peer advertises and handles a privileged action when you supply both
-the grant and the handler.
+the grant and the handler. Pass grants as `McpAppHostPeerCapability` values.
 
 | Method | Grant | Handler |
 |---|---|---|
@@ -115,6 +121,8 @@ The peer aborts active handler signals, then detaches after the view replies
 or the request times out. For immediate cleanup, use `destroy()`. For an
 Effect scope, use `mountMcpAppHostPeer` from `./effect-host`.
 
+`plan.document` carries the CSP. The notification carries the resource's
+permissions and the sandbox attribute so the proxy can apply them to the iframe.
 `createSandboxResourceReadyNotification` applies the same validation as
 `createUiResource`: a bounded HTML5 document, the CSP validator, the
 permissions validator, and a recognized-token check on an overriding

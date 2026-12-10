@@ -8,7 +8,7 @@ import {
   ProtocolError,
   SandboxRelay,
   getToolUiResourceUri,
-  type McpAppAuditRecord,
+  type McpAppHostPeerAuditRecord,
   type McpAppHostPeerOptions,
   type MessageEventLike,
   type PostMessageTarget,
@@ -170,7 +170,7 @@ describe('McpAppHostPeer through SandboxRelay', () => {
   it('enforces source, origin, message limits, and grants against raw requests', async () => {
     const callTool = vi.fn(() => result);
     const openLink = vi.fn(() => ({}));
-    const records: McpAppAuditRecord[] = [];
+    const records: McpAppHostPeerAuditRecord[] = [];
     const { host, view, relay, hostTraffic, hostInbox, proxyAtHost, proxyAtView } = fixture({
       grantedCapabilities: ['invoke-host-tool'],
       protocolLimits: { ...DEFAULT_PROTOCOL_LIMITS, maxStringLength: 200 },
