@@ -2,7 +2,9 @@
   display: block;
   min-inline-size: 0;
   color: var(--aui-text, #f7f9fc);
-  font: var(--aui-fs-body, 16px) / var(--aui-leading-normal, 1.5) var(--aui-font-sans, system-ui);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
 }
 
 summary {
