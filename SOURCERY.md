@@ -8,10 +8,12 @@ rules quoted here.
 
 - Keep catalog changes additive within a catalog ID. Removing or renaming a
   component, prop, slot, event or enum value without a new catalog ID breaks
-  existing payloads. See [the API contract](docs/contributing/api-contract.md).
+  existing payloads. See
+  [the additive compatibility rule](docs/components/catalog.md#the-additive-compatibility-rule).
 - A change to `contracts/typescript-public-api.json` must come with a matching,
   deliberate public API change. Flag a refreshed fingerprint that only
   makes a failing check pass, especially when an export path or type was removed.
+  See [the API contract](docs/contributing/api-contract.md).
 - Lit decorated fields use standard decorators and need `accessor`, for example
   `@property({ type: String }) accessor label = '';`. A plain decorated field
   throws at runtime. See [authoring](docs/components/authoring.md).
