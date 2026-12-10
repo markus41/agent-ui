@@ -1,4 +1,6 @@
 import type { RecipeRecord, RecipeVariant, RecipeA2ui } from './recipes-document.js';
+import { surfaceContextSchema, type SurfaceContext } from '../recipes/placement.js';
+import { selectFittingRecipe, SURFACE_CONTEXT_INPUT } from './recipe-fit.js';
 import { flattenRecipeMarkup, parseRecipeMarkup } from '../recipes/markup.js';
 import { importSpecifier } from './catalog-document.js';
 import { THEMING_HANDLERS, THEMING_TOOLS } from './theming.js';
@@ -41,8 +43,9 @@ export const RECIPE_TOOLS: readonly ToolDefinition[] = [
         intent: { type: 'string', minLength: 1, maxLength: 2000, description: 'The job this UI must help a person complete.' },
         mode: { type: 'string', enum: [...RENDER_MODES], description: 'Choose the format the consuming host supports.' },
         name: { type: 'string', description: 'An explicit recipe choice, when already known or resolving an ambiguous intent.' },
-        variant: { type: 'string', description: 'An authored variant, defaulting to the preview.' },
+        variant: { type: 'string', description: 'An authored variant. Omit to select by context, or use the preview when no context is given.' },
         surfaceId: { type: 'string', minLength: 1, maxLength: 128, description: 'A host-owned A2UI instance id, unique within its runtime.' },
+        context: SURFACE_CONTEXT_INPUT,
         preferences: { ...THEMING_TOOLS[0]!.inputSchema, description: 'Visual preferences, applied independently of the UI data.' },
       },
       required: ['intent', 'mode'],
@@ -224,6 +227,15 @@ function scoreRecipe(
   return { score, why: why || 'no field matched the stated intent' };
 }
 
+function rankRecipes(recipes: readonly RecipeRecord[], intent: string) {
+  const tokens = tokenize(intent);
+  if (tokens.length === 0) return [];
+  return recipes.map((recipe) => ({
+    name: recipe.name, title: recipe.title, summary: recipe.summary, ...scoreRecipe(recipe, tokens),
+  })).filter((hit) => hit.score > 0)
+    .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name));
+}
+
 function searchRecipes(source: CatalogSource, args: JsonObject): ToolOutcome {
   const recipes = requireRecipes(source);
   if (isOutcome(recipes)) return recipes;
@@ -234,18 +246,7 @@ function searchRecipes(source: CatalogSource, args: JsonObject): ToolOutcome {
     return { ok: false, invalidParams: true, message: '"limit" must be an integer.' };
   }
   const limit = Math.min(Math.max(typeof rawLimit === 'number' ? rawLimit : 5, 1), 25);
-  const intentTokens = tokenize(intent);
-  const hits =
-    intentTokens.length === 0
-      ? []
-      : recipes
-          .map((recipe) => {
-            const { score, why } = scoreRecipe(recipe, intentTokens);
-            return { name: recipe.name, title: recipe.title, summary: recipe.summary, score, why };
-          })
-          .filter((hit) => hit.score > 0)
-          .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name))
-          .slice(0, limit);
+  const hits = rankRecipes(recipes, intent).slice(0, limit);
   return {
     ok: true,
     payload: {
@@ -379,27 +380,83 @@ function prepareSurface(source: CatalogSource, args: JsonObject): ToolOutcome {
     ? THEMING_HANDLERS['theme_overrides']!(source, preferences)
     : { ok: true as const, payload: { overrides: {}, css: '', selector: ':root' } };
   if (!themed.ok) return themed;
-  const searched = searchRecipes(source, { intent, limit: 5 });
-  if (!searched.ok) return searched;
-  const candidates = searched.payload['hits'] as readonly { name: string; score: number; why: string }[];
-  const metadata = { intent, catalogId: source.catalog.catalogId, packageVersion: source.catalog.packageVersion };
-  if (!name && (!candidates[0] || candidates[0].score === candidates[1]?.score)) {
-    return { ok: true, payload: {
-      ...metadata, status: 'needs-selection', candidates,
-      nextStep: 'Read candidates with get_recipe, or use list_recipes/search_components when none match. Call prepare_surface again with an explicit name after checking whenToUse.',
-    } };
+  const context = surfaceContextSchema.optional().safeParse(args['context']);
+  if (!context.success) {
+    return { ok: false, invalidParams: true, message: 'Pass a supported context placement and, if known, a positive widthPx.' };
   }
-  const chosenName = name ?? candidates[0]!.name;
-  const rendered = renderRecipe(source, { ...args, name: chosenName, mode });
+  const metadata = { intent, catalogId: source.catalog.catalogId, packageVersion: source.catalog.packageVersion };
+  const recipes = requireRecipes(source);
+  if (isOutcome(recipes)) return recipes;
+  const variant = readString(args, 'variant');
+  if (args['variant'] !== undefined && !variant) {
+    return { ok: false, invalidParams: true, message: '"variant" must be a non-empty string.' };
+  }
+  const selection = chooseRecipe(recipes, intent, name, variant, context.data, mode);
+  if (isOutcome(selection)) {
+    return selection.ok ? { ok: true, payload: { ...metadata, ...selection.payload } } : selection;
+  }
+  const rendered = renderRecipe(source, { ...args, name: selection.name, variant: selection.variant, mode });
   if (!rendered.ok) return rendered;
-  const recipe = source.recipes!.recipes.find((entry) => entry.name === chosenName)!;
-  const variant = recipe.variants.find((entry) => entry.name === rendered.payload['variant'])!;
-  return preparedSurface({ source, mode, name, recipe, variant, candidates, preferences, metadata, usage: rendered.payload, theme: themed.payload });
+  const recipe = findRecipe(recipes, selection.name)!;
+  const usedVariant = recipe.variants.find((entry) => entry.name === rendered.payload['variant'])!;
+  return preparedSurface({ source, mode, recipe, variant: usedVariant, selection, preferences, metadata, usage: rendered.payload, theme: themed.payload });
 }
 
-function preparedSurface({ source, mode, name, recipe, variant, candidates, preferences, metadata, usage, theme }: {
-  source: CatalogSource; mode: string; name: string | undefined;
-  recipe: RecipeRecord; variant: RecipeVariant; candidates: readonly { name: string; score: number; why: string }[];
+type RecipeSelection = {
+  readonly name: string;
+  readonly variant: string | undefined;
+  readonly strategy: 'explicit' | 'lexical-intent' | 'placement-and-intent';
+  readonly why: string;
+  readonly candidates: readonly { readonly name: string; readonly score: number; readonly why: string }[];
+};
+
+function chooseRecipe(
+  recipes: readonly RecipeRecord[],
+  intent: string,
+  name: string | undefined,
+  variant: string | undefined,
+  context: SurfaceContext | undefined,
+  mode: string,
+): RecipeSelection | ToolOutcome {
+  const ranked = rankRecipes(recipes, intent);
+  if (context) return chooseFittingRecipe({ recipes, ranked, name, variant, context, mode });
+  const candidates = ranked.slice(0, 5);
+  if (name) return { name, variant, candidates, strategy: 'explicit', why: 'Caller selected this recipe.' };
+  const [first, second] = candidates;
+  if (first && first.score !== second?.score) {
+    return { name: first.name, variant, candidates, strategy: 'lexical-intent', why: first.why };
+  }
+  return { ok: true, payload: {
+    status: 'needs-selection', candidates,
+    nextStep: 'Read candidates with get_recipe, or use list_recipes/search_components when none match. Call prepare_surface again with an explicit name after checking whenToUse.',
+  } };
+}
+
+function chooseFittingRecipe({ recipes, ranked, name, variant, context, mode }: {
+  recipes: readonly RecipeRecord[];
+  ranked: RecipeSelection['candidates'];
+  name: string | undefined;
+  variant: string | undefined;
+  context: SurfaceContext;
+  mode: string;
+}): RecipeSelection | ToolOutcome {
+  const result = selectFittingRecipe({ recipes, ranked, name, variantName: variant, context, mode });
+  if (result.kind === 'needs-selection') {
+    return { ok: true, payload: {
+      status: 'needs-selection', context, candidates: result.candidates, excluded: result.excluded,
+      nextStep: 'Supply the measured pane width if needed, or choose an eligible name and variant after reading get_recipe. Use render_recipe if you need to verify placement yourself.',
+    } };
+  }
+  return {
+    name: result.name, variant: result.variant, candidates: result.candidates,
+    strategy: 'placement-and-intent',
+    why: `Variant "${result.variant}" declares ${context.placement} placement and fits the known delivery and size constraints. ${result.why}`,
+  };
+}
+
+function preparedSurface({ source, mode, recipe, variant, selection, preferences, metadata, usage, theme }: {
+  source: CatalogSource; mode: string;
+  recipe: RecipeRecord; variant: RecipeVariant; selection: RecipeSelection;
   preferences: JsonObject; metadata: JsonObject; usage: JsonObject; theme: JsonObject;
 }): ToolOutcome {
   const nodes = flattenRecipeMarkup(parseRecipeMarkup(variant.html));
@@ -410,11 +467,12 @@ function preparedSurface({ source, mode, name, recipe, variant, candidates, pref
       name: recipe.name, variant: usage['variant'],
       status: 'candidate',
       acceptOnlyIf: 'The usage contract and host requirements fit the requested outcome. Search ranking alone does not establish fit.',
-      strategy: name ? 'explicit' : 'lexical-intent',
-      why: name ? 'Caller selected this recipe.' : candidates[0]!.why,
+      strategy: selection.strategy,
+      why: selection.why,
+      ...(variant.fit ? { fit: variant.fit } : {}),
       whenToUse: recipe.whenToUse, alternatives: recipe.alternatives ?? [],
     },
-    candidates,
+    candidates: selection.candidates,
     usage,
     theme: {
       ...theme, preferences,

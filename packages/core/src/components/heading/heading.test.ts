@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { Heading } from './heading.js';
+
+describe('Heading', () => {
+  it('renders native heading level independently of visual rank', async () => {
+    const heading = new Heading();
+    heading.text = 'Account activity';
+    heading.headingLevel = 'h4';
+    heading.rank = 'page';
+    document.body.append(heading);
+    try {
+      await heading.updateComplete;
+      expect(heading.shadowRoot?.querySelector('h4')?.textContent).toBe('Account activity');
+      expect(heading.getAttribute('rank')).toBe('page');
+      heading.headingLevel = 'h2';
+      await heading.updateComplete;
+      expect(heading.shadowRoot?.querySelector('h2')?.textContent).toBe('Account activity');
+      expect(heading.getAttribute('rank')).toBe('page');
+    } finally {
+      heading.remove();
+    }
+  });
+
+  it('uses a native h2 for an unrecognized direct HTML level', async () => {
+    const heading = new Heading();
+    heading.text = 'Review queue';
+    heading.setAttribute('heading-level', 'div');
+    document.body.append(heading);
+    try {
+      await heading.updateComplete;
+      expect(heading.shadowRoot?.querySelector('h2')?.textContent).toBe('Review queue');
+    } finally {
+      heading.remove();
+    }
+  });
+});
