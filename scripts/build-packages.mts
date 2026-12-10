@@ -291,6 +291,7 @@ async function buildCore() {
   for (const module of [
     'surface-shell/host-bridge',
     'surface-shell/host-protocol',
+    'combobox/combobox-model',
     'command-palette/fuzzy-match',
   ]) {
     await bundle(

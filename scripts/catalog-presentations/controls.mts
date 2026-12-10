@@ -1,6 +1,17 @@
 import { workdayRangeExamples, workdayTimeZones } from '../../examples/mcp-workspace/date-duration-views.mjs';
 
 export default {
+  Combobox: [{
+    name: 'search-projects',
+    label: 'Search projects',
+    description: 'Choose a project from a host-provided result list.',
+    props: { label: 'Project', query: 'des', result: { kind: 'ready', requestId: 0, query: 'des', options: [{ value: 'design', label: 'Design review' }] } },
+  }, {
+    name: 'no-matches',
+    label: 'No matches',
+    description: 'Keep the query available when the host finds no matches.',
+    props: { query: 'unmatched', result: { kind: 'ready', requestId: 0, query: 'unmatched', options: [] } },
+  }],
   DateDurationInput: [
     {
       name: 'overnight-handoff',

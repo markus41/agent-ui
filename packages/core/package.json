@@ -533,6 +533,10 @@
       "types": "./dist/components/user-card/user-card.d.ts",
       "import": "./dist/components/user-card/user-card.js"
     },
+    "./components/combobox": {
+      "types": "./dist/components/combobox/combobox.d.ts",
+      "import": "./dist/components/combobox/combobox.js"
+    },
     "./components/command-palette": {
       "types": "./dist/components/command-palette/command-palette.d.ts",
       "import": "./dist/components/command-palette/command-palette.js"
