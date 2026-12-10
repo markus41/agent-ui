@@ -1,8 +1,8 @@
 # `@ahling_dev/agent-ui-mcp-apps`
 
 Framework-agnostic implementation of the stable MCP Apps `2026-01-26`
-protocol (SEP-1865): the view-side JSON-RPC bridge over `postMessage`, the
-strict wire parsers, an app-tool server, the `ui://` resource and
+protocol (SEP-1865). It includes host and view JSON-RPC peers over
+`postMessage`, strict wire parsers, an app-tool server, the `ui://` resource and
 tool-metadata helpers a server needs, and the sandbox-proxy helpers a web host
 needs. It contains no UI runtime and no dependency on Blazor, React, Lit, or an
 MCP SDK, and touches no DOM global at module scope.
@@ -23,12 +23,12 @@ npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 
 
 | Import | Contents | Documentation |
 |---|---|---|
-| `@ahling_dev/agent-ui-mcp-apps` | `McpAppBridge`, protocol constants and error classes, and the protocol, server, and sandbox helpers. | [Bridge reference](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/bridge-reference.md) |
+| `@ahling_dev/agent-ui-mcp-apps` | `McpAppBridge`, `McpAppHostPeer`, error classes, protocol constants, and the bridge, protocol, server, and sandbox exports. | [Bridge reference](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/bridge-reference.md) · [Host integration](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md#host-side) |
 | `./bridge` | `McpAppBridge` alone, with `compileJsonSchema` and the app-tool types. | [App tools](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/app-tools.md) |
 | `./protocol` | `cloneJsonValue`, `parseJsonRpcMessage`, `parseInitializeResult`, `parseHostContext`, `mergeHostContext`, the response parsers, `DEFAULT_PROTOCOL_LIMITS`. | [Security](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/security.md) |
-| `./server` | `createUiResource`, `withUiToolMetadata`, the validators, the capability helpers, `buildMcpAppCsp`, `buildIframeAllow`. | [Publishing](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/publishing.md) |
+| `./server` | `createUiResource`, `withUiToolMetadata`, `getToolUiResourceUri`, the validators, the capability helpers, `buildMcpAppCsp`, `buildIframeAllow`. | [Publishing](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/publishing.md) |
 | `./sandbox` | `createSandboxResourceReadyNotification`, the two parsers, `SandboxRelay`. | [Sandbox proxy](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md) |
-| `./effect-host` | Scoped Effect constructors for the bridge and sandbox relay. | [Lifecycle](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/lifecycle.md) |
+| `./effect-host` | Scoped acquisition and cleanup for `McpAppBridge`, `McpAppHostPeer`, and `SandboxRelay`. | [Host integration](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md#host-side) |
 | `./effect` | `McpAppSurface`, its scoped Layer, shell snapshots, and tagged host-call errors. | [Observe the shell with Effect](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/surface-shell.md#observe-the-shell-with-effect) |
 
 All are ESM with type declarations.

@@ -24,7 +24,7 @@ export type McpAppSurfaceService = ReturnType<typeof bridgeActions> & {
   /** Wait for the one host negotiation owned by this layer. */
   readonly initialized: Effect.Effect<InitializeResult, McpAppEffectError>;
   readonly current: Effect.Effect<McpAppSurfaceSnapshot>;
-  /** Emits the current snapshot and every subsequent update in order. */
+  /** Emits the current snapshot and keeps the latest update for slow subscribers. */
   readonly changes: Stream.Stream<McpAppSurfaceSnapshot>;
 };
 
@@ -45,7 +45,7 @@ export class McpAppSurface extends Context.Service<McpAppSurface, McpAppSurfaceS
       state.observe(bridge);
 
       const connection = yield* runBridgeRequest(() => bridge.connect()).pipe(
-        Effect.tapError((error) => Effect.sync(() => state.offline(error.message))),
+        Effect.tapError((error) => Effect.sync(() => { state.offline(error.message); })),
         Effect.forkScoped,
       );
       return {

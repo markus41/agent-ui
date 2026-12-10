@@ -1,9 +1,17 @@
 import {
+  assertTimeout,
+  normalizeContent,
+  safeExternalUrl,
+  validateContentBlock,
+  validateToolName,
+} from './wire-validation.js';
+import {
   cloneJsonObject,
   cloneJsonValue,
   isJsonObject,
   mergeHostContext,
   parseCallToolResult,
+  parseDisplayMode,
   parseHostContext,
   parseHostActionResult,
   parseInitializeResult,
@@ -45,7 +53,6 @@ import {
   type ReadResourceResult,
   type RequestId,
   type SamplingResult,
-  type SupportedContentBlockModalities,
 } from './types.js';
 
 export type PostMessageTarget = {
@@ -208,14 +215,6 @@ function normalizeCapabilities(value: AppCapabilities | undefined): AppCapabilit
   return output;
 }
 
-function assertTimeout(value: number | undefined, fallback: number): number {
-  const timeout = value ?? fallback;
-  if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000) {
-    throw new ProtocolError('Request timeout must be between 1 and 300000 milliseconds.');
-  }
-  return timeout;
-}
-
 function assertIntegerLimit(
   value: number | undefined,
   fallback: number,
@@ -234,24 +233,9 @@ function requestKey(id: RequestId): string {
   return `${typeof id}:${String(id)}`;
 }
 
-function safeExternalUrl(raw: string): string {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch (error) {
-    throw new ProtocolError('openLink requires a valid absolute URL.', { cause: error });
-  }
-  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) {
-    throw new ProtocolError('openLink permits only credential-free HTTP(S) URLs.');
-  }
-  return url.href;
-}
-
-function validateToolName(name: unknown): string {
-  if (typeof name !== 'string' || !/^[A-Za-z0-9_.-]{1,128}$/u.test(name)) {
-    throw new ProtocolError('Tool name must match [A-Za-z0-9_.-] and be at most 128 characters.');
-  }
-  return name;
+function abortError(signal: AbortSignal | undefined): Error {
+  const reason: unknown = signal?.reason;
+  return reason instanceof Error ? reason : new DOMException('MCP Apps request was aborted.', 'AbortError');
 }
 
 function serializeCapabilities(capabilities: AppCapabilities): JsonObject {
@@ -266,103 +250,6 @@ function serializeCapabilities(capabilities: AppCapabilities): JsonObject {
     output['availableDisplayModes'] = [...capabilities.availableDisplayModes];
   }
   return output;
-}
-
-function contentCapability(type: string): keyof SupportedContentBlockModalities | null {
-  switch (type) {
-    case 'text': return 'text';
-    case 'image': return 'image';
-    case 'audio': return 'audio';
-    case 'resource': return 'resource';
-    case 'resource_link': return 'resourceLink';
-    default: return null;
-  }
-}
-
-function requireString(record: JsonObject, key: string, label: string, allowEmpty = false): string {
-  const value = record[key];
-  if (typeof value !== 'string' || (!allowEmpty && value.length === 0)) {
-    throw new ProtocolError(`${label}.${key} must be ${allowEmpty ? 'a string' : 'a non-empty string'}.`);
-  }
-  return value;
-}
-
-function requireMimeType(record: JsonObject, label: string): void {
-  const mimeType = requireString(record, 'mimeType', label);
-  if (!/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/iu.test(mimeType)) {
-    throw new ProtocolError(`${label}.mimeType must be a valid media type.`);
-  }
-}
-
-function requireBase64(record: JsonObject, key: string, label: string): void {
-  const value = requireString(record, key, label);
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(value)) {
-    throw new ProtocolError(`${label}.${key} must be valid base64.`);
-  }
-}
-
-function requireUri(record: JsonObject, key: string, label: string): void {
-  const value = requireString(record, key, label);
-  try {
-    void new URL(value);
-  } catch (error) {
-    throw new ProtocolError(`${label}.${key} must be an absolute URI.`, { cause: error });
-  }
-}
-
-function validateContentBlock(block: ContentBlock, label: string): void {
-  switch (block.type) {
-    case 'text':
-      requireString(block, 'text', label, true);
-      return;
-    case 'image':
-    case 'audio':
-      requireBase64(block, 'data', label);
-      requireMimeType(block, label);
-      return;
-    case 'resource_link': {
-      requireString(block, 'name', label);
-      requireUri(block, 'uri', label);
-      if (block['mimeType'] !== undefined) requireMimeType(block, label);
-      const size = block['size'];
-      if (size !== undefined && (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0)) {
-        throw new ProtocolError(`${label}.size must be a non-negative integer when supplied.`);
-      }
-      return;
-    }
-    case 'resource': {
-      const resource = block['resource'];
-      if (!isJsonObject(resource)) throw new ProtocolError(`${label}.resource must be an object.`);
-      requireUri(resource, 'uri', `${label}.resource`);
-      if (resource['mimeType'] !== undefined) requireMimeType(resource, `${label}.resource`);
-      const hasText = Object.hasOwn(resource, 'text');
-      const hasBlob = Object.hasOwn(resource, 'blob');
-      if (hasText === hasBlob) {
-        throw new ProtocolError(`${label}.resource must contain exactly one of text or blob.`);
-      }
-      if (hasText) requireString(resource, 'text', `${label}.resource`, true);
-      else requireBase64(resource, 'blob', `${label}.resource`);
-      return;
-    }
-  }
-}
-
-function normalizeContent(
-  content: readonly ContentBlock[],
-  modalities: SupportedContentBlockModalities,
-  capability: string,
-): ContentBlock[] {
-  if (!Array.isArray(content) || content.length === 0) {
-    throw new ProtocolError(`${capability} content must be a non-empty array.`);
-  }
-  return content.map((block) => {
-    const parsed = cloneJsonObject(block) as ContentBlock;
-    const modality = typeof parsed.type === 'string' ? contentCapability(parsed.type) : null;
-    if (!modality) throw new ProtocolError(`${capability} contains an unsupported content block type.`);
-    if (!modalities[modality]) throw new CapabilityUnavailableError(`${capability}.${modality}`);
-    validateContentBlock(parsed, `${capability}.${parsed.type}`);
-    return parsed;
-  });
 }
 
 /**
@@ -381,7 +268,7 @@ export class McpAppBridge {
   readonly #appToolTimeoutMs: number;
   readonly #targetOrigin: string;
   readonly #pending = new Map<string, PendingRequest>();
-  readonly #abandonedRequests = new Set<string>();
+  readonly #abandonedRequests = new Map<string, PendingRequest['parse'] | undefined>();
   readonly #listeners = new Map<keyof AppEventMap, Set<(payload: unknown) => void>>();
   readonly #tools = new Map<string, RegisteredAppTool>();
   readonly #activeAppToolCalls = new Set<AppToolCall>();
@@ -393,6 +280,8 @@ export class McpAppBridge {
   #connectPromise: Promise<InitializeResult> | undefined;
   #initializeResult: InitializeResult | undefined;
   #hostContext: HostContext | undefined;
+  #displayModeRevision = 0;
+  #appliedDisplayModeRevision = 0;
   #lastSize: string | undefined;
   #generation = 0;
 
@@ -718,18 +607,20 @@ export class McpAppBridge {
     if (!this.#hostContext?.availableDisplayModes?.includes(mode)) {
       throw new CapabilityUnavailableError(`host display mode: ${mode}`);
     }
-    const actual = await this.#request('ui/request-display-mode', { mode }, (value) => {
+    const signal = options?.signal;
+    const revision = ++this.#displayModeRevision;
+    return this.#request('ui/request-display-mode', { mode }, (value) => {
       if (!isJsonObject(value)) throw new ProtocolError('Display mode response must be an object.');
-      const result = value['mode'];
-      if (result !== 'inline' && result !== 'fullscreen' && result !== 'pip') {
-        throw new ProtocolError('Host returned an invalid display mode.');
+      const actual = parseDisplayMode(value['mode']);
+      if (!actual) throw new ProtocolError('Host returned an invalid display mode.');
+      if (!signal?.aborted || revision > this.#appliedDisplayModeRevision) {
+        const current = this.#hostContext?.displayMode ?? 'inline';
+        // The host can decline a second request while the first is still applying.
+        const appliedRevision = actual === current ? this.#appliedDisplayModeRevision : revision;
+        this.#updateHostContext({ displayMode: actual }, appliedRevision);
       }
-      return result;
-    }, options?.signal);
-    options?.signal?.throwIfAborted();
-    this.#hostContext = mergeHostContext(this.#hostContext, { displayMode: actual });
-    this.#emit('hostContextChanged', this.#hostContext);
-    return actual;
+      return actual;
+    }, signal);
   }
 
   reportSize(width: number, height: number): void {
@@ -815,7 +706,7 @@ export class McpAppBridge {
 
   #receiveResponse(message: JsonRpcSuccess | JsonRpcFailure): void {
     const key = requestKey(message.id);
-    if (this.#abandonedRequests.delete(key)) return;
+    if (this.#receiveAbandonedResponse(key, message)) return;
     const pending = this.#takePending(key);
     if (!pending) {
       this.#emitProtocolError(new ProtocolError(`Host responded with unknown request id ${String(message.id)}.`));
@@ -836,6 +727,45 @@ export class McpAppBridge {
     }
   }
 
+  #receiveAbandonedResponse(key: string, message: JsonRpcSuccess | JsonRpcFailure): boolean {
+    const parse = this.#abandonedRequests.get(key);
+    if (!this.#abandonedRequests.delete(key)) return false;
+    if (parse && message.kind === 'success') {
+      try {
+        parse(message.result);
+      } catch {
+        // The caller has already received the interruption.
+      }
+    }
+    return true;
+  }
+
+  #updateHostContext(patch: HostContext, revision = this.#displayModeRevision): void {
+    if (patch.displayMode !== undefined) {
+      this.#appliedDisplayModeRevision = Math.max(this.#appliedDisplayModeRevision, revision);
+    }
+    this.#hostContext = mergeHostContext(this.#hostContext, patch);
+    this.#emit('hostContextChanged', this.#hostContext);
+  }
+
+  #receiveHostContext(params: JsonObject | undefined): void {
+    if (params && Object.keys(params).length === 0) return;
+    const patch = parseHostContext(params, true);
+    if (!patch) throw new ProtocolError('Host context patch has no valid fields.');
+    this.#updateHostContext(patch);
+  }
+
+  #receiveToolInput(method: string, params: JsonObject | undefined): void {
+    const arguments_ = params?.['arguments'];
+    if (arguments_ !== undefined && !isJsonObject(arguments_)) {
+      throw new ProtocolError(`${method} arguments must be an object when supplied.`);
+    }
+    this.#emit(
+      method.endsWith('-partial') ? 'toolInputPartial' : 'toolInput',
+      arguments_ === undefined ? {} : { arguments: arguments_ },
+    );
+  }
+
   #receiveNotification(method: string, params: JsonObject | undefined): void {
     if (this.#state !== 'connected') {
       this.#emitProtocolError(new ProtocolError(`Host sent ${method} before initialization completed.`));
@@ -843,26 +773,13 @@ export class McpAppBridge {
     }
     try {
       switch (method) {
-        case 'ui/notifications/host-context-changed': {
-          if (params && Object.keys(params).length === 0) break;
-          const patch = parseHostContext(params, true);
-          if (!patch) throw new ProtocolError('Host context patch has no valid fields.');
-          this.#hostContext = mergeHostContext(this.#hostContext, patch);
-          this.#emit('hostContextChanged', this.#hostContext);
+        case 'ui/notifications/host-context-changed':
+          this.#receiveHostContext(params);
           break;
-        }
         case 'ui/notifications/tool-input-partial':
-        case 'ui/notifications/tool-input': {
-          const arguments_ = params?.['arguments'];
-          if (arguments_ !== undefined && !isJsonObject(arguments_)) {
-            throw new ProtocolError(`${method} arguments must be an object when supplied.`);
-          }
-          this.#emit(
-            method.endsWith('-partial') ? 'toolInputPartial' : 'toolInput',
-            arguments_ === undefined ? {} : { arguments: arguments_ },
-          );
+        case 'ui/notifications/tool-input':
+          this.#receiveToolInput(method, params);
           break;
-        }
         case 'ui/notifications/tool-result':
           this.#emit('toolResult', parseCallToolResult(params ?? {}));
           break;
@@ -1138,7 +1055,7 @@ export class McpAppBridge {
     if (!allowConnecting && this.#state !== 'connected') {
       return Promise.reject(new DisconnectedError());
     }
-    signal?.throwIfAborted();
+    if (signal?.aborted) return Promise.reject(abortError(signal));
     const safeParams = cloneJsonObject(params, this.#options.protocolLimits);
     const id = this.#nextId++;
     return new Promise<T>((resolve, reject) => {
@@ -1148,8 +1065,9 @@ export class McpAppBridge {
       }, timeoutMs);
       const abort = () => {
         if (!this.#takePending(key)) return;
-        this.#ignoreLateResponse(key);
-        reject(signal?.reason);
+        // A display reply can reflect a layout the host already applied.
+        this.#rememberAbandonedRequest(key, method === 'ui/request-display-mode' ? parse : undefined);
+        reject(abortError(signal));
         if (method === 'tools/call') this.#notifyToolCancellation(id);
       };
       this.#pending.set(key, {
@@ -1214,10 +1132,10 @@ export class McpAppBridge {
     return pending;
   }
 
-  #ignoreLateResponse(key: string): void {
-    this.#abandonedRequests.add(key);
+  #rememberAbandonedRequest(key: string, parse: PendingRequest['parse'] | undefined): void {
+    this.#abandonedRequests.set(key, parse);
     if (this.#abandonedRequests.size <= MAX_ABANDONED_REQUEST_IDS) return;
-    const oldest = this.#abandonedRequests.values().next();
+    const oldest = this.#abandonedRequests.keys().next();
     if (!oldest.done) this.#abandonedRequests.delete(oldest.value);
   }
 

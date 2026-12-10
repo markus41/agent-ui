@@ -87,7 +87,7 @@ from what a resource declared:
 
 | Helper | Output |
 |---|---|
-| `buildMcpAppCsp(csp?)` | The iframe's Content Security Policy. With no declaration: `default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'`. Declared `resourceDomains` widen the script, style, image, media and font directives; `connectDomains` open `connect-src`; `frameDomains` open `frame-src`; `baseUriDomains` replace `base-uri`. |
+| `buildMcpAppCsp(csp?, options?)` | The iframe's Content Security Policy. With no declaration: `default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'`. Declared `resourceDomains` widen the script, style, image, media and font directives; `connectDomains` open `connect-src`; `frameDomains` open `frame-src`; `baseUriDomains` replace `base-uri`. A host can pass `{ allowDataFonts: true }` (also `createMcpAppHostPlan({ ..., csp: { allowDataFonts: true } })`) to add `data:` to `font-src` for views that inline their fonts; it is host-only and never read from the resource's declaration. |
 | `buildIframeAllow(permissions?)` | The iframe `allow` attribute from `camera`, `microphone`, `geolocation`, `clipboardWrite`. |
 
 `validateUiUri`, `validateResourceCsp` and `validatePermissions` are the

@@ -1,4 +1,5 @@
 import { Data, Effect } from 'effect';
+import type { FunctionN } from 'effect/Function';
 import { McpAppBridge, type BridgeOptions } from './bridge.js';
 import {
   CapabilityUnavailableError as BridgeCapabilityUnavailableError,
@@ -64,11 +65,11 @@ export function toEffectError(cause: unknown): McpAppEffectError {
 export function acquireMcpAppBridge(options: BridgeOptions) {
   return Effect.acquireRelease(
     Effect.try(() => new McpAppBridge(options)),
-    (bridge) => Effect.sync(() => bridge.destroy()),
+    (bridge) => Effect.sync(() => { bridge.destroy(); }),
   );
 }
 
-export function runBridgeRequest<A>(run: (signal: AbortSignal) => Promise<A>) {
+export function runBridgeRequest<A>(run: FunctionN<[signal: AbortSignal], Promise<A>>) {
   return Effect.tryPromise({ try: run, catch: toEffectError });
 }
 
@@ -97,8 +98,8 @@ export function bridgeActions(bridge: McpAppBridge) {
     requestDisplayMode: (mode: Parameters<McpAppBridge['requestDisplayMode']>[0]) =>
       runBridgeRequest((signal) => bridge.requestDisplayMode(mode, { signal })),
     reportSize: (width: number, height: number) =>
-      runBridgeAction(() => bridge.reportSize(width, height)),
+      runBridgeAction(() => { bridge.reportSize(width, height); }),
     log: (...args: Parameters<McpAppBridge['log']>) =>
-      runBridgeAction(() => bridge.log(...args)),
+      runBridgeAction(() => { bridge.log(...args); }),
   };
 }

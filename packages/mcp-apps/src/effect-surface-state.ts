@@ -44,18 +44,18 @@ function resultActivity(result: CallToolResult, previous: SurfaceActivity): Surf
 
 export const makeSurfaceState = Effect.gen(function* () {
   const updates = yield* Effect.acquireRelease(
-    PubSub.unbounded<McpAppSurfaceSnapshot>({ replay: 1 }),
+    PubSub.sliding<McpAppSurfaceSnapshot>({ capacity: 1, replay: 1 }),
     PubSub.shutdown,
   );
   let activity: SurfaceActivity = { state: 'loading' };
   let context: HostContext | undefined;
   let snapshot: McpAppSurfaceSnapshot = { ...activity, ...hostFields() };
-  PubSub.publishUnsafe(updates, snapshot);
+  yield* PubSub.publish(updates, snapshot);
 
   // Bridge callbacks run synchronously. Update the read and the stream together.
   function publish() {
     snapshot = { ...activity, ...hostFields(context) };
-    PubSub.publishUnsafe(updates, snapshot);
+    Effect.runSync(PubSub.publish(updates, snapshot));
   }
 
   function setActivity(next: SurfaceActivity) {
@@ -68,12 +68,12 @@ export const makeSurfaceState = Effect.gen(function* () {
       context = next;
       publish();
     });
-    bridge.on('toolInputPartial', (toolInput) => setActivity({ state: 'streaming', toolInput }));
-    bridge.on('toolInput', (toolInput) => setActivity({ state: 'loading', toolInput }));
-    bridge.on('toolResult', (result) => setActivity(resultActivity(result, activity)));
-    bridge.on('toolCancelled', ({ reason }) => setActivity(
-      reason === undefined ? { state: 'empty' } : { state: 'empty', reason },
-    ));
+    bridge.on('toolInputPartial', (toolInput) => { setActivity({ state: 'streaming', toolInput }); });
+    bridge.on('toolInput', (toolInput) => { setActivity({ state: 'loading', toolInput }); });
+    bridge.on('toolResult', (result) => { setActivity(resultActivity(result, activity)); });
+    bridge.on('toolCancelled', ({ reason }) => {
+      setActivity(reason === undefined ? { state: 'empty' } : { state: 'empty', reason });
+    });
   }
 
   return {

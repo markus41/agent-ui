@@ -11,7 +11,7 @@ function fakeHost(hostCapabilities: JsonObject = {}) {
   const { port1, port2 } = new MessageChannel();
   const removeListener = vi.spyOn(port1, 'removeEventListener');
   const runtime = ManagedRuntime.make(McpAppSurface.layer({
-    target: { postMessage: (message) => port1.postMessage(message) },
+    target: { postMessage: (message) => { port1.postMessage(message); } },
     source: port1,
     expectedSource: null,
     allowedOrigins: [''],
@@ -78,7 +78,7 @@ describe('McpAppSurface', () => {
     const host = fakeHost();
     try {
       const surface = await host.surface;
-      const ready = await Effect.runPromise(Deferred.make<void>());
+      const ready = await Effect.runPromise(Deferred.make<undefined>());
       const stream = host.runtime.runFork(surface.changes.pipe(
         Stream.tap(() => Deferred.succeed(ready, undefined)),
         Stream.take(10),
@@ -152,7 +152,7 @@ describe('McpAppSurface', () => {
     }
   });
 
-  it('abandons an interrupted request before a late host reply', async () => {
+  it('reconciles a late display reply without resuming the interrupted request', async () => {
     const host = fakeHost();
     try {
       const surface = await host.connect();
@@ -163,14 +163,43 @@ describe('McpAppSurface', () => {
       await Effect.runPromise(Fiber.interrupt(pending));
       expect(Exit.hasInterrupts(await Effect.runPromise(Fiber.await(pending)))).toBe(true);
       host.respond(request, { mode: 'fullscreen' });
-      host.notify('host-context-changed', { locale: 'en-US' });
 
-      const observed = await host.runtime.runPromise(surface.changes.pipe(
-        Stream.filter((snapshot) => snapshot.hostContext?.locale === 'en-US'),
-        Stream.take(1),
+      const pingRequest = host.request('ping');
+      const ping = host.runtime.runPromise(surface.ping());
+      host.respond(await pingRequest, {});
+      await ping;
+      expect(await host.runtime.runPromise(surface.current)).toMatchObject({ displayMode: 'fullscreen' });
+    } finally {
+      await host.close();
+    }
+  });
+
+  it('keeps the latest snapshot when a subscriber falls behind', async () => {
+    const host = fakeHost();
+    try {
+      const surface = await host.connect();
+      const ready = await Effect.runPromise(Deferred.make<undefined>());
+      const resume = await Effect.runPromise(Deferred.make<undefined>());
+      const stream = host.runtime.runFork(surface.changes.pipe(
+        Stream.take(2),
+        Stream.tap((snapshot) => snapshot.hostContext?.locale === undefined
+          ? Deferred.succeed(ready, undefined).pipe(Effect.andThen(Deferred.await(resume)))
+          : Effect.void),
         Stream.runCollect,
       ));
-      expect(observed[0]?.displayMode).toBe('inline');
+      await Effect.runPromise(Deferred.await(ready));
+      host.notify('host-context-changed', { locale: 'en-US' });
+      host.notify('host-context-changed', { locale: 'es-MX' });
+      host.notify('host-context-changed', { locale: 'fr-CA' });
+
+      const pingRequest = host.request('ping');
+      const ping = host.runtime.runPromise(surface.ping());
+      host.respond(await pingRequest, {});
+      await ping;
+      await Effect.runPromise(Deferred.succeed(resume, undefined));
+
+      const snapshots = await Effect.runPromise(Fiber.join(stream));
+      expect(snapshots.map((snapshot) => snapshot.hostContext?.locale)).toEqual([undefined, 'fr-CA']);
     } finally {
       await host.close();
     }

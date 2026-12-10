@@ -142,6 +142,17 @@ describe('CSP and permission validation', () => {
     expect(declared).toContain('frame-src https://video.example.test');
     expect(declared).toContain('base-uri https://app.example.test');
   });
+
+  it('allows data: fonts only when the host opts in', () => {
+    expect(buildMcpAppCsp()).toContain("font-src 'self';");
+    expect(buildMcpAppCsp(undefined, {})).toContain("font-src 'self';");
+    expect(buildMcpAppCsp(undefined, { allowDataFonts: false })).toContain("font-src 'self';");
+    const opted = buildMcpAppCsp(undefined, { allowDataFonts: true });
+    expect(opted).toContain("font-src 'self' data:;");
+    expect(opted).toContain("connect-src 'none'");
+    expect(buildMcpAppCsp({ resourceDomains: ['https://cdn.example.test'] }, { allowDataFonts: true }))
+      .toContain("font-src 'self' data: https://cdn.example.test;");
+  });
 });
 
 describe('client/server extension capability negotiation', () => {

@@ -28,25 +28,26 @@ How the widget behaves:
 
 5. [Data binding](data-binding.md) — how `structuredContent` becomes component properties.
 6. [Surface shell](surface-shell.md) — the states, attributes and events of the one protocol-aware component.
-7. [Diagnostics](diagnostics.md) — what a widget can tell you without leaking a payload.
-8. [Legacy hosts](legacy-hosts.md) — hosts that never answer `ui/initialize`.
+7. [Inline launcher to fullscreen](launcher-to-fullscreen.md) — a chat card that opens the full app in a fullscreen panel.
+8. [Diagnostics](diagnostics.md) — what a widget can tell you without leaking a payload.
+9. [Legacy hosts](legacy-hosts.md) — hosts that never answer `ui/initialize`.
 
 Reference:
 
-9. [Bridge reference](bridge-reference.md) — `McpAppBridge` options, methods, events, errors.
-10. [App tools](app-tools.md) — the view as a tool server, and the JSON-schema subset.
-11. [Publishing](publishing.md) — the build, the manifest, registering with a server.
-12. [Sandbox proxy](sandbox-proxy.md) — what a web host needs.
-13. [Theming](theming.md) — host style variables to `--aui-*` tokens.
-14. [Catalog MCP server](catalog-server.md) — the read-only stdio server that
+10. [Bridge reference](bridge-reference.md) — `McpAppBridge` options, methods, events, errors.
+11. [App tools](app-tools.md) — the view as a tool server, and the JSON-schema subset.
+12. [Publishing](publishing.md) — the build, the manifest, registering with a server.
+13. [Sandbox proxy](sandbox-proxy.md) — what a web host needs.
+14. [Theming](theming.md) — host style variables to `--aui-*` tokens.
+15. [Catalog MCP server](catalog-server.md) — the read-only stdio server that
     tells an agent which component to reach for. Not the widget runtime: an
     ordinary MCP server, run locally from the installed package.
 
 Operating:
 
-15. [Testing](testing.md) — every proof and where it runs.
-16. [Troubleshooting](troubleshooting.md) — symptom, cause, where to look.
-17. [Conformance](conformance.md) — where this implementation makes a deliberate choice.
+16. [Testing](testing.md) — every proof and where it runs.
+17. [Troubleshooting](troubleshooting.md) — symptom, cause, where to look.
+18. [Conformance](conformance.md) — where this implementation makes a deliberate choice.
 
 ## Vocabulary
 

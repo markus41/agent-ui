@@ -60,7 +60,7 @@ Never nest one shell inside another.
 Add `McpAppSurface.layer` to the Layer passed to your app's `ManagedRuntime`.
 The runtime starts negotiation on first use and destroys the bridge when you
 dispose it. Run `changes` in that runtime to render the current snapshot and
-each subsequent update.
+subsequent updates. A slow subscriber receives the latest waiting snapshot.
 
 ```ts
 import { McpAppSurface } from '@ahling_dev/agent-ui-mcp-apps/effect';
@@ -97,7 +97,9 @@ Wait for `shell.initialized` before calling the host. A negotiation failure
 sets `state` to `offline` and fails `initialized` with a tagged error. Host
 calls such as `shell.callTool` and `shell.requestDisplayMode` are Effects.
 Use their `_tag` to handle expected failures. Interrupting a request releases
-it locally. The host may still finish work it has received.
+it locally. The bridge asks the host to cancel an interrupted tool call by ID.
+An interrupted display request can still update the snapshot when the host
+confirms the mode it applied.
 
 In React, start the subscription in the app's existing runtime and forward
 snapshots to the app's store. Read that store with `useSyncExternalStore` or

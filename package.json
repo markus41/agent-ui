@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "pnpm verify:api-contract && pnpm verify:third-party-notices && vitest run && pnpm test:package-cli && pnpm verify:clean-visual",
-    "test:package-cli": "node --test --test-concurrency=1 ./scripts/run-cli.test.mts ./scripts/css-layer.test.mts ./scripts/summarize-playwright.test.mts ./scripts/custom-elements-manifest.test.mts ./scripts/typescript-api-contract.test.mts ./scripts/build-widgets.test.mts ./scripts/editor-custom-data.test.mts ./scripts/llm-surfaces.test.mts ./docs-site/site.test.mts ./docs-site/theme-controls.test.mts ./docs-site/projected-slots.test.mts ./docs-site/landmark-uniqueness.test.mts ./docs-site/a2ui-snippets.test.mts",
+    "test:package-cli": "node --test --test-concurrency=1 ./scripts/run-cli.test.mts ./scripts/pack-pin.test.mts ./scripts/css-layer.test.mts ./scripts/summarize-playwright.test.mts ./scripts/custom-elements-manifest.test.mts ./scripts/typescript-api-contract.test.mts ./scripts/build-widgets.test.mts ./scripts/editor-custom-data.test.mts ./scripts/llm-surfaces.test.mts ./docs-site/site.test.mts ./docs-site/theme-controls.test.mts ./docs-site/projected-slots.test.mts ./docs-site/landmark-uniqueness.test.mts ./docs-site/a2ui-snippets.test.mts",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
     "new:component": "tsx tools/generator/cli.ts",
@@ -40,12 +40,12 @@
     "docs:site": "pnpm docs:build --showcase && pnpm docs:program && node tools/dojo/build.mts && node scripts/assemble-docs.mts"
   },
   "devDependencies": {
-    "@effect/platform-node-shared": "4.1.7",
+    "@effect/platform-node-shared": "4.2.0",
     "@playwright/test": "1.62.1",
     "@types/jsdom": "30.0.0",
     "@types/node": "22.20.1",
     "axe-core": "4.13.0",
-    "effect": "4.1.7",
+    "effect": "4.2.0",
     "esbuild": "0.24.2",
     "happy-dom": "15.11.7",
     "jsdom": "30.0.1",
