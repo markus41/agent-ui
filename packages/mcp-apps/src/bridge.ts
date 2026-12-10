@@ -280,8 +280,6 @@ export class McpAppBridge {
   #connectPromise: Promise<InitializeResult> | undefined;
   #initializeResult: InitializeResult | undefined;
   #hostContext: HostContext | undefined;
-  #displayModeRevision = 0;
-  #appliedDisplayModeRevision = 0;
   #lastSize: string | undefined;
   #generation = 0;
 
@@ -607,20 +605,14 @@ export class McpAppBridge {
     if (!this.#hostContext?.availableDisplayModes?.includes(mode)) {
       throw new CapabilityUnavailableError(`host display mode: ${mode}`);
     }
-    const signal = options?.signal;
-    const revision = ++this.#displayModeRevision;
     return this.#request('ui/request-display-mode', { mode }, (value) => {
       if (!isJsonObject(value)) throw new ProtocolError('Display mode response must be an object.');
       const actual = parseDisplayMode(value['mode']);
       if (!actual) throw new ProtocolError('Host returned an invalid display mode.');
-      if (!signal?.aborted || revision > this.#appliedDisplayModeRevision) {
-        const current = this.#hostContext?.displayMode ?? 'inline';
-        // The host can decline a second request while the first is still applying.
-        const appliedRevision = actual === current ? this.#appliedDisplayModeRevision : revision;
-        this.#updateHostContext({ displayMode: actual }, appliedRevision);
-      }
+      // The reply reports the mode the host applied by the time it sent the message.
+      this.#updateHostContext({ displayMode: actual });
       return actual;
-    }, signal);
+    }, options?.signal);
   }
 
   reportSize(width: number, height: number): void {
@@ -740,10 +732,7 @@ export class McpAppBridge {
     return true;
   }
 
-  #updateHostContext(patch: HostContext, revision = this.#displayModeRevision): void {
-    if (patch.displayMode !== undefined) {
-      this.#appliedDisplayModeRevision = Math.max(this.#appliedDisplayModeRevision, revision);
-    }
+  #updateHostContext(patch: HostContext): void {
     this.#hostContext = mergeHostContext(this.#hostContext, patch);
     this.#emit('hostContextChanged', this.#hostContext);
   }

@@ -400,19 +400,27 @@ describe('stable MCP Apps interaction surface', () => {
     await expect(h.bridge.ping({ signal: AbortSignal.abort(failure) })).rejects.toBe(failure);
   });
 
-  it('keeps a newer host mode when an interrupted display reply arrives', async () => {
+  it.each([
+    { interim: 'inline', applied: 'fullscreen' },
+    { interim: 'fullscreen', applied: 'inline' },
+  ] as const)('applies a late $applied confirmation after a $interim context update', async ({ interim, applied }) => {
     const h = harness();
     await h.initialize();
     const controller = new AbortController();
-    const pending = h.bridge.requestDisplayMode('fullscreen', { signal: controller.signal });
+    const pending = h.bridge.requestDisplayMode(applied, { signal: controller.signal });
     controller.abort();
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
 
     h.deliver({
-      jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { displayMode: 'inline' },
+      jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { displayMode: interim, theme: 'light' },
     });
-    h.deliver({ jsonrpc: '2.0', id: 2, result: { mode: 'fullscreen' } });
-    expect(h.bridge.hostContext?.displayMode).toBe('inline');
+    expect(h.bridge.hostContext).toMatchObject({ displayMode: interim, theme: 'light' });
+
+    h.deliver({ jsonrpc: '2.0', id: 2, result: { mode: applied } });
+    expect(h.bridge.hostContext).toMatchObject({ displayMode: applied, theme: 'light' });
+
+    h.deliver({ jsonrpc: '2.0', method: 'ui/notifications/host-context-changed', params: { displayMode: interim } });
+    expect(h.bridge.hostContext).toMatchObject({ displayMode: interim, theme: 'light' });
   });
 
   it.each([
@@ -427,9 +435,9 @@ describe('stable MCP Apps interaction surface', () => {
       modes: ['inline', 'fullscreen'],
     },
     {
-      order: 'after a newer request changed mode',
+      order: 'when the host confirms inline last',
       replies: [{ id: 3, mode: 'fullscreen' }, { id: 2, mode: 'inline' }],
-      modes: ['fullscreen', 'fullscreen'],
+      modes: ['fullscreen', 'inline'],
     },
   ])('reconciles interrupted display replies $order', async ({ replies, modes }) => {
     const h = harness();

@@ -99,7 +99,8 @@ calls such as `shell.callTool` and `shell.requestDisplayMode` are Effects.
 Use their `_tag` to handle expected failures. Interrupting a request releases
 it locally. The bridge asks the host to cancel an interrupted tool call by ID.
 An interrupted display request can still update the snapshot when the host
-confirms the mode it applied.
+confirms the mode it applied. The bridge applies display confirmations and
+host context updates in the order they arrive.
 
 In React, start the subscription in the app's existing runtime and forward
 snapshots to the app's store. Read that store with `useSyncExternalStore` or
