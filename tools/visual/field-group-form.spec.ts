@@ -23,7 +23,8 @@ test('FieldGroup keeps required fields reachable and form-associated through sta
     form.append(node, save, receipt);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      receipt.textContent = `Saved ${new FormData(form).get('recipient')}`;
+      const recipient = new FormData(form).get('recipient');
+      if (typeof recipient === 'string') receipt.textContent = `Saved ${recipient}`;
     });
     await node.updateComplete;
   });
