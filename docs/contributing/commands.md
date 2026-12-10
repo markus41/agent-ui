@@ -6,7 +6,7 @@
 | `pnpm new:component <PascalName>` | Scaffold a catalog component. |
 | `pnpm docs:site` | Local documentation and playground in `_site/`. |
 | `pnpm build:widgets` | Standalone widget documents and MCP resource descriptors. |
-| `pnpm pack:packages` | Five tarballs in `artifacts/packages/`, npm's `pack-manifest.json`, and `vendor-pin.json`: the source commit, a `dirty` flag, and each tarball's sha256 and sha512 integrity, for consumers that vendor tarballs instead of installing from npm. Pin only a run that reports a clean tree. |
+| `pnpm pack:packages` | Rebuilds the packages and writes five tarballs in `artifacts/packages/` with npm's `pack-manifest.json` and `vendor-pin.json`. The pin records the source commit, whether the checkout was dirty, and each tarball's SHA-256 and SHA-512 integrity. Use a clean checkout for a consumer pin. |
 | `pnpm verify:packages` | Install packed consumers, typecheck them and exercise hosts in Chromium. |
 | `pnpm gate` | Type checking, contract and component tests, package CLI and clean visual build. |
 | `pnpm visual:linux` | Visual comparison in the pinned Linux browser environment. |

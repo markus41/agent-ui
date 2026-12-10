@@ -18,10 +18,10 @@ export type PackPin = {
   readonly packages: readonly PackPinEntry[];
 };
 
-/** The commit the tarballs were built from, and whether tracked files differed from it. */
+/** Identify the checkout and whether its tracked or untracked files differ from HEAD. */
 export function readSourceState(cwd: string): SourceState {
   const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
-  return { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain', '--untracked-files=no') !== '' };
+  return { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain=v1', '--untracked-files=normal') !== '' };
 }
 
 export function digestTarball(packed: PackedTarball, bytes: Uint8Array): PackPinEntry {
