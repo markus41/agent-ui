@@ -31,7 +31,7 @@ export class Heading extends SurfaceElement {
   @property({ type: String, reflect: true }) accessor rank: HeadingRank = 'section';
 
   protected override get stateKind(): SurfaceState {
-    return this.requireNonBlank(super.stateKind, this.text);
+    return this.requireNonBlank(super.stateKind, this.text ?? '');
   }
 
   protected override renderLoading(): TemplateResult {
@@ -39,7 +39,7 @@ export class Heading extends SurfaceElement {
   }
 
   protected override get keepsContentWhenOffline(): boolean {
-    return this.text.trim() !== '';
+    return Boolean(this.text?.trim());
   }
 
   protected override renderReady(): TemplateResult {

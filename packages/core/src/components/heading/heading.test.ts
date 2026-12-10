@@ -25,10 +25,14 @@ describe('Heading', () => {
     const heading = new Heading();
     heading.text = 'Review queue';
     heading.setAttribute('heading-level', 'div');
+    heading.setAttribute('text', 'Review queue');
     document.body.append(heading);
     try {
       await heading.updateComplete;
       expect(heading.shadowRoot?.querySelector('h2')?.textContent).toBe('Review queue');
+      heading.removeAttribute('text');
+      await heading.updateComplete;
+      expect(heading.shadowRoot?.querySelector('h2')).toBeNull();
     } finally {
       heading.remove();
     }
