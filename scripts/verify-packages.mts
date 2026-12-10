@@ -1,6 +1,7 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
 import { verifyStarter } from './consumer/verify-starter.mts';
-import { createHash } from 'node:crypto';
+import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
+import { Effect } from 'effect';
 import { constants as FS, existsSync, readdirSync } from 'node:fs';
 import {
   access,
@@ -18,12 +19,12 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { spawnCliSync } from './run-cli.mts';
+import { readNpmPackRow, readSourceState, tarballSha256, verifyPackManifest, verifyPackPin } from './pack-pin.mts';
 import {
   COMPONENTS,
   PACKAGES,
   PACKAGE_VERSION,
   REPO_ROOT,
-  tarballName,
 } from './package-config.mts';
 import {
   assertCustomElementsManifest,
@@ -104,10 +105,6 @@ function runTypeScript(configPath, cwd) {
   if (result.status !== 0) fail(`TypeScript consumer check ${configPath} exited ${result.status}`);
 }
 
-async function sha256(path) {
-  return createHash('sha256').update(await readFile(path)).digest('hex');
-}
-
 function exportTargets(value) {
   if (typeof value === 'string') return [value];
   return Object.values(value).flatMap(exportTargets);
@@ -130,10 +127,9 @@ async function collectFiles(directory) {
   return files;
 }
 
-const packManifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-if (packManifest.length !== PACKAGES.length) {
-  fail(`pack manifest has ${packManifest.length} packages, expected ${PACKAGES.length}`);
-}
+const tarballs = await Effect.runPromise(verifyPackPin(artifactDir, readSourceState(REPO_ROOT))
+  .pipe(Effect.provide(NodeFileSystem.layer)));
+const packManifest = verifyPackManifest(JSON.parse(await readFile(manifestPath, 'utf8')), tarballs);
 
 const rootPackageJson = JSON.parse(await readFile(join(REPO_ROOT, 'package.json'), 'utf8'));
 const exactNodeVersion = (await readFile(join(REPO_ROOT, '.node-version'), 'utf8')).trim();
@@ -211,7 +207,7 @@ for (const pkg of PACKAGES) {
   const packageReadme = await readFile(join(sourceDir, 'README.md'), 'utf8');
   const packed = packManifest.find((entry) => entry.name === pkg.name);
   if (!packed) fail(`${pkg.name} is missing from the pack manifest`);
-  if (packageJson.version !== PACKAGE_VERSION || packed.version !== PACKAGE_VERSION) {
+  if (packageJson.version !== PACKAGE_VERSION) {
     fail(`${pkg.name} is not coordinated at ${PACKAGE_VERSION}`);
   }
   if (packageJson.private !== undefined) fail(`${pkg.name} must be publishable`);
@@ -285,13 +281,10 @@ for (const pkg of PACKAGES) {
     }
   }
 
-  const tarball = join(artifactDir, tarballName(pkg.name));
+  const tarball = tarballs.find(entry => entry.name === pkg.name);
+  if (!tarball) fail(`${pkg.name} is missing from the vendor pin`);
   proof.push({
-    name: pkg.name,
-    version: PACKAGE_VERSION,
-    filename: tarballName(pkg.name),
-    integrity: packed.integrity,
-    sha256: await sha256(tarball),
+    ...tarball,
     files: files.length,
     unpackedSize: packed.unpackedSize,
   });
@@ -395,16 +388,17 @@ const scratch = await mkdtemp(join(tmpdir(), 'agent-ui-package-proof-'));
 try {
   const repackDir = join(scratch, 'repack');
   await mkdir(repackDir);
-  for (const pkg of PACKAGES) {
+  for (const tarball of tarballs) {
+    const pkg = PACKAGES.find(entry => entry.name === tarball.name);
+    if (!pkg) fail(`${tarball.name} is missing from the package configuration`);
     const packedJson = runNpm(
       ['pack', '--json', '--pack-destination', repackDir, join(REPO_ROOT, pkg.directory)],
       REPO_ROOT,
       true,
     );
-    const [repacked] = JSON.parse(packedJson);
-    const original = join(artifactDir, tarballName(pkg.name));
+    const { packed: repacked } = readNpmPackRow(JSON.parse(packedJson), pkg.name);
     const second = join(repackDir, repacked.filename);
-    if ((await sha256(original)) !== (await sha256(second))) {
+    if (tarball.sha256 !== tarballSha256(await readFile(second))) {
       fail(`${pkg.name} tarball is not byte-deterministic across two packs`);
     }
   }
@@ -416,9 +410,8 @@ try {
     '{"name":"published-package-proof","private":true,"type":"module"}\n',
     'utf8',
   );
-  const tarballs = PACKAGES.map((pkg) => join(artifactDir, tarballName(pkg.name)));
   runNpm(
-    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs, `esbuild@${rootPackageJson.devDependencies.esbuild}`, `effect@${rootPackageJson.devDependencies.effect}`],
+    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs.map(entry => entry.path), `esbuild@${rootPackageJson.devDependencies.esbuild}`, `effect@${rootPackageJson.devDependencies.effect}`],
     consumerDir,
   );
   for (const pkg of PACKAGES) {

@@ -5,12 +5,13 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { Effect, FileSystem } from 'effect';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
-import { PACK_PIN_SCHEMA, readSourceState, writtenPackPin } from './pack-pin.mts';
+import { PACK_PIN_FILE, PACK_PIN_SCHEMA, readNpmPackRow, readSourceState, verifyPackPin, writtenPackPin } from './pack-pin.mts';
+import { PACKAGES, PACKAGE_VERSION, tarballName } from './package-config.mts';
 
 const tempDirectory = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const dir = yield* fs.makeTempDirectoryScoped({ prefix: 'aui-pin-' });
-  return { fs, dir };
+  return { fs, dir: yield* fs.realPath(dir) };
 });
 
 function runFixture<E>(effect: Effect.Effect<void, E, Effect.Services<typeof tempDirectory>>) {
@@ -20,18 +21,22 @@ function runFixture<E>(effect: Effect.Effect<void, E, Effect.Services<typeof tem
 await test('pins the source commit and hashes the tarball bytes on disk', () => runFixture(Effect.gen(function* () {
   const { fs, dir } = yield* tempDirectory;
   const bytes = Buffer.from('tarball bytes');
-  yield* fs.writeFile(join(dir, 'pkg-1.0.0.tgz'), bytes);
-  const pin = yield* writtenPackPin(
-    fs,
-    dir,
-    [{ name: '@scope/pkg', version: '1.0.0', filename: 'pkg-1.0.0.tgz' }],
-    { commit: 'abc123', dirty: false },
-    'https://example.test/repo',
-  );
+  const rows = yield* Effect.forEach(PACKAGES, ({ name }) => Effect.gen(function* () {
+    const filename = tarballName(name);
+    yield* fs.writeFile(join(dir, filename), bytes);
+    return {
+      name, filename, version: PACKAGE_VERSION, size: bytes.length, unpackedSize: bytes.length,
+      files: [], entryCount: 0, integrity: `sha512-${createHash('sha512').update(bytes).digest('base64')}`,
+    };
+  }));
+  const pin = yield* writtenPackPin(dir, rows, { commit: 'abc123', dirty: false });
   assert.equal(pin.schema, PACK_PIN_SCHEMA);
-  assert.deepEqual(pin.source, { repository: 'https://example.test/repo', commit: 'abc123', dirty: false });
+  assert.deepEqual(pin.source, { repository: 'https://github.com/markus41/agent-ui', commit: 'abc123', dirty: false });
   assert.equal(pin.packages[0]?.sha256, createHash('sha256').update(bytes).digest('hex'));
   assert.equal(pin.packages[0]?.bytes, bytes.length);
+  yield* fs.writeFileString(join(dir, PACK_PIN_FILE), JSON.stringify(pin));
+  const verified = yield* verifyPackPin(dir, { commit: 'abc123', requireClean: true });
+  assert.deepEqual(verified.map(({ name }) => name), PACKAGES.map(({ name }) => name));
 })));
 
 await test('counts untracked and ignored sources while allowing generated output', () => runFixture(Effect.gen(function* () {
@@ -59,14 +64,11 @@ await test('counts untracked and ignored sources while allowing generated output
   }
 })));
 
-await test('rejects an npm filename outside the pack directory', () => runFixture(Effect.gen(function* () {
-  const { fs, dir } = yield* tempDirectory;
-  const error = yield* writtenPackPin(
-    fs,
-    dir,
-    [{ name: '@scope/pkg', version: '1.0.0', filename: '../pkg-1.0.0.tgz' }],
-    { commit: 'abc123', dirty: false },
-    'https://example.test/repo',
-  ).pipe(Effect.flip);
-  assert.match(error.message, /invalid tarball filename/u);
-})));
+await test('rejects an npm filename outside the pack directory', () => {
+  const { name } = PACKAGES[0]!;
+  const escaped = {
+    name, filename: `../${tarballName(name)}`, version: PACKAGE_VERSION,
+    size: 0, unpackedSize: 0, files: [], entryCount: 0, integrity: '',
+  };
+  assert.throws(() => readNpmPackRow([escaped], name), /Unexpected tarball identity/u);
+});
