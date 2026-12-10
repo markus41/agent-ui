@@ -289,8 +289,19 @@ export class DocumentBuilder extends SurfaceElement {
     if (!table) return html`<p>This document has no table.</p>`;
     const first = this.tablePage * 25;
     return html`<div class="table-editor"><div class="table-scroll"><table><thead><tr>${table.columns.map(col => html`<th>${col}</th>`)}</tr></thead><tbody>
-      ${table.rows.slice(first, first + 25).map((row, offset) => html`<tr>${table.columns.map((col, i) => html`<td><input aria-label=${`Row ${first + offset + 1}, ${col}`} maxlength="512" .value=${row[i] ?? ''} ?disabled=${this.blocked} @input=${(e: Event) => this.change(d => { const cells = d.table!.rows[first + offset]!; while (cells.length <= i) cells.push(''); cells[i] = (e.target as HTMLInputElement).value; }, false, `table-${first + offset}-${i}`)} @blur=${()=>this.endTyping()}/></td>`)}</tr>`)}</tbody></table></div>
+      ${table.rows.slice(first, first + 25).map((row, offset) => html`<tr>${table.columns.map((col, i) => html`<td><input aria-label=${`Row ${first + offset + 1}, ${col}`} maxlength="512" .value=${row[i] ?? ''} ?disabled=${this.blocked} @input=${(event: Event) => { this.editTableCell(first + offset, i, col, (event.target as HTMLInputElement).value); }} @blur=${()=>this.endTyping()}/></td>`)}</tr>`)}</tbody></table></div>
       <div class="pager">${this.button('Previous rows', () => { this.tablePage--; }, first === 0, false, true)}<span>${Math.min(first + 1, table.rows.length)}–${Math.min(first + 25, table.rows.length)} / ${table.rows.length}</span>${this.button('Next rows', () => { this.tablePage++; }, first + 25 >= table.rows.length, false, true)}</div></div>`;
+  }
+
+  private editTableCell(rowIndex: number, columnIndex: number, column: string, value: string) {
+    const table = (this.optimistic ?? this.confirmed)?.table;
+    if (table?.columns.at(columnIndex) !== column || !table.rows.at(rowIndex)) return;
+    this.change(draft => {
+      const cells = draft.table?.rows.at(rowIndex);
+      if (!cells) return;
+      while (cells.length <= columnIndex) cells.push('');
+      cells[columnIndex] = value;
+    }, false, `table-${rowIndex}-${columnIndex}`);
   }
   private renderFooter(draft: DocumentDraft) {
     const editing = ['content', 'table'].includes(this.panel), customizing = !editing && this.panel !== 'preview';

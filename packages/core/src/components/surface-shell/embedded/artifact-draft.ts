@@ -87,6 +87,8 @@ export function mountArtifactDraft(config: ArtifactBuilder): void {
   shell.append(region);
   let snapshot: DraftSnapshot | undefined;
   let revision = 0;
+  let hostProps: Record<string, unknown> = {};
+  let savedInSession = false;
 
   function context(revision: number) {
     return { artifactId: config.id, baseVersion: String(revision) };
@@ -95,12 +97,18 @@ export function mountArtifactDraft(config: ArtifactBuilder): void {
   function paint(next: DraftSnapshot, message: string, saved = false) {
     snapshot = next;
     revision = next.revision;
-    bindStructuredContent(builder, { [config.property]: next.draft, artifactContext: context(next.revision) });
+    bindStructuredContent(builder, {
+      ...hostProps,
+      disabled: hostProps.disabled === true,
+      [config.property]: next.draft,
+      artifactContext: context(next.revision),
+    });
     const dirty = hasDraftChanges(next);
+    const editable = hostProps.state === 'ready' && hostProps.disabled !== true;
     toolbar.receipt.textContent = message;
     toolbar.receipt.toggleAttribute('data-saved', saved);
-    toolbar.discard.toggleAttribute('disabled', !dirty);
-    toolbar.save.toggleAttribute('disabled', !dirty);
+    toolbar.discard.toggleAttribute('disabled', !dirty || !editable);
+    toolbar.save.toggleAttribute('disabled', !dirty || !editable);
     if (!toolbar.root.isConnected) region.insertBefore(toolbar.root, builder);
   }
 
@@ -109,15 +117,23 @@ export function mountArtifactDraft(config: ArtifactBuilder): void {
     if (shell.getAttribute('state') !== 'ready') return;
     const result = config.props.safeParse(readStructuredContent(event.detail?.result));
     if (!result.success) {
-      snapshot = undefined;
+      if (snapshot) {
+        paint(snapshot, 'The new sample could not be loaded. Your session draft is still open.', savedInSession);
+        return;
+      }
       shell.setAttribute('state', 'error');
+      return;
+    }
+    hostProps = result.data;
+    if (snapshot && (savedInSession || hasDraftChanges(snapshot))) {
+      paint(snapshot, 'A new sample was offered. Your session draft is still open.', savedInSession);
       return;
     }
     paint(openDraft(result.data[config.property], revision + 1), 'Sample draft. Edits stay in this app session.');
   }
 
   function edit(event: Event) {
-    if (!snapshot || !(event instanceof CustomEvent)) return;
+    if (!snapshot || hostProps.disabled === true || hostProps.state !== 'ready' || !(event instanceof CustomEvent)) return;
     const proposal = config.event.detail.safeParse(event.detail);
     if (!proposal.success) return;
     const revision = artifactContextSchema.safeParse(proposal.data.artifactContext);
@@ -131,10 +147,12 @@ export function mountArtifactDraft(config: ArtifactBuilder): void {
     setMotion(region, toolbar.motion.value);
   }, { signal: connection.signal });
   toolbar.discard.addEventListener('click', () => {
-    if (snapshot && hasDraftChanges(snapshot)) paint(discardDraft(snapshot), 'Edits discarded. The last session draft is open.');
+    if (snapshot && !toolbar.discard.hasAttribute('disabled')) paint(discardDraft(snapshot), 'Edits discarded. The last session draft is open.');
   }, { signal: connection.signal });
   toolbar.save.addEventListener('click', () => {
-    if (snapshot && hasDraftChanges(snapshot)) paint(saveDraft(snapshot), 'Draft saved for this session.', true);
+    if (!snapshot || toolbar.save.hasAttribute('disabled')) return;
+    savedInSession = true;
+    paint(saveDraft(snapshot), 'Draft saved for this session.', true);
   }, { signal: connection.signal });
   connection.signal.addEventListener('abort', () => { region.remove(); }, { once: true });
 }
