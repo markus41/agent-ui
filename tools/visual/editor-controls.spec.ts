@@ -54,6 +54,10 @@ test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activ
   await page.getByRole('button', { name: 'Before formatting' }).focus();
   await page.keyboard.press('Tab');
   await expect(bold).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'After formatting' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(bold).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(italic).toBeFocused();
   await expect(page.locator('output')).toHaveText('0');
