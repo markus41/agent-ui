@@ -393,9 +393,19 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/combobox": {
+          "declaration": "dist/components/combobox/combobox.d.ts",
+          "sha256": "4fcf7c1ec99a82d05be9720d7a870c197a9fd97eaef6688d1b75841945669b0d",
+          "files": [
+            "dist/components/combobox/combobox-model.d.ts",
+            "dist/components/combobox/combobox.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/command-palette": {
           "declaration": "dist/components/command-palette/command-palette.d.ts",
-          "sha256": "4746f8ec002787c9ad6a04cb28eefce318d1a659f4aab9e5a5078ca92f26bf50",
+          "sha256": "f482ed64c0835fb1f9ab06a67a791c2577c384f275e05ff142291f78b4d0a7fd",
           "files": [
             "dist/components/command-palette/command-palette.d.ts",
             "dist/components/command-palette/fuzzy-match.d.ts",
@@ -540,6 +550,15 @@
           "sha256": "1b7e591d46b1c119eef5735d1bd1153b7a0b499bc7409cfe29d2b345f49a6da8",
           "files": [
             "dist/components/field/field.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/field-group": {
+          "declaration": "dist/components/field-group/field-group.d.ts",
+          "sha256": "dbbe6adfca9352039b6d2bfef066963dec3e9a067415cbc519751fb5f1cacdaa",
+          "files": [
+            "dist/components/field-group/field-group.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1320,7 +1339,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "878bb04ee9eb694e5206f798e09d0d759c9d08f6ae5550fd8eb5b91b706fac5e",
+          "sha256": "04320e60c642bfb70642a839fd58c95805369a02e1c6cc047c4051a0f95e3324",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1354,6 +1373,8 @@
             "dist/components/citation-chip/citation-chip.d.ts",
             "dist/components/clipboard/clipboard.d.ts",
             "dist/components/collision-resolver/collision-resolver.d.ts",
+            "dist/components/combobox/combobox-model.d.ts",
+            "dist/components/combobox/combobox.d.ts",
             "dist/components/command-palette/command-palette.d.ts",
             "dist/components/command-palette/fuzzy-match.d.ts",
             "dist/components/container/container.d.ts",
@@ -1374,6 +1395,7 @@
             "dist/components/empty-state/empty-state.d.ts",
             "dist/components/eyebrow/eyebrow.d.ts",
             "dist/components/fact-grid/fact-grid.d.ts",
+            "dist/components/field-group/field-group.d.ts",
             "dist/components/field/field.d.ts",
             "dist/components/file-upload/file-upload.d.ts",
             "dist/components/filing-destination/filing-destination.d.ts",

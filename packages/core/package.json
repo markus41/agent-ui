@@ -229,6 +229,10 @@
       "types": "./dist/components/field/field.d.ts",
       "import": "./dist/components/field/field.js"
     },
+    "./components/field-group": {
+      "types": "./dist/components/field-group/field-group.d.ts",
+      "import": "./dist/components/field-group/field-group.js"
+    },
     "./components/file-upload": {
       "types": "./dist/components/file-upload/file-upload.d.ts",
       "import": "./dist/components/file-upload/file-upload.js"
@@ -528,6 +532,10 @@
     "./components/user-card": {
       "types": "./dist/components/user-card/user-card.d.ts",
       "import": "./dist/components/user-card/user-card.js"
+    },
+    "./components/combobox": {
+      "types": "./dist/components/combobox/combobox.d.ts",
+      "import": "./dist/components/combobox/combobox.js"
     },
     "./components/command-palette": {
       "types": "./dist/components/command-palette/command-palette.d.ts",

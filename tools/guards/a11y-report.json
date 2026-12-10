@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "c5f0979",
+  "commit": "5eae4e5",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -569,6 +569,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "Combobox": {
+      "tagName": "aui-combobox",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "CommandPalette": {
       "tagName": "aui-command-palette",
       "states": [
@@ -811,6 +826,21 @@
     },
     "Field": {
       "tagName": "aui-field",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "FieldGroup": {
+      "tagName": "aui-field-group",
       "states": [
         "loading",
         "streaming",

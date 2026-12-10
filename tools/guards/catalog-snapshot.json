@@ -1364,6 +1364,45 @@
         "summary"
       ]
     },
+    "Combobox": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "query": {
+          "optional": true
+        },
+        "result": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "OptionSelected": {
+          "browserName": "aui-combobox-option-selected"
+        },
+        "QueryChanged": {
+          "browserName": "aui-combobox-query-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "feedback",
+        "input",
+        "label",
+        "list",
+        "option",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "CommandPalette": {
       "props": {
         "filtering": {
@@ -2135,6 +2174,34 @@
         "error",
         "hint",
         "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "FieldGroup": {
+      "props": {
+        "error": {
+          "optional": true
+        },
+        "hint": {
+          "optional": true
+        },
+        "legend": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "error",
+        "fields",
+        "hint",
+        "legend",
         "root",
         "state",
         "state-action",
