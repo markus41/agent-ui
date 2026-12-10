@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { Effect, FileSystem } from 'effect';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
-import { PACK_PIN_FILE, PACK_PIN_SCHEMA, readNpmPackRow, readSourceState, verifyPackPin, writtenPackPin } from './pack-pin.mts';
+import { PACK_PIN_FILE, PACK_PIN_SCHEMA, readNpmPackRow, readSourceState, verifyPackManifest, verifyPackPin, writtenPackPin } from './pack-pin.mts';
 import { PACKAGES, PACKAGE_VERSION, tarballName } from './package-config.mts';
 
 const tempDirectory = Effect.gen(function* () {
@@ -37,6 +37,14 @@ await test('pins the source commit and hashes the tarball bytes on disk', () => 
   yield* fs.writeFileString(join(dir, PACK_PIN_FILE), JSON.stringify(pin));
   const verified = yield* verifyPackPin(dir, { commit: 'abc123', requireClean: true });
   assert.deepEqual(verified.map(({ name }) => name), PACKAGES.map(({ name }) => name));
+  const manifest = join(dir, 'pack-manifest.json');
+  yield* fs.writeFileString(manifest, JSON.stringify(rows));
+  assert.deepEqual(yield* verifyPackManifest(dir, verified), rows);
+  const altered = rows.map(row => ({ ...row, integrity: 'sha512-altered' }));
+  yield* fs.writeFileString(manifest, JSON.stringify(altered));
+  const error = yield* verifyPackManifest(dir, verified).pipe(Effect.flip);
+  assert.ok(error.cause instanceof Error);
+  assert.match(error.cause.message, /Pack manifest differs from the vendor pin/u);
 })));
 
 await test('counts untracked and ignored sources while allowing generated output', () => runFixture(Effect.gen(function* () {
@@ -73,6 +81,15 @@ await test('rejects an npm filename outside the pack directory', () => {
     size: 0, unpackedSize: 0, files: [], entryCount: 0, integrity: '',
   };
   assert.throws(() => readNpmPackRow([escaped], name), /Unexpected tarball identity/u);
+});
+
+await test('rejects malformed rows returned by npm pack', () => {
+  const pkg = PACKAGES[0];
+  assert.ok(pkg);
+  assert.throws(() => readNpmPackRow([{
+    ...pkg, filename: tarballName(pkg.name), version: PACKAGE_VERSION,
+    size: 0, unpackedSize: 0, files: [{ path: 0 }], entryCount: 1, integrity: '',
+  }], pkg.name), /Expected string/u);
 });
 
 await test('verifies the same tarballs through a symlinked parent directory', () => runFixture(Effect.gen(function* () {
