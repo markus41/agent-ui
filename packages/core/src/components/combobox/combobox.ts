@@ -101,16 +101,16 @@ export class Combobox extends SurfaceElement {
     return result?.kind === 'ready' ? result.options : [];
   }
 
-  private openResults(): void {
+  private readonly openResults = (): void => {
     if (this.editable) this.open = true;
-  }
+  };
 
-  private closeResults(): void {
+  private readonly closeResults = (): void => {
     this.open = false;
     this.activeValue = undefined;
-  }
+  };
 
-  private edit(event: Event): void {
+  private readonly edit = (event: Event): void => {
     if (!this.editable || (event instanceof InputEvent && event.isComposing)) return;
     const input = event.currentTarget;
     if (!(input instanceof HTMLInputElement) || input.value === this.query) return;
@@ -122,16 +122,16 @@ export class Combobox extends SurfaceElement {
     this.dispatchEvent(new CustomEvent(QUERY_EVENT, {
       bubbles: true, composed: true, detail: { query: this.query, requestId: this.requestId },
     }));
-  }
+  };
 
-  private startComposition(): void {
+  private readonly startComposition = (): void => {
     this.composing = true;
-  }
+  };
 
-  private finishComposition(event: CompositionEvent): void {
+  private readonly finishComposition = (event: CompositionEvent): void => {
     this.composing = false;
     this.edit(event);
-  }
+  };
 
   private choose(option: ComboboxOption): void {
     if (!this.editable || !this.open || option.disabled) return;
@@ -152,7 +152,7 @@ export class Combobox extends SurfaceElement {
     });
   }
 
-  private onKey(event: KeyboardEvent): void {
+  private readonly onKey = (event: KeyboardEvent): void => {
     if (!this.editable || this.composing || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
     switch (event.key) {
       case 'ArrowDown':
@@ -173,7 +173,7 @@ export class Combobox extends SurfaceElement {
         this.choose(active);
       }
     }
-  }
+  };
 
   private announce(open: boolean): string {
     if (!open) return '';

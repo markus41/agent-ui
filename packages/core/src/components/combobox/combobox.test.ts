@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { Combobox, ComboboxEntry } from './combobox.js';
+import { nextOption } from './combobox-model.js';
 
 const options = [
   { value: 'alpha', label: 'Design Alpha' },
@@ -47,6 +48,23 @@ describe('Combobox', () => {
     expect(selections).toEqual([{ value: 'beta', label: 'Design Beta', query: 'design' }]);
     expect(input.getAttribute('aria-expanded')).toBe('false');
     expect(input.value).toBe('design');
+  });
+
+  it('selects a pointer result while the input retains focus', async () => {
+    const { picker, input } = await mount();
+    const selections: unknown[] = [];
+    picker.addEventListener('aui-combobox-option-selected', (event) => { if (event instanceof CustomEvent) selections.push(event.detail); });
+    input.focus();
+    await picker.updateComplete;
+    const option = picker.shadowRoot?.querySelector<HTMLElement>('[role="option"]');
+    expect(option).toBeDefined();
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    option?.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    option?.click();
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.activeElement).toBe(input);
+    expect(selections).toEqual([{ value: 'alpha', label: 'Design Alpha', query: 'design' }]);
   });
 
   it('ignores a result for the same text from an earlier edit', async () => {
@@ -160,5 +178,21 @@ describe('Combobox', () => {
   it('refuses duplicate option keys in the catalog schema', () => {
     const invalid = { label: 'Project', result: { kind: 'ready', requestId: 0, query: '', options: [options[0], options[0]] }, state: 'ready' };
     expect(ComboboxEntry.props.safeParse(invalid).success).toBe(false);
+  });
+});
+
+describe('nextOption', () => {
+  it('returns no navigation target for empty or entirely disabled results', () => {
+    expect(nextOption([], undefined, 1)).toBeUndefined();
+    expect(nextOption(options.filter(({ disabled }) => disabled), 'private', -1)).toBeUndefined();
+  });
+
+  it('starts in the requested direction, skips disabled results, and stops at each end', () => {
+    expect(nextOption(options, undefined, 1)).toBe('alpha');
+    expect(nextOption(options, undefined, -1)).toBe('beta');
+    expect(nextOption(options, 'alpha', 1)).toBe('beta');
+    expect(nextOption(options, 'beta', -1)).toBe('alpha');
+    expect(nextOption(options, 'alpha', -1)).toBe('alpha');
+    expect(nextOption(options, 'beta', 1)).toBe('beta');
   });
 });
