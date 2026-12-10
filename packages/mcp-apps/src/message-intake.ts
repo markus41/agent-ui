@@ -1,7 +1,7 @@
-import type { MessageEventLike } from './bridge.js';
+import type { BridgeOptions, MessageEventLike } from './bridge.js';
 import { parseJsonRpcMessage, type JsonRpcMessage, type ProtocolLimits } from './protocol.js';
 
-type OriginPolicy = string | readonly string[] | ((origin: string) => boolean);
+type OriginPolicy = string | NonNullable<BridgeOptions['allowedOrigins']>;
 
 type IntakeResult =
   | { readonly kind: 'ignored' }
