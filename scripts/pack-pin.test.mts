@@ -3,19 +3,22 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { Effect, FileSystem } from 'effect';
+import { Effect, FileSystem, type Scope } from 'effect';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
 import { PACK_PIN_SCHEMA, readSourceState, writtenPackPin } from './pack-pin.mts';
 
-function withTempDirectory<E>(use: (fs: FileSystem.FileSystem, directory: string) => Effect.Effect<void, E>) {
-  return Effect.runPromise(Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const directory = yield* fs.makeTempDirectoryScoped({ prefix: 'aui-pin-' });
-    yield* use(fs, directory);
-  }).pipe(Effect.scoped, Effect.provide(NodeFileSystem.layer)));
+const tempDirectory = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const dir = yield* fs.makeTempDirectoryScoped({ prefix: 'aui-pin-' });
+  return { fs, dir };
+});
+
+function runFixture<E>(effect: Effect.Effect<void, E, FileSystem.FileSystem | Scope.Scope>) {
+  return Effect.runPromise(effect.pipe(Effect.scoped, Effect.provide(NodeFileSystem.layer)));
 }
 
-await test('pins the source commit and hashes the tarball bytes on disk', () => withTempDirectory((fs, dir) => Effect.gen(function* () {
+await test('pins the source commit and hashes the tarball bytes on disk', () => runFixture(Effect.gen(function* () {
+  const { fs, dir } = yield* tempDirectory;
   const bytes = Buffer.from('tarball bytes');
   yield* fs.writeFile(join(dir, 'pkg-1.0.0.tgz'), bytes);
   const pin = yield* writtenPackPin(
@@ -31,7 +34,8 @@ await test('pins the source commit and hashes the tarball bytes on disk', () => 
   assert.equal(pin.packages[0]?.bytes, bytes.length);
 })));
 
-await test('counts untracked and ignored sources while allowing generated output', () => withTempDirectory((fs, dir) => Effect.gen(function* () {
+await test('counts untracked and ignored sources while allowing generated output', () => runFixture(Effect.gen(function* () {
+  const { fs, dir } = yield* tempDirectory;
   execFileSync('git', ['init', '--quiet'], { cwd: dir });
   yield* fs.writeFileString(join(dir, '.gitignore'), 'dist/\n');
   execFileSync('git', ['add', '.gitignore'], { cwd: dir });
@@ -55,7 +59,8 @@ await test('counts untracked and ignored sources while allowing generated output
   }
 })));
 
-await test('rejects an npm filename outside the pack directory', () => withTempDirectory((fs, dir) => Effect.gen(function* () {
+await test('rejects an npm filename outside the pack directory', () => runFixture(Effect.gen(function* () {
+  const { fs, dir } = yield* tempDirectory;
   const error = yield* writtenPackPin(
     fs,
     dir,
