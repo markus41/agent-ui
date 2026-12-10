@@ -28,8 +28,9 @@ const bridge = new McpAppBridge({
 function render(context: HostContext | undefined) {
   const mode = context?.displayMode ?? 'inline';
   document.body.dataset['layout'] = mode === 'inline' ? 'launcher' : 'app';
-  const canExpand = context?.availableDisplayModes?.includes('fullscreen') === true;
-  expandButton.hidden = mode !== 'inline' || !canExpand;
+  const availableModes = context?.availableDisplayModes ?? [];
+  expandButton.hidden = mode !== 'inline' || !availableModes.includes('fullscreen');
+  returnButton.hidden = mode === 'inline' || !availableModes.includes('inline');
 }
 
 bridge.on('hostContextChanged', render);
@@ -46,23 +47,34 @@ empty frame. Hide the expand button when the host's `availableDisplayModes`
 doesn't include `fullscreen`. Some hosts only render inline, and the launcher
 must still be useful there.
 
+Use a `displayStatus` element with `role="status"` to show the outcome of each request.
+
 ```ts
-expandButton.addEventListener('click', async () => {
-  const actual = await bridge.requestDisplayMode('fullscreen');
-  // The host may refuse and return 'inline'; render() already ran with the
-  // merged context, so there is nothing else to do here.
-  if (actual === 'inline') expandButton.hidden = true;
-});
+async function requestMode(mode: 'fullscreen' | 'inline') {
+  if (!bridge.hostContext?.availableDisplayModes?.includes(mode)) return;
+
+  displayStatus.textContent = '';
+  try {
+    const actual = await bridge.requestDisplayMode(mode);
+    if (actual !== mode) displayStatus.textContent = `The host chose ${actual} mode.`;
+  } catch {
+    displayStatus.textContent = 'Display mode change failed. Try again.';
+  }
+}
+
+expandButton.addEventListener('click', () => { void requestMode('fullscreen'); });
+returnButton.addEventListener('click', () => { void requestMode('inline'); });
 ```
 
-`requestDisplayMode` throws `CapabilityUnavailableError` for a mode either side didn't declare, and otherwise resolves to the mode the host actually chose. Always
-render from the merged context, never from the mode you asked for.
+The bridge emits the merged host context when the host chooses a mode. Render
+from that context so the expand button remains available when the host keeps the
+app inline and still advertises fullscreen.
 
 ## The full app
 
 In `fullscreen` the shell pads itself by `safeAreaInsets` (see
 [host context](host-context.md)). Lay out the header, table and dialogs inside
-that padded area. Offer a way back with `bridge.requestDisplayMode('inline')`.
+that padded area. Offer the return button when the host advertises `inline`.
 The host can also leave fullscreen on its own, and that arrives as a
 `hostContextChanged` with `displayMode: 'inline'`.
 

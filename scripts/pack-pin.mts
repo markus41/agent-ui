@@ -1,7 +1,8 @@
+import { Effect, type FileSystem } from 'effect';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { PACKAGES } from './package-config.mts';
 
 export const PACK_PIN_FILE = 'vendor-pin.json';
 export const PACK_PIN_SCHEMA = 'agent-ui/vendor-pin@1';
@@ -18,10 +19,24 @@ export type PackPin = {
   readonly packages: readonly PackPinEntry[];
 };
 
-/** Identify the checkout and whether its tracked or untracked files differ from HEAD. */
+const generatedPaths = new Set([
+  'node_modules/', 'artifacts/', '_site/', 'docs-site/dist/', 'docs-site/dist-program/',
+  'tools/dojo/dist/', 'test-results/', 'playwright-report/',
+  ...[...PACKAGES.map(({ directory }) => directory), 'tools'].flatMap(directory => [
+    `${directory}/dist/`, `${directory}/node_modules/`, `${directory}/tsconfig.tsbuildinfo`,
+  ]),
+]);
+
+/** Include ignored source inputs. Exempt only known generated and installed paths. */
 export function readSourceState(cwd: string): SourceState {
-  const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
-  return { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain=v1', '--untracked-files=normal') !== '' };
+  const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' });
+  const status = git('status', '--porcelain=v1', '--untracked-files=normal', '--ignored=matching', '-z');
+  const dirty = status.split('\0').some(entry => entry !== '' && !isGeneratedEntry(entry));
+  return { commit: git('rev-parse', 'HEAD').trim(), dirty };
+}
+
+function isGeneratedEntry(entry: string): boolean {
+  return entry.startsWith('!! ') && generatedPaths.has(entry.slice(3));
 }
 
 export function digestTarball(packed: PackedTarball, bytes: Uint8Array): PackPinEntry {
@@ -40,13 +55,20 @@ export function createPackPin(source: SourceState, repository: string, entries: 
 }
 
 /** Hashes the tarballs already on disk, so the pin describes the bytes a consumer will vendor. */
-export async function writtenPackPin(
+export function writtenPackPin(
+  fs: FileSystem.FileSystem,
   artifactDir: string,
   packed: readonly PackedTarball[],
   source: SourceState,
   repository: string,
-): Promise<PackPin> {
-  const entries = await Promise.all(packed.map(async item =>
-    digestTarball(item, await readFile(join(artifactDir, item.filename)))));
-  return createPackPin(source, repository, entries);
+) {
+  return Effect.gen(function* () {
+    const entries = yield* Effect.forEach(packed, item => {
+      if (!/^[A-Za-z0-9][A-Za-z0-9._+-]*\.tgz$/u.test(item.filename)) {
+        return Effect.fail(new Error('npm pack returned an invalid tarball filename.'));
+      }
+      return fs.readFile(join(artifactDir, item.filename)).pipe(Effect.map(bytes => digestTarball(item, bytes)));
+    });
+    return createPackPin(source, repository, entries);
+  });
 }

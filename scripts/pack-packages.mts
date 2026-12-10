@@ -87,7 +87,7 @@ const program = Effect.gen(function* () {
 function writePin(fs: FileSystem.FileSystem, results: readonly unknown[], source: SourceState) {
   return Effect.gen(function* () {
     const packed = results.map(result => readPackedTarball(result));
-    const pin = yield* Effect.tryPromise(() => writtenPackPin(artifactDir, packed, source, PIN_REPOSITORY));
+    const pin = yield* writtenPackPin(fs, artifactDir, packed, source, PIN_REPOSITORY);
     yield* fs.writeFileString(join(artifactDir, PACK_PIN_FILE), `${JSON.stringify(pin, null, 2)}\n`);
     process.stdout.write(`PINNED ${source.commit}${source.dirty ? ' (DIRTY: checkout has uncommitted changes)' : ''} -> ${PACK_PIN_FILE}\n`);
     for (const entry of pin.packages) process.stdout.write(`  ${entry.filename} sha256 ${entry.sha256}\n`);
