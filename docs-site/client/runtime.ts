@@ -1108,8 +1108,14 @@ function applyStageSettings(node, stage) {
   for (const [token, value] of Object.entries(stageTokenOverrides(settings))) stage.style.setProperty(token, value);
 }
 
-function stageTokenOverrides(settings: Partial<typeof STAGE_DEFAULTS>) {
-  const prefs: Parameters<typeof toTokenOverrides>[0] = {};
+type StagePersonalization = Parameters<typeof toTokenOverrides>[0];
+
+function stageTokenOverrides(settings: Partial<Pick<StagePersonalization, 'accent'>> & {
+  density?: StagePersonalization['density'] | '';
+  textScale?: string;
+  motion?: StagePersonalization['motion'];
+}) {
+  const prefs: StagePersonalization = {};
   if (settings.accent) prefs.accent = settings.accent;
   if (settings.density) prefs.density = settings.density;
   if (settings.textScale && Number(settings.textScale) !== 1) prefs.textScale = Number(settings.textScale);
