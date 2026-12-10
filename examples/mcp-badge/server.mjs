@@ -68,6 +68,7 @@ async function loadBadge(directory) {
 
 const directory = process.argv[2];
 if (!directory) throw new Error('Pass the Agent UI Kit artifacts/widgets directory.');
+const publishUi = process.argv.slice(3).includes('--publish-ui');
 const { resource, content } = await loadBadge(directory);
 const server = new McpServer({ name: 'agent-ui-kit-badge', version: catalog.packageVersion });
 
@@ -85,7 +86,7 @@ const tool = server.registerTool('show_status_badge', {
 }, badgeResult);
 
 server.server.oninitialized = () => {
-  if (!supportsMcpApps(server.server.getClientCapabilities())) return;
+  if (!publishUi && !supportsMcpApps(server.server.getClientCapabilities())) return;
   view.enable();
   tool.update({ _meta: withUiToolMetadata({}, resource.uri, ['model'])._meta });
 };

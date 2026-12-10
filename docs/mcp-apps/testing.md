@@ -4,6 +4,23 @@ Every claim on the other pages has a proof. This page names each proof and
 the command that runs it, so a change to the embedded mode can be checked at
 the right level rather than by running everything.
 
+## Verify the widget in each host
+
+Run the same tool with two sets of valid properties in each host and
+provider you support. Open both results in the conversation and confirm
+that the widget shows the expected changes. If the result appears as
+text alone, check for `_meta.ui.resourceUri` in `tools/list`, a successful
+`resources/read` for that URI, and a completed `ui/initialize` handshake.
+Keep the text in `content` useful on its own for that case.
+
+Check the widget in light and dark mode at the width it gets in the
+conversation. Check that its text wraps and that its typography, spacing,
+and background fit the host. For compact content such as a single Badge,
+try `prefersBorder: false` when the host provides a background. Inspect
+the result because the host decides how to apply the preference. If
+there is excess space, compare the reported content height with the
+actual frame height.
+
 ## Unit proofs (`vitest`, part of `pnpm gate`)
 
 | File | Proves |
