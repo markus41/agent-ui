@@ -148,9 +148,9 @@ export class Combobox extends SurfaceElement {
 
   protected override renderReady(): TemplateResult {
     const open = this.open && this.editable;
-    const options = open ? this.options : [];
-    const expanded = options.length > 0;
-    const activeIndex = options.findIndex(({ value, disabled }) => value === this.activeValue && !disabled);
+    const options = this.options;
+    const expanded = open && options.length > 0;
+    const activeIndex = expanded ? options.findIndex(({ value, disabled }) => value === this.activeValue && !disabled) : -1;
     return html`<div part="root">
       <label part="label" for="query">${this.label}</label>
       <input id="query" part="input" role="combobox" type="text" autocomplete="off"
