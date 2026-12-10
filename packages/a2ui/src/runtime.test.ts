@@ -597,6 +597,31 @@ describe('A2UIRuntime', () => {
     });
   });
 
+  it('uses each surface catalog to decide whether a named field is a prop or a slot', () => {
+    const slotsCatalog = 'aui://example/slots';
+    const runtime = createA2UIRuntime({
+      catalogs: {
+        [id]: { ...catalog, Example: { ...definition(z.object({ toolbar: z.string() })), acceptsChildren: false } },
+        [slotsCatalog]: { ...catalog, Example: catalog.Slots },
+      },
+    });
+    const example = { id: 'root', component: 'Example', toolbar: 'child' };
+    const child = { id: 'child', component: 'Text', text: 'Child' };
+    expect(runtime.apply(create('props')).ok).toBe(true);
+    expect(runtime.apply({
+      version: 'v0.9', [createKey]: { surfaceId: 'slots', [catalogKey]: slotsCatalog },
+    }).ok).toBe(true);
+    expect(runtime.apply(nodes([example], 'props')).ok).toBe(true);
+    expect(runtime.apply(nodes([example, child], 'slots')).ok).toBe(true);
+    expect(runtime.resolveSurface('props')).toMatchObject({ props: { toolbar: 'child' }, children: [] });
+    expect(runtime.resolveSurface('slots')?.children.map(node => node.id)).toEqual(['child']);
+
+    const before = runtime.getSnapshot();
+    const rejected = runtime.apply(nodes([{ ...child, text: 'Changed' }, { ...example, toolbar: false }], 'slots'));
+    expect(rejected.ok).toBe(false);
+    expect(runtime.getSnapshot()).toBe(before);
+  });
+
   it('rejects unrelated invalid literals even when another field is dynamically bound', () => {
     const runtime = createA2UIRuntime({ catalog });
     runtime.apply(create());
