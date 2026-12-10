@@ -1,5 +1,6 @@
 import type { FunctionN } from 'effect/Function';
 import type { MessageEventLike, MessageEventSource, PostMessageTarget } from './bridge.js';
+import { readMcpMessage } from './message-intake.js';
 import type { McpAppAuditRecord, McpAppCapability } from './host.js';
 import {
   createHostPeerActions,
@@ -14,7 +15,6 @@ import {
   parseCallToolResult,
   parseDisplayMode,
   parseHostContext,
-  parseJsonRpcMessage,
   type JsonRpcRequest,
   type ProtocolLimits,
 } from './protocol.js';
@@ -265,9 +265,9 @@ export class McpAppHostPeer {
   }
 
   #receiveEvent(event: MessageEventLike): void {
-    if (event.source !== this.#options.target || event.origin !== this.#origin) return;
-    const message = parseJsonRpcMessage(event.data, this.#options.protocolLimits);
-    if (!message) return;
+    const intake = readMcpMessage(event, this.#options.target, this.#origin, this.#options.protocolLimits);
+    if (intake.kind !== 'accepted') return;
+    const { message } = intake;
     switch (message.kind) {
       case 'request':
         void this.#handleRequest(message).catch(() => { this.destroy(); });
