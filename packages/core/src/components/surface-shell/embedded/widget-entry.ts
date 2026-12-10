@@ -61,6 +61,12 @@ export function applyContainerDimensions(
     if (dimensions?.maxWidth !== undefined) style.setProperty('max-width', `${dimensions.maxWidth}px`);
     else style.removeProperty('max-width');
   }
+  // A standalone grid must size from its rows when its host sizes the frame
+  // from the body. A viewport-relative scroll cap would shrink with the frame.
+  root.querySelector('body > aui-surface-shell > aui-data-grid:only-child')?.toggleAttribute(
+    'data-aui-content-height',
+    dimensions?.height === undefined,
+  );
 }
 
 /**
