@@ -37,9 +37,14 @@
   },
   "dependencies": {
     "@ahling_dev/agent-ui-core": "0.13.2",
-    "effect": "4.1.7",
     "lit": "^3.2.0",
     "zod": "^3.23.0"
+  },
+  "peerDependencies": {
+    "effect": "^4.1.7"
+  },
+  "devDependencies": {
+    "effect": "4.2.0"
   },
   "publishConfig": {
     "access": "public",
