@@ -44,6 +44,7 @@ export const COMPONENTS = [
   'choice-row',
   'clipboard',
   'collision-resolver',
+  'combobox',
   'command-palette',
   'container',
   'conversation-map',

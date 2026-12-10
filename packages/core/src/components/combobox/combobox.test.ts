@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { Combobox, ComboboxEntry } from './combobox.js';
+
+const options = [
+  { value: 'alpha', label: 'Design Alpha' },
+  { value: 'private', label: 'Design Private', disabled: true },
+  { value: 'beta', label: 'Design Beta' },
+];
+
+async function mount() {
+  const picker = new Combobox();
+  picker.label = 'Project';
+  picker.query = 'design';
+  picker.result = { kind: 'ready', requestId: 0, query: 'design', options };
+  document.body.append(picker);
+  await picker.updateComplete;
+  const input = picker.shadowRoot?.querySelector('input');
+  if (!input) throw new Error('Combobox input is missing');
+  return { picker, input };
+}
+
+function key(input: HTMLInputElement, keyName: string) {
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: keyName, bubbles: true, cancelable: true }));
+}
+
+function type(input: HTMLInputElement, value: string) {
+  input.value = value;
+  input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+}
+
+afterEach(() => { document.body.replaceChildren(); });
+
+describe('Combobox', () => {
+  it('keeps input focus, skips disabled options, and requests the active value', async () => {
+    const { picker, input } = await mount();
+    const selections: unknown[] = [];
+    picker.addEventListener('aui-combobox-option-selected', (event) => { if (event instanceof CustomEvent) selections.push(event.detail); });
+    input.focus();
+    key(input, 'ArrowDown');
+    key(input, 'ArrowDown');
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.activeElement).toBe(input);
+    expect(input.getAttribute('aria-activedescendant')).toBe('option-2');
+    key(input, 'Enter');
+    await picker.updateComplete;
+    expect(selections).toEqual([{ value: 'beta', label: 'Design Beta', query: 'design' }]);
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(input.value).toBe('design');
+  });
+
+  it('ignores a result for the same text from an earlier edit', async () => {
+    const { picker, input } = await mount();
+    const requests: unknown[] = [];
+    picker.addEventListener('aui-combobox-query-changed', (event) => { if (event instanceof CustomEvent) requests.push(event.detail); });
+    input.focus();
+    type(input, 'designs');
+    type(input, 'design');
+    await picker.updateComplete;
+    expect(requests).toEqual([{ query: 'designs', requestId: 1 }, { query: 'design', requestId: 2 }]);
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    picker.result = { kind: 'ready', requestId: 0, query: 'design', options };
+    await picker.updateComplete;
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    picker.result = { kind: 'ready', requestId: 1, query: 'designs', options };
+    await picker.updateComplete;
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    picker.result = { kind: 'ready', requestId: 2, query: 'design', options };
+    await picker.updateComplete;
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    key(input, 'Escape');
+    await picker.updateComplete;
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(picker.shadowRoot?.activeElement).toBe(input);
+  });
+
+  it('keeps the draft usable through pending, empty and failed lookups', async () => {
+    const { picker, input } = await mount();
+    input.focus();
+    type(input, 'none');
+    const results = [
+      { result: { kind: 'loading', requestId: 1, query: 'none' }, status: 'Searching…' },
+      { result: { kind: 'ready', requestId: 1, query: 'none', options: [] }, status: 'No matches.' },
+      { result: { kind: 'error', requestId: 1, query: 'none' }, status: 'Search failed.' },
+    ] as const;
+    for (const { result, status } of results) {
+      picker.result = result.kind === 'ready' ? { ...result, options: [] } : result;
+      await picker.updateComplete;
+      expect(input.disabled).toBe(false);
+      expect(input.value).toBe('none');
+      const statusElement = picker.shadowRoot?.querySelector('[part="feedback"]');
+      expect(statusElement?.getAttribute('role')).toBe('status');
+      expect(statusElement?.textContent).toContain(status);
+    }
+  });
+
+  it('refuses duplicate option keys in the catalog schema', () => {
+    const invalid = { label: 'Project', result: { kind: 'ready', requestId: 0, query: '', options: [options[0], options[0]] }, state: 'ready' };
+    expect(ComboboxEntry.props.safeParse(invalid).success).toBe(false);
+  });
+});

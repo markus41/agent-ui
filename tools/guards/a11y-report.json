@@ -569,6 +569,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "Combobox": {
+      "tagName": "aui-combobox",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "CommandPalette": {
       "tagName": "aui-command-palette",
       "states": [
