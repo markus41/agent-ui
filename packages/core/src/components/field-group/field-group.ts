@@ -36,8 +36,8 @@ export class FieldGroup extends SurfaceElement {
     return html`
       <fieldset part="root" aria-describedby=${describedBy || nothing}>
         <legend part="legend" dir="auto">${this.legend}</legend>
-        ${hint ? html`<p id="group-hint" class="hint" part="hint" dir="auto">${hint}</p>` : nothing}
-        ${error ? html`<p id="group-error" class="error" part="error" dir="auto">${error}</p>` : nothing}
+        <p id="group-hint" class="hint" part="hint" dir="auto" ?hidden=${!hint}>${hint}</p>
+        <p id="group-error" class="error" part="error" dir="auto" ?hidden=${!error}>${error}</p>
         <div class="fields" part="fields"><slot></slot></div>
       </fieldset>
     `;

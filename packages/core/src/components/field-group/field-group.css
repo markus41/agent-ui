@@ -1,7 +1,7 @@
 :host {
   display: block;
   min-inline-size: 0;
-  color: var(--aui-text, CanvasText);
+  color: var(--aui-text, #f7f9fc);
   font-family: var(--aui-font-sans, system-ui);
 }
 
@@ -23,16 +23,16 @@ legend {
 p {
   margin-block: var(--aui-space-1, 4px) 0;
   font-size: var(--aui-fs-caption, 14px);
-  line-height: 1.5;
+  line-height: var(--aui-leading-normal, 1.5);
   overflow-wrap: anywhere;
 }
 
 .hint {
-  color: var(--aui-text-soft, CanvasText);
+  color: var(--aui-text-soft, #b9c5d2);
 }
 
 .error {
-  color: var(--aui-color-danger, CanvasText);
+  color: var(--aui-color-danger, #ea8270);
   font-weight: var(--aui-weight-medium, 500);
 }
 

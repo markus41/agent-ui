@@ -21,7 +21,7 @@ it('keeps shared help and corrections associated with the native fieldset', asyn
     group.error = '';
     await group.updateComplete;
     expect(fieldset?.getAttribute('aria-describedby')).toBe('group-hint');
-    expect(fieldset?.querySelector('#group-error')).toBeNull();
+    expect(fieldset?.querySelector('#group-error')?.hasAttribute('hidden')).toBe(true);
     expect(fieldset?.querySelector('slot')?.assignedElements()).toEqual([input]);
     expect(input.value).toBe('08:00');
   } finally {
