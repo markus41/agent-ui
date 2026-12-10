@@ -341,8 +341,23 @@ export function supportsMcpApps(capabilities: unknown): boolean {
   return getMcpAppsCapability(capabilities)?.mimeTypes.includes(MCP_APP_MIME_TYPE) ?? false;
 }
 
+/**
+ * Host-side choices about the CSP that the resource itself cannot make.
+ *
+ * These are never read from the resource's `_meta.ui.csp`: a server cannot
+ * widen its own policy past what the spec allows. Only the host opts in.
+ */
+export type McpAppCspOptions = {
+  /**
+   * Adds `data:` to `font-src`, so a view can bundle its fonts inline
+   * (`@font-face { src: url(data:font/woff2;base64,...) }`) without
+   * declaring a remote resource domain. Off by default.
+   */
+  readonly allowDataFonts?: boolean;
+};
+
 /** Build the restrictive host CSP required by the stable MCP Apps spec. */
-export function buildMcpAppCsp(value?: ResourceCsp): string {
+export function buildMcpAppCsp(value?: ResourceCsp, options: McpAppCspOptions = {}): string {
   const csp = value === undefined ? undefined : validateResourceCsp(value);
   const resources = csp?.resourceDomains ?? [];
   const connect = csp?.connectDomains?.length
@@ -356,7 +371,7 @@ export function buildMcpAppCsp(value?: ResourceCsp): string {
     `style-src 'self' 'unsafe-inline' ${resources.join(' ')}`.trim(),
     `img-src 'self' data: ${resources.join(' ')}`.trim(),
     `media-src 'self' data: ${resources.join(' ')}`.trim(),
-    `font-src 'self' ${resources.join(' ')}`.trim(),
+    `font-src 'self' ${options.allowDataFonts === true ? 'data: ' : ''}${resources.join(' ')}`.trim(),
     `connect-src ${connect.join(' ')}`,
     `frame-src ${frame.join(' ')}`,
     "object-src 'none'",
