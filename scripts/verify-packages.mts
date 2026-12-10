@@ -43,6 +43,14 @@ const repositoryIssues = 'https://github.com/markus41/agent-ui/issues';
 const supportUrl = 'https://github.com/markus41/agent-ui/blob/main/SUPPORT.md';
 const upgradingUrl = 'https://github.com/markus41/agent-ui/blob/main/UPGRADING.md';
 
+/** Packed packages that must declare effect as a peer and never as a dependency. */
+const EFFECT_PEER_PACKAGES = new Set([
+  "@ahling_dev/agent-ui-core",
+  "@ahling_dev/agent-ui-mcp-apps",
+  "@ahling_dev/agent-ui-ag-ui",
+  "@ahling_dev/agent-ui-a2ui",
+]);
+
 /** Every installed directory of `name`, at any depth, hoisted or nested. */
 function findPackageCopies(modulesDir: string, name: string): string[] {
   if (!existsSync(modulesDir)) return [];
@@ -416,6 +424,12 @@ try {
   for (const pkg of PACKAGES) {
     const installed = await lstat(join(consumerDir, 'node_modules', ...pkg.name.split('/')));
     if (installed.isSymbolicLink()) fail(`${pkg.name} consumer resolved a workspace symlink`);
+    // A direct effect dependency at the host's exact version would dedupe and
+    // hide from the copy count below, so read the packed declaration itself.
+    const packed = JSON.parse(await readFile(join(consumerDir, 'node_modules', ...pkg.name.split('/'), 'package.json'), 'utf8'));
+    if (packed.dependencies?.effect !== undefined) fail(`${pkg.name} declares effect as a dependency instead of a peer`);
+    const usesEffect = packed.peerDependencies?.effect !== undefined;
+    if (EFFECT_PEER_PACKAGES.has(pkg.name) !== usesEffect) fail(`${pkg.name} effect peer declaration differs from the expected set`);
   }
   // Effect is a peer: the consumer's own copy must be the only one anywhere in the tree.
   const effectCopies = findPackageCopies(join(consumerDir, 'node_modules'), 'effect');
