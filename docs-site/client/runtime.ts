@@ -1101,7 +1101,8 @@ function applyStageSettings(node, stage) {
   node.dataset.brandStrength = settings.brand || 'inherit-host';
   node.dataset.displayMode = settings.display || 'inline';
 
-  for (const name of [...stage.style]) {
+  const styles = Array.from({ length: stage.style.length }, (_, index) => stage.style.item(index));
+  for (const name of styles) {
     if (name.startsWith('--aui-')) stage.style.removeProperty(name);
   }
   const prefs: Parameters<typeof toTokenOverrides>[0] = {};
