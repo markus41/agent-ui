@@ -94,6 +94,8 @@ wildcard: a wildcard is how a capability set stops being a decision.
 | `invoke-host-tool` | call host tools by name |
 | `write-clipboard-on-grant` | put text on the clipboard once you grant it |
 | `post-notification-on-grant` | raise a notification once you grant it |
+| `read-host-resource` | read resources the host makes available |
+| `send-host-message` | send a message to the host conversation |
 
 The ids name a **reach**, never a verdict, and that is load-bearing rather than
 stylistic. `tools/guards/consent-boundary.test.ts` matches consent vocabulary as

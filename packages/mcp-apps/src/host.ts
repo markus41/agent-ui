@@ -63,6 +63,8 @@ export const MCP_APP_CAPABILITIES = [
   'invoke-host-tool',
   'write-clipboard-on-grant',
   'post-notification-on-grant',
+  'read-host-resource',
+  'send-host-message',
 ] as const;
 
 export type McpAppCapability = (typeof MCP_APP_CAPABILITIES)[number];
@@ -83,6 +85,8 @@ export const MCP_APP_CAPABILITY_SUMMARIES: Readonly<Record<McpAppCapability, str
   'invoke-host-tool': 'call host tools by name',
   'write-clipboard-on-grant': 'put text on the clipboard once you grant it',
   'post-notification-on-grant': 'raise a notification once you grant it',
+  'read-host-resource': 'read resources the host makes available',
+  'send-host-message': 'send a message to the host conversation',
 });
 
 /**

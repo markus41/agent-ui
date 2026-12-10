@@ -268,6 +268,16 @@ export function createUiResource(options: CreateUiResourceOptions): {
   return { resource, content };
 }
 
+/** Resolve a tool's UI resource, including the legacy flat metadata key. */
+export function getToolUiResourceUri(tool: { readonly _meta?: unknown }): string | undefined {
+  if (tool._meta === undefined) return undefined;
+  const meta = cloneJsonObject(tool._meta);
+  const ui = meta['ui'];
+  const nested = isJsonObject(ui) ? ui['resourceUri'] : undefined;
+  const uri = nested === undefined ? meta['ui/resourceUri'] : nested;
+  return uri === undefined ? undefined : validateUiUri(uri);
+}
+
 export function createUiToolMetadata(
   resourceUri?: string,
   visibility?: readonly ToolVisibility[],

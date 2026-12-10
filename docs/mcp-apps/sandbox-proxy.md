@@ -2,9 +2,9 @@
 
 A web host must not load a `ui://` document directly. The spec puts an
 intermediate iframe, the sandbox proxy, on another origin between the host
-page and the view, so the view can never be same-origin with the host. The
-`./sandbox` entry of `@ahling_dev/agent-ui-mcp-apps` covers the handshake and
-the relay; the host still owns the iframes.
+page and the view, so the view can never be same-origin with the host.
+`@ahling_dev/agent-ui-mcp-apps` provides `McpAppHostPeer` for the host page
+and `SandboxRelay` for the proxy page. Your application creates both iframes.
 
 ## The handshake
 
@@ -21,19 +21,99 @@ to the view.
 
 ## Host side
 
+Use `getToolUiResourceUri(tool)` to resolve the tool's UI resource. Read the
+resource through your MCP client and use `createMcpAppHostPlan` to build the
+document and its CSP and iframe policy.
+
+Start listening before you navigate the proxy iframe. Check the
+proxy-ready event's source and origin before creating the peer. Attach the
+peer before sending the resource so it can receive the view's
+`ui/initialize` request.
+
 ```ts
+import { McpAppHostPeer } from '@ahling_dev/agent-ui-mcp-apps';
 import { createSandboxResourceReadyNotification, parseSandboxProxyReady } from '@ahling_dev/agent-ui-mcp-apps/sandbox';
 
-window.addEventListener('message', (event) => {
-  if (event.source !== proxy.contentWindow) return;
-  if (parseSandboxProxyReady(event.data)) {
-    proxy.contentWindow.postMessage(
-      createSandboxResourceReadyNotification({ html, csp, permissions }),
-      proxyOrigin,
-    );
-  }
-});
+function waitForProxy() {
+	return new Promise<Window>((resolve) => {
+		function onProxyReady(event: MessageEvent) {
+			const target = proxy.contentWindow;
+			if (!target || event.source !== target || event.origin !== proxyOrigin) return;
+			if (!parseSandboxProxyReady(event.data)) return;
+			window.removeEventListener('message', onProxyReady);
+			resolve(target);
+		}
+		window.addEventListener('message', onProxyReady);
+	});
+}
+
+async function startPeer() {
+	const ready = waitForProxy();
+	proxy.src = new URL('/sandbox.html', proxyOrigin).href;
+	const target = await ready;
+	const peer = new McpAppHostPeer({
+		target,
+		source: window,
+		targetOrigin: proxyOrigin,
+		resourceUri: plan.resourceUri,
+		hostInfo: { name: 'Review host', version: '1' },
+		hostContext: {
+			theme: 'light',
+			locale: navigator.language,
+			displayMode: 'inline',
+			availableDisplayModes: ['inline', 'fullscreen'],
+		},
+		grantedCapabilities: ['invoke-host-tool'],
+		handlers: {
+			callTool: ({ name, arguments: args }, { signal }) =>
+				callAuthorizedTool(name, args, signal),
+			requestDisplayMode: ({ mode }) => applyDisplayMode(mode),
+			sizeChanged: ({ height }) => {
+				if (height !== undefined) fitInlineFrame(height);
+			},
+		},
+	});
+
+	try {
+		target.postMessage(createSandboxResourceReadyNotification({ html: plan.document }), proxyOrigin);
+		await peer.waitUntilInitialized();
+		peer.sendToolInput({ arguments: toolArguments });
+		peer.sendToolResult(toolResult);
+		return peer;
+	} catch (error) {
+		peer.destroy();
+		throw error;
+	}
+}
+
+const peer = await startPeer();
 ```
+
+Use one peer per view resource. Call `updateHostContext(patch)` after
+initialization to send theme, layout, or locale updates. Send the final
+tool input once before the tool result. If tool execution is cancelled, call
+`sendToolCancelled(reason)`.
+
+The peer advertises and handles a privileged action when you supply both
+the grant and the handler.
+
+| Method | Grant | Handler |
+|---|---|---|
+| `tools/call` | `invoke-host-tool` | `callTool` |
+| `resources/read` | `read-host-resource` | `readResource` |
+| `ui/open-link` | `open-external-link` | `openLink` |
+| `ui/message` | `send-host-message` | `message.handle` |
+
+Check each tool name, URI, and link destination against your application's
+policy inside its handler. `onAudit` receives records of capability use
+and denials. Set `message.modalities` to accept content types beyond text.
+The display-mode handler returns the mode the host actually applied. It
+only receives requests for modes that the host and view support.
+
+Call `await peer.teardownResource({ reason })` before removing the frames.
+The peer aborts active handler signals, then detaches after the view replies
+or the request times out. For immediate cleanup, use `destroy()`. For an
+Effect scope, use `mountMcpAppHostPeer` from `./effect-host`.
 
 `createSandboxResourceReadyNotification` applies the same validation as
 `createUiResource`: a bounded HTML5 document, the CSP validator, the
@@ -82,7 +162,7 @@ through `onProtocolError` with the raw payload instead.
 
 - Serving the proxy document from an origin that is not the host's.
 - Applying `buildMcpAppCsp` and `buildIframeAllow` output to the inner iframe.
-- Sending `ui/resource-teardown` and waiting for the reply before removing the frames.
+- Calling `teardownResource()` and handling teardown failure before removing the frames.
 
 ## Related
 
