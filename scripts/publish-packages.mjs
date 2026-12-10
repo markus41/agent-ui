@@ -1,15 +1,21 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile, realpath } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import { PACKAGES, PACKAGE_VERSION, REPO_ROOT, tarballName } from './package-config.mts';
 import { spawnCliSync } from './run-cli.mts';
 
 const registry = 'https://registry.npmjs.org';
+const artifactDir = resolve(REPO_ROOT, 'artifacts', 'packages');
 
-async function inspectPackage({ name }) {
-  const spec = `${name}@${PACKAGE_VERSION}`;
-  const path = join(REPO_ROOT, 'artifacts', 'packages', tarballName(name));
-  const integrity = 'sha512-' + createHash('sha512').update(await readFile(path)).digest('base64');
+async function resolveTarball(name) {
+  const path = resolve(artifactDir, tarballName(name));
+  if (dirname(path) !== artifactDir || await realpath(path) !== path) {
+    throw new Error(`Tarball escapes the artifacts directory for ${name}.`);
+  }
+  return path;
+}
+
+async function readPublishedIntegrity(name) {
   const response = await fetch(`${registry}/${encodeURIComponent(name)}`, {
     headers: { accept: 'application/vnd.npm.install-v1+json' },
     signal: AbortSignal.timeout(15_000),
@@ -19,12 +25,28 @@ async function inspectPackage({ name }) {
   }
   if (!response.ok) throw new Error(`npm lookup for ${name} returned HTTP ${response.status}.`);
 
-  const { versions } = await response.json();
-  const published = versions[PACKAGE_VERSION];
-  if (published && published.dist?.integrity !== integrity) {
+  const versions = (await response.json())?.versions;
+  if (!versions || typeof versions !== 'object' || Array.isArray(versions)) {
+    throw new Error(`Invalid versions from npm for ${name}.`);
+  }
+  if (!Object.hasOwn(versions, PACKAGE_VERSION)) return undefined;
+
+  const integrity = versions[PACKAGE_VERSION]?.dist?.integrity;
+  if (typeof integrity !== 'string' || integrity.length === 0) {
+    throw new Error(`Invalid integrity from npm for ${name}@${PACKAGE_VERSION}.`);
+  }
+  return integrity;
+}
+
+async function inspectPackage({ name }) {
+  const spec = `${name}@${PACKAGE_VERSION}`;
+  const path = await resolveTarball(name);
+  const integrity = 'sha512-' + createHash('sha512').update(await readFile(path)).digest('base64');
+  const publishedIntegrity = await readPublishedIntegrity(name);
+  if (publishedIntegrity && publishedIntegrity !== integrity) {
     throw new Error(`${spec} already exists with different bytes. Prepare a new version.`);
   }
-  return { spec, path, published: Boolean(published) };
+  return { spec, path, published: publishedIntegrity === integrity };
 }
 
 // Check every tarball before the first registry write. PACKAGES is in dependency order.

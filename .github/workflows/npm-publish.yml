@@ -4,7 +4,11 @@ on:
   pull_request:
     paths:
       - .github/workflows/npm-publish.yml
+      - docs/contributing/gates.md
+      - scripts/package-config.mts
       - scripts/publish-packages.mjs
+      - scripts/publish-packages.test.mjs
+      - scripts/run-cli.mts
   workflow_dispatch:
     inputs:
       publish:
@@ -31,6 +35,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/publish-packages.test.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm gate
       - run: pnpm verify:packages
@@ -46,6 +51,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'markus41/agent-ui'
     needs: verify
     runs-on: ubuntu-24.04
+    environment: npm-publish
     timeout-minutes: 10
     concurrency:
       group: npm-publish
