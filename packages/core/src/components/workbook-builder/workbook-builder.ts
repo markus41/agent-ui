@@ -254,23 +254,71 @@ export class WorkbookBuilder extends SurfaceElement {
         </div>`;
     }
 
+    private panelSummary(w: WorkbookDesign, index: number, item: WorkbookChart | undefined) {
+        const styledTable = this.output(w) === 'table';
+        switch (this.panel) {
+            case 'preview':
+                return styledTable
+                    ? `Styled table · ${w.sheets.length} ${w.sheets.length === 1 ? 'sheet' : 'sheets'}`
+                    : `${w.cards?.length ?? 0} KPIs · ${w.charts?.length ?? 0} charts · ${w.sheets.length} source sheets`;
+            case 'chart':
+                return `Chart ${index + 1} of ${w.charts?.length ?? 0} · Select Edit this chart to change it`;
+            case 'design':
+                return this.designPage === 'chart' && item ? `Chart: ${item.chart.title}` : 'Editing workbook design.';
+            case 'data':
+                return `Edit a cell to update your ${styledTable ? 'table' : 'dashboard'}.`;
+        }
+    }
+
+    private renderChartPanel(w: WorkbookDesign, index: number, item: WorkbookChart | undefined) {
+        const charts = w.charts ?? [];
+        return html`
+            ${charts.length > 1 ? html`<div class="chart-picker"><aui-select label="Chart" .value=${String(index)} .options=${charts.map((chart, i) => ({ value: String(i), label: chart.chart.title || `Chart ${i + 1}` }))} ?disabled=${this.blocked} state="ready"
+                @aui-select-changed=${(event: CustomEvent<{ value: string }>) => { event.stopPropagation(); this.selected = Number(event.detail.value); }}></aui-select></div>` : nothing}
+            ${item ? html`<article class="chart"><strong class="chart-title" title=${item.chart.title}>${item.chart.title}</strong><div class="plot">${this.plot(w.sheets.find(sheet => sheet.name === item.sheet)!, item)}</div></article>`
+                : html`<p class="hint">Ready to create. Choose Customize to add a chart or Edit data to change the sheets.</p>`}`;
+    }
+
+    private renderEditingPanel(w: WorkbookDesign, index: number, item: WorkbookChart | undefined) {
+        const editedSheet = w.sheets.find(sheet => sheet.name === this.dataSheet) ?? w.sheets[0]!;
+        const isDesign = this.panel === 'design';
+        const editingChart = isDesign && this.designPage === 'chart' && item;
+        const livePreview = editingChart
+            ? html`<article class="chart" style=${this.officeStyle(w)}><strong class="chart-title">${item.chart.title}</strong><div class="plot">${this.plot(w.sheets.find(sheet => sheet.name === item.sheet)!, item)}</div></article>`
+            : this.overview(w, this.panel === 'data' ? editedSheet : undefined);
+        return html`<div class="live-preview" aria-label="Live workbook preview">${livePreview}</div>
+            <div class="inspector" data-builder-motion="inspector">${isDesign ? this.renderDesign(w, item, index) : this.renderData(w)}</div>`;
+    }
+
+    private renderFooter(w: WorkbookDesign) {
+        const showOverview = this.panel === 'chart' || this.panel === 'design';
+        const editingData = this.panel === 'data';
+        const editLabel = this.panel === 'chart' ? 'Edit this chart' : editingData ? this.overviewLabel(w) : 'Edit source data';
+        const openEditor = () => {
+            if (this.panel === 'chart') {
+                this.designPage = 'chart';
+                this.panel = 'design';
+                return;
+            }
+            this.panel = editingData ? 'preview' : 'data';
+        };
+        return html`<footer><div class="actions">
+            ${this.button(showOverview ? this.overviewLabel(w) : 'Design workbook', () => { this.panel = showOverview ? 'preview' : 'design'; }, false, true)}
+            ${this.button(editLabel, openEditor)}</div>${this.button('Undo', () => this.undo(), this.undoStack.length === 0)}</footer>`;
+    }
+
     protected override renderReady() {
         const w = this.optimistic ?? this.confirmed;
         if (!w) return html`<div class="root placeholder" part="root"></div>`;
-        const index = Math.max(0,Math.min(this.selected,(w.charts?.length??1)-1));
+        const index = Math.max(0, Math.min(this.selected, (w.charts?.length ?? 1) - 1));
         const item = w.charts?.[index];
-        const editedSheet = w.sheets.find(sheet => sheet.name === this.dataSheet) ?? w.sheets[0]!;
+        const bodyClass = this.panel === 'preview' || this.panel === 'chart' ? this.panel : 'editing';
         return html`<section class="root ${w.theme}" part="root">
-            <header><div><strong class="title" title=${w.title}>${w.title}</strong><p>${this.panel==='preview'?(this.output(w)==='table'?`Styled table · ${w.sheets.length} ${w.sheets.length===1?'sheet':'sheets'}`:`${w.cards?.length??0} KPIs · ${w.charts?.length??0} charts · ${w.sheets.length} source sheets`):this.panel==='chart'?`Chart ${index+1} of ${w.charts?.length??0} · Select Edit this chart to change it`:this.panel==='design'?this.designPage==='chart' && item ? 'Chart: '+item.chart.title : 'Editing workbook design.':`Edit a cell to update your ${this.output(w)==='table'?'table':'dashboard'}.`}</p></div><span class="file-kind">XLSX</span>${renderExpandControl(this, { expandable: this.expandable, displayMode: this.displayMode, surface: w.title, localeKey: 'workbookBuilder', tagBase: 'workbook-builder' })}</header>
-            <div class=${`body ${this.panel==='preview'||this.panel==='chart'?this.panel:'editing'} ${(w.cards?.length??0)>0?"has-metrics":""}`} part="canvas">
-                ${this.panel==='preview' ? this.overview(w) : this.panel==='chart' ? html`
-                    ${(w.charts?.length??0)>1 ? html`<div class="chart-picker"><aui-select label="Chart" .value=${String(index)} .options=${w.charts!.map((c,i)=>({value:String(i),label:c.chart.title||`Chart ${i+1}`}))} ?disabled=${this.blocked} state="ready" @aui-select-changed=${(e:CustomEvent<{value:string}>)=>{e.stopPropagation();this.selected=Number(e.detail.value);}}></aui-select></div>` : nothing}
-                    ${item ? html`<article class="chart"><strong class="chart-title" title=${item.chart.title}>${item.chart.title}</strong><div class="plot">${this.plot(w.sheets.find(s=>s.name===item.sheet)!,item)}</div></article>` : html`<p class="hint">Ready to create. Choose Customize to add a chart or Edit data to change the sheets.</p>`}
-                ` : html`<div class="live-preview" aria-label="Live workbook preview">
-                    ${this.panel==='data' ? this.overview(w,editedSheet) : this.panel==='design' && this.designPage==='chart' && item ? html`<article class="chart" style=${this.officeStyle(w)}><strong class="chart-title">${item.chart.title}</strong><div class="plot">${this.plot(w.sheets.find(s=>s.name===item.sheet)!,item)}</div></article>` : this.overview(w)}
-                </div><div class="inspector" data-builder-motion="inspector">${this.panel==='design' ? this.renderDesign(w,item,index) : this.renderData(w)}</div>`}
+            <header><div><strong class="title" title=${w.title}>${w.title}</strong><p>${this.panelSummary(w, index, item)}</p></div><span class="file-kind">XLSX</span>${renderExpandControl(this, { expandable: this.expandable, displayMode: this.displayMode, surface: w.title, localeKey: 'workbookBuilder', tagBase: 'workbook-builder' })}</header>
+            <div class=${`body ${bodyClass} ${(w.cards?.length ?? 0) > 0 ? 'has-metrics' : ''}`} part="canvas">
+                ${this.panel === 'preview' ? this.overview(w) : this.panel === 'chart' ? this.renderChartPanel(w, index, item) : this.renderEditingPanel(w, index, item)}
             </div>
-            <footer><div class="actions">${this.button(this.panel==='chart'||this.panel==='design'?this.overviewLabel(w):'Design workbook',()=>{this.panel=this.panel==='chart'||this.panel==='design'?'preview':'design';},false,true)}${this.button(this.panel==='chart'?'Edit this chart':this.panel==='data'?this.overviewLabel(w):'Edit source data',()=>{if(this.panel==='chart'){this.designPage='chart';this.panel='design';}else this.panel=this.panel==='data'?'preview':'data';})}</div>${this.button('Undo',()=>this.undo(),this.undoStack.length===0)}</footer>
+            ${this.renderFooter(w)}
         </section>`;
     }
 
