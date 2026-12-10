@@ -26,7 +26,7 @@ export class Heading extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
 
-  @property({ type: String }) accessor text = '';
+  @property({ type: String }) accessor text: string | null = '';
   @property({ type: String, attribute: 'heading-level' }) accessor headingLevel: HeadingLevel = DEFAULT_HEADING_LEVEL;
   @property({ type: String, reflect: true }) accessor rank: HeadingRank = 'section';
 

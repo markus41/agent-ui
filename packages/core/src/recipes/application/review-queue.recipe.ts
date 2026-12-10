@@ -11,15 +11,13 @@ export const recipe = defineRecipe({
     {
       name: 'default',
       fit: { placements: ['inline', 'pane', 'full-width'] },
-      html: `
-<aui-section id="root">
+      html: `<aui-section id="root">
   <aui-stack id="content">
     <aui-heading id="title"></aui-heading>
     <aui-select id="team"></aui-select>
     <aui-stat-tile id="count"></aui-stat-tile>
   </aui-stack>
-</aui-section>
-`.trim(),
+</aui-section>`,
       data: {
         root: { label: 'Review queue', state: 'ready' },
         content: { gap: '3', state: 'ready' },

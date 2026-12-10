@@ -6,7 +6,10 @@ const placementSchema = z.enum(RECIPE_PLACEMENTS);
 const widthSchema = z.number().finite().positive();
 
 export const recipeFitSchema = z.object({
-  placements: z.array(placementSchema).min(1),
+  placements: z.array(placementSchema).min(1).refine(
+    (placements) => new Set(placements).size === placements.length,
+    'Placements must be unique.',
+  ),
   minWidthPx: widthSchema.optional(),
 }).strict();
 

@@ -21,10 +21,11 @@ export class Section extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
 
-  @property({ type: String }) accessor label = '';
+  @property({ type: String }) accessor label: string | null = '';
 
   protected override renderReady(): TemplateResult {
-    return html`<section part="root" aria-label=${this.label?.trim() || nothing}><slot></slot></section>`;
+    const label = this.label?.trim() ?? '';
+    return html`<section part="root" aria-label=${label.length > 0 ? label : nothing}><slot></slot></section>`;
   }
 
   protected override renderLoading(): TemplateResult {

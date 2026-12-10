@@ -33,6 +33,23 @@ describe('Heading', () => {
       heading.removeAttribute('text');
       await heading.updateComplete;
       expect(heading.shadowRoot?.querySelector('h2')).toBeNull();
+      heading.state = 'offline';
+      await heading.updateComplete;
+      expect(heading.shadowRoot?.querySelector('[data-kind="offline"]')).not.toBeNull();
+    } finally {
+      heading.remove();
+    }
+  });
+
+  it.each(['loading', 'streaming', 'empty', 'error', 'offline'] as const)('renders the %s state', async (state) => {
+    const heading = new Heading();
+    heading.text = 'Review queue';
+    heading.state = state;
+    document.body.append(heading);
+    try {
+      await heading.updateComplete;
+      expect(heading.shadowRoot?.querySelector(`[data-kind="${state}"]`)).not.toBeNull();
+      expect(Boolean(heading.shadowRoot?.querySelector('h2'))).toBe(state === 'offline');
     } finally {
       heading.remove();
     }

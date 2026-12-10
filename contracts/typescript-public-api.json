@@ -600,7 +600,7 @@
         },
         "./components/heading": {
           "declaration": "dist/components/heading/heading.d.ts",
-          "sha256": "b328ab7505354087db4695a52322fd8d39fce9a81dd90a4f8ac6680e4bc8032c",
+          "sha256": "f56ba0181e4dc9a5247fd95694bc09dd27ad1254aaef35d6438e208bc76c8d54",
           "files": [
             "dist/components/heading/heading.d.ts",
             "dist/heading-level.d.ts",
@@ -926,7 +926,7 @@
         },
         "./components/section": {
           "declaration": "dist/components/section/section.d.ts",
-          "sha256": "6f1af623f4b04c225c6c65b0ecfbf794979167b4dab6908efa96b1607b2c26c9",
+          "sha256": "fb7ca7c901f53b0c26407e477547e6a0ef4da2d14d0d9797b1cadda2aefe3f4b",
           "files": [
             "dist/components/section/section.d.ts",
             "dist/states.d.ts",
@@ -1320,7 +1320,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "d2df8ad39487c431442947e9ba8f2280d674c02e99dac7bdae21cf9ad73b0352",
+          "sha256": "878bb04ee9eb694e5206f798e09d0d759c9d08f6ae5550fd8eb5b91b706fac5e",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1487,7 +1487,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "aed54698b590827c6cbd7a9214bf3a01e980a64dea9a6810d436cf2140844c63",
+          "sha256": "8d5d293ab22247474f4f1044db7c5046031b7f7350be06ed353d5b88dc7045ff",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1510,7 +1510,7 @@
         },
         "./recipes": {
           "declaration": "dist/recipes/index.d.ts",
-          "sha256": "7431e25ee54bb341bcdeb76f23e5d6f2c7ac71a9b4672cc00fd6d4e5e6102be7",
+          "sha256": "d8e74c3fb57a7f89abdfdea425842f60560b0dcf4a6e04e06af1abf2d72f503d",
           "files": [
             "dist/recipes/a2ui.d.ts",
             "dist/recipes/define.d.ts",

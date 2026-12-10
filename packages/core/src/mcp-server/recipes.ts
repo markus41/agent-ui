@@ -453,8 +453,8 @@ function chooseRecipe(
   if (context) return chooseFittingRecipe({ recipes, ranked, name, variant, context, mode });
   const candidates = ranked.slice(0, 5);
   if (name) return { name, variant, candidates, strategy: 'explicit', why: 'Caller selected this recipe.' };
-  const [first, second] = candidates;
-  if (first !== undefined && first.score !== second?.score) {
+  const first = candidates.at(0);
+  if (first !== undefined && first.score !== candidates.at(1)?.score) {
     return { name: first.name, variant, candidates, strategy: 'lexical-intent', why: first.why };
   }
   return { ok: true, payload: {
@@ -493,8 +493,9 @@ function contextualNameError(
   name: string | undefined,
   variant: string | undefined,
 ): ToolOutcome | undefined {
-  const [first, second] = ranked;
-  const strongest = first?.score !== second?.score ? first?.name : undefined;
+  const first = ranked.at(0);
+  const second = ranked.at(1);
+  const strongest = first !== undefined && first.score !== second?.score ? first.name : undefined;
   const target = name ?? (variant ? strongest : undefined);
   if (!target) return undefined;
   const recipe = resolveNamedRecipe(recipes, target);

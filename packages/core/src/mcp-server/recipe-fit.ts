@@ -59,10 +59,10 @@ export function selectFittingRecipe({ recipes, ranked, name, variantName, contex
     return recipe ? [collectFit({ recipe, hit, variantName, context, mode })] : [];
   });
   const candidates = matches.map((match) => match.candidate).filter((hit) => hit.variants.length > 0).slice(0, 5);
-  const [first, second] = candidates;
-  if (first !== undefined && first.score === input[0]?.score && first.score !== second?.score) {
-    const [variant, another] = first.variants;
-    if (variant !== undefined && another === undefined) {
+  const first = candidates.at(0);
+  if (first !== undefined && first.score === input.at(0)?.score && first.score !== candidates.at(1)?.score) {
+    const variant = first.variants.at(0);
+    if (variant !== undefined && first.variants.length === 1) {
       return { kind: 'selected', name: first.name, variant, why: first.why, candidates };
     }
   }
