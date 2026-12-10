@@ -4,6 +4,7 @@ import * as NodeRuntime from '@effect/platform-node-shared/NodeRuntime';
 import { join } from 'node:path';
 import { PACKAGES, REPO_ROOT } from './package-config.mts';
 import { spawnCliSync } from './run-cli.mts';
+import { PACK_PIN_FILE, readSourceState, writtenPackPin } from './pack-pin.mts';
 
 const dryRun = process.argv.includes('--dry-run');
 const artifactDir = join(REPO_ROOT, 'artifacts', 'packages');
@@ -14,6 +15,12 @@ const PackResult = Schema.StructWithRest(Schema.Struct({
   size: Schema.Number,
 }), [Schema.Record(Schema.String, Schema.Unknown)]);
 const readPackResults = Schema.decodeUnknownSync(Schema.Array(PackResult));
+const readPackedTarball = Schema.decodeUnknownSync(Schema.Struct({
+  name: Schema.String,
+  version: Schema.String,
+  filename: Schema.String,
+}));
+const PIN_REPOSITORY = 'https://github.com/markus41/agent-ui';
 
 function pack(pkg: (typeof PACKAGES)[number]) {
   return Effect.try(() => {
@@ -50,7 +57,22 @@ const program = Effect.gen(function* () {
     yield* fs.makeDirectory(artifactDir, { recursive: true });
   }
   const results = yield* Effect.forEach(PACKAGES, pack);
-  if (!dryRun) yield* fs.writeFileString(join(artifactDir, 'pack-manifest.json'), `${JSON.stringify(results, null, 2)}\n`);
+  if (dryRun) return;
+  yield* fs.writeFileString(join(artifactDir, 'pack-manifest.json'), `${JSON.stringify(results, null, 2)}\n`);
+  yield* writePin(fs, results);
 });
+
+// The pin is what a consumer vendors against: the source commit and each
+// tarball's sha256, hashed from the bytes on disk rather than npm's report.
+function writePin(fs: FileSystem.FileSystem, results: readonly unknown[]) {
+  return Effect.gen(function* () {
+    const packed = results.map(result => readPackedTarball(result));
+    const source = readSourceState(REPO_ROOT);
+    const pin = yield* Effect.promise(() => writtenPackPin(artifactDir, packed, source, PIN_REPOSITORY));
+    yield* fs.writeFileString(join(artifactDir, PACK_PIN_FILE), `${JSON.stringify(pin, null, 2)}\n`);
+    process.stdout.write(`PINNED ${source.commit}${source.dirty ? ' (DIRTY: tracked changes not in that commit)' : ''} -> ${PACK_PIN_FILE}\n`);
+    for (const entry of pin.packages) process.stdout.write(`  ${entry.filename} sha256 ${entry.sha256}\n`);
+  });
+}
 
 NodeRuntime.runMain(program.pipe(Effect.provide(NodeFileSystem.layer)));
