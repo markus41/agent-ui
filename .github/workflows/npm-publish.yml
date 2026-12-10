@@ -6,6 +6,7 @@ on:
       - .github/workflows/npm-publish.yml
       - docs/contributing/gates.md
       - scripts/package-config.mts
+      - scripts/pack-pin.mts
       - scripts/publish-packages.mjs
       - scripts/publish-packages.test.mjs
       - scripts/run-cli.mts
@@ -43,7 +44,9 @@ jobs:
         id: packages
         with:
           name: npm-packages-${{ github.sha }}-${{ github.run_attempt }}
-          path: artifacts/packages/*.tgz
+          path: |
+            artifacts/packages/*.tgz
+            artifacts/packages/vendor-pin.json
           if-no-files-found: error
           compression-level: 0
 
@@ -74,4 +77,6 @@ jobs:
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact-id }}
           path: artifacts/packages
-      - run: node scripts/publish-packages.mjs
+      - run: node scripts/publish-packages.mjs "$RELEASE_COMMIT"
+        env:
+          RELEASE_COMMIT: ${{ github.sha }}

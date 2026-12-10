@@ -1,20 +1,12 @@
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
-import { Effect, FileSystem } from 'effect';
-import { createHash } from 'node:crypto';
-import { dirname, resolve } from 'node:path';
-import { PACKAGES, PACKAGE_VERSION, REPO_ROOT, tarballName } from './package-config.mts';
+import { Effect } from 'effect';
+import { resolve } from 'node:path';
+import { PACKAGE_VERSION, REPO_ROOT } from './package-config.mts';
+import { verifyPackPin } from './pack-pin.mts';
 import { spawnCliSync } from './run-cli.mts';
 
 const registry = 'https://registry.npmjs.org';
 const artifactDir = resolve(REPO_ROOT, 'artifacts', 'packages');
-
-const resolveTarball = Effect.fnUntraced(function* (fs, name) {
-  const path = resolve(artifactDir, tarballName(name));
-  if (dirname(path) !== artifactDir || (yield* fs.realPath(path)) !== path) {
-    throw new Error(`Tarball escapes the artifacts directory for ${name}.`);
-  }
-  return path;
-});
 
 async function readPublishedIntegrity(name) {
   const response = await fetch(`${registry}/${encodeURIComponent(name)}`, {
@@ -40,12 +32,8 @@ async function readPublishedIntegrity(name) {
   return integrity;
 }
 
-const inspectPackage = Effect.fnUntraced(function* ({ name }) {
-  const fs = yield* FileSystem.FileSystem;
+const inspectPackage = Effect.fnUntraced(function* ({ name, path, integrity }) {
   const spec = `${name}@${PACKAGE_VERSION}`;
-  const path = yield* resolveTarball(fs, name);
-  const bytes = yield* fs.readFile(path);
-  const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64');
   const publishedIntegrity = yield* Effect.promise(() => readPublishedIntegrity(name));
   if (publishedIntegrity && publishedIntegrity !== integrity) {
     throw new Error(`${spec} already exists with different bytes. Prepare a new version.`);
@@ -54,8 +42,10 @@ const inspectPackage = Effect.fnUntraced(function* ({ name }) {
 });
 
 const publishPackages = Effect.gen(function* () {
-  // Check every tarball before the first registry write. PACKAGES is in dependency order.
-  const packages = yield* Effect.forEach(PACKAGES, inspectPackage, { concurrency: 'unbounded' });
+  const commit = process.argv[2];
+  if (!commit) return yield* Effect.fail(new Error('Pass the verified source commit to publish-packages.mjs.'));
+  const tarballs = yield* verifyPackPin(artifactDir, { commit, requireClean: true });
+  const packages = yield* Effect.forEach(tarballs, inspectPackage, { concurrency: 'unbounded' });
   for (const { spec, path, published } of packages) {
     if (published) {
       process.stdout.write(`Already published ${spec} with matching integrity.\n`);

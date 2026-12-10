@@ -6,13 +6,17 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { PACKAGES, PACKAGE_VERSION, REPO_ROOT, tarballName } from './package-config.mts';
+import { PACK_PIN_FILE, writtenPackPin } from './pack-pin.mts';
 
 const tarballs = PACKAGES.map(({ name }) => tarballName(name));
 const integrity = (bytes) => 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 const existing = (bytes) => ({ versions: { [PACKAGE_VERSION]: { dist: { integrity: integrity(bytes) } } } });
 const fresh = { versions: {} };
+const commit = '1bc9abbdbbe1cc7ec6fbb12d747fd1498db7bf77e';
 
-const publisherFixture = Effect.fnUntraced(function* ({ lastResponse = fresh, status = 200, symlinkTarball = false } = {}) {
+const publisherFixture = Effect.fnUntraced(function* ({
+  lastResponse = fresh, status = 200, symlinkTarball = false, alterTarball = false, dirty = false, revision = commit,
+} = {}) {
   const fs = yield* FileSystem.FileSystem;
   const temp = yield* fs.makeTempDirectoryScoped({ prefix: 'agent-ui-publish-' });
   const root = yield* fs.realPath(temp);
@@ -21,10 +25,19 @@ const publisherFixture = Effect.fnUntraced(function* ({ lastResponse = fresh, st
   yield* fs.makeDirectory(scripts);
   yield* fs.makeDirectory(artifacts, { recursive: true });
   yield* fs.symlink(join(REPO_ROOT, 'node_modules'), join(root, 'node_modules'));
-  for (const file of ['publish-packages.mjs', 'package-config.mts', 'run-cli.mts']) {
+  for (const file of ['publish-packages.mjs', 'package-config.mts', 'pack-pin.mts', 'run-cli.mts']) {
     yield* fs.copyFile(join(REPO_ROOT, 'scripts', file), join(scripts, file));
   }
-  for (const file of tarballs) yield* fs.writeFileString(join(artifacts, file), file);
+  const rows = yield* Effect.forEach(PACKAGES, ({ name }) => Effect.gen(function* () {
+    const filename = tarballName(name);
+    yield* fs.writeFileString(join(artifacts, filename), filename);
+    return {
+      name, filename, version: PACKAGE_VERSION, size: Buffer.byteLength(filename), integrity: integrity(filename),
+    };
+  }));
+  const pin = yield* writtenPackPin(artifacts, rows, { commit: revision, dirty });
+  yield* fs.writeFileString(join(artifacts, PACK_PIN_FILE), JSON.stringify(pin));
+  if (alterTarball) yield* fs.writeFileString(join(artifacts, tarballs.at(-1)), 'Changed after verification');
   if (symlinkTarball) {
     const last = tarballs.at(-1);
     const outside = join(root, last);
@@ -54,7 +67,7 @@ const publisherFixture = Effect.fnUntraced(function* ({ lastResponse = fresh, st
   `;
   const preloadPath = join(root, 'preload.mjs');
   yield* fs.writeFileString(preloadPath, preload);
-  const result = spawnSync(process.execPath, ['--import', preloadPath, join(scripts, 'publish-packages.mjs')], {
+  const result = spawnSync(process.execPath, ['--import', preloadPath, join(scripts, 'publish-packages.mjs'), commit], {
     cwd: root, encoding: 'utf8', timeout: 5_000,
   });
   if (result.error) throw result.error;
@@ -81,6 +94,9 @@ for (const [name, options, expected] of [
   ['a malformed registry response', { lastResponse: { versions: [] } }, /Invalid versions from npm/],
   ['a malformed published entry', { lastResponse: { versions: { [PACKAGE_VERSION]: { dist: {} } } } }, /Invalid integrity from npm/],
   ['a tarball symlink outside the artifacts directory', { symlinkTarball: true }, /Tarball escapes the artifacts directory/],
+  ['changed bytes in an unpublished tarball', { alterTarball: true }, /Vendor pin differs from tarball bytes/],
+  ['a pin from another source revision', { revision: 'another' }, /Vendor pin describes another source revision/],
+  ['a pin from a dirty checkout', { dirty: true }, /Vendor pin was recorded from a dirty checkout/],
 ]) {
   test(`preflight rejects ${name} before any publish`, async () => {
     const result = await runPublisher(options);
