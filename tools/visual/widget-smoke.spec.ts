@@ -229,25 +229,22 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
   await page.goto(await withHostCsp('data-grid.html'));
   await page.waitForFunction(() => customElements.get('aui-data-grid') !== undefined);
 
-  await page.evaluate(() => {
-    window.postMessage({
-      jsonrpc: '2.0',
-      method: 'ui/notifications/host-context-changed',
-      params: { displayMode: 'inline', containerDimensions: { width: 590, maxHeight: 2000 } },
-    }, '*');
-    window.postMessage({
-      jsonrpc: '2.0',
-      method: 'ui/notifications/tool-result',
-      params: {
-        content: [],
-        structuredContent: {
-          state: 'ready',
-          label: 'Review queue',
-          columns: [{ key: 'name', label: 'Document' }],
-          rows: [{ name: 'Field guide' }, { name: 'Retention plan' }, { name: 'Release notes' }],
-        },
-      },
-    }, '*');
+  const notify = (method: string, params: object) => page.evaluate(([name, body]) => {
+    window.postMessage({ jsonrpc: '2.0', method: name, params: body }, { targetOrigin: window.location.origin });
+  }, [method, params] as const);
+
+  await notify('ui/notifications/host-context-changed', {
+    displayMode: 'inline',
+    containerDimensions: { width: 590, maxHeight: 2000 },
+  });
+  await notify('ui/notifications/tool-result', {
+    content: [],
+    structuredContent: {
+      state: 'ready',
+      label: 'Review queue',
+      columns: [{ key: 'name', label: 'Document' }],
+      rows: [{ name: 'Field guide' }, { name: 'Retention plan' }, { name: 'Release notes' }],
+    },
   });
 
   const grid = page.locator('aui-data-grid');
@@ -265,12 +262,9 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
   expect(heights?.scroller).toBe(heights?.rows);
   expect(heights?.body).toBeGreaterThan(80);
 
-  await page.evaluate(() => {
-    window.postMessage({
-      jsonrpc: '2.0',
-      method: 'ui/notifications/host-context-changed',
-      params: { displayMode: 'inline', containerDimensions: { width: 590, height: 80 } },
-    }, '*');
+  await notify('ui/notifications/host-context-changed', {
+    displayMode: 'inline',
+    containerDimensions: { width: 590, height: 80 },
   });
   await expect.poll(async () => (await scrollMetrics())?.scroller).toBe(48);
 });
