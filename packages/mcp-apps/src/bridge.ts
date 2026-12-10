@@ -1,4 +1,11 @@
 import {
+  assertTimeout,
+  normalizeContent,
+  safeExternalUrl,
+  validateContentBlock,
+  validateToolName,
+} from './wire-validation.js';
+import {
   cloneJsonObject,
   cloneJsonValue,
   isJsonObject,
@@ -45,7 +52,6 @@ import {
   type ReadResourceResult,
   type RequestId,
   type SamplingResult,
-  type SupportedContentBlockModalities,
 } from './types.js';
 
 export type PostMessageTarget = {
@@ -202,14 +208,6 @@ function normalizeCapabilities(value: AppCapabilities | undefined): AppCapabilit
   return output;
 }
 
-function assertTimeout(value: number | undefined, fallback: number): number {
-  const timeout = value ?? fallback;
-  if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000) {
-    throw new ProtocolError('Request timeout must be between 1 and 300000 milliseconds.');
-  }
-  return timeout;
-}
-
 function assertIntegerLimit(
   value: number | undefined,
   fallback: number,
@@ -228,26 +226,6 @@ function requestKey(id: RequestId): string {
   return `${typeof id}:${String(id)}`;
 }
 
-function safeExternalUrl(raw: string): string {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch (error) {
-    throw new ProtocolError('openLink requires a valid absolute URL.', { cause: error });
-  }
-  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) {
-    throw new ProtocolError('openLink permits only credential-free HTTP(S) URLs.');
-  }
-  return url.href;
-}
-
-function validateToolName(name: unknown): string {
-  if (typeof name !== 'string' || !/^[A-Za-z0-9_.-]{1,128}$/u.test(name)) {
-    throw new ProtocolError('Tool name must match [A-Za-z0-9_.-] and be at most 128 characters.');
-  }
-  return name;
-}
-
 function serializeCapabilities(capabilities: AppCapabilities): JsonObject {
   const output: Record<string, JsonValue> = Object.create(null) as Record<string, JsonValue>;
   if (capabilities.experimental) output['experimental'] = capabilities.experimental;
@@ -260,103 +238,6 @@ function serializeCapabilities(capabilities: AppCapabilities): JsonObject {
     output['availableDisplayModes'] = [...capabilities.availableDisplayModes];
   }
   return output;
-}
-
-function contentCapability(type: string): keyof SupportedContentBlockModalities | null {
-  switch (type) {
-    case 'text': return 'text';
-    case 'image': return 'image';
-    case 'audio': return 'audio';
-    case 'resource': return 'resource';
-    case 'resource_link': return 'resourceLink';
-    default: return null;
-  }
-}
-
-function requireString(record: JsonObject, key: string, label: string, allowEmpty = false): string {
-  const value = record[key];
-  if (typeof value !== 'string' || (!allowEmpty && value.length === 0)) {
-    throw new ProtocolError(`${label}.${key} must be ${allowEmpty ? 'a string' : 'a non-empty string'}.`);
-  }
-  return value;
-}
-
-function requireMimeType(record: JsonObject, label: string): void {
-  const mimeType = requireString(record, 'mimeType', label);
-  if (!/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/iu.test(mimeType)) {
-    throw new ProtocolError(`${label}.mimeType must be a valid media type.`);
-  }
-}
-
-function requireBase64(record: JsonObject, key: string, label: string): void {
-  const value = requireString(record, key, label);
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(value)) {
-    throw new ProtocolError(`${label}.${key} must be valid base64.`);
-  }
-}
-
-function requireUri(record: JsonObject, key: string, label: string): void {
-  const value = requireString(record, key, label);
-  try {
-    void new URL(value);
-  } catch (error) {
-    throw new ProtocolError(`${label}.${key} must be an absolute URI.`, { cause: error });
-  }
-}
-
-function validateContentBlock(block: ContentBlock, label: string): void {
-  switch (block.type) {
-    case 'text':
-      requireString(block, 'text', label, true);
-      return;
-    case 'image':
-    case 'audio':
-      requireBase64(block, 'data', label);
-      requireMimeType(block, label);
-      return;
-    case 'resource_link': {
-      requireString(block, 'name', label);
-      requireUri(block, 'uri', label);
-      if (block['mimeType'] !== undefined) requireMimeType(block, label);
-      const size = block['size'];
-      if (size !== undefined && (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0)) {
-        throw new ProtocolError(`${label}.size must be a non-negative integer when supplied.`);
-      }
-      return;
-    }
-    case 'resource': {
-      const resource = block['resource'];
-      if (!isJsonObject(resource)) throw new ProtocolError(`${label}.resource must be an object.`);
-      requireUri(resource, 'uri', `${label}.resource`);
-      if (resource['mimeType'] !== undefined) requireMimeType(resource, `${label}.resource`);
-      const hasText = Object.hasOwn(resource, 'text');
-      const hasBlob = Object.hasOwn(resource, 'blob');
-      if (hasText === hasBlob) {
-        throw new ProtocolError(`${label}.resource must contain exactly one of text or blob.`);
-      }
-      if (hasText) requireString(resource, 'text', `${label}.resource`, true);
-      else requireBase64(resource, 'blob', `${label}.resource`);
-      return;
-    }
-  }
-}
-
-function normalizeContent(
-  content: readonly ContentBlock[],
-  modalities: SupportedContentBlockModalities,
-  capability: string,
-): ContentBlock[] {
-  if (!Array.isArray(content) || content.length === 0) {
-    throw new ProtocolError(`${capability} content must be a non-empty array.`);
-  }
-  return content.map((block) => {
-    const parsed = cloneJsonObject(block) as ContentBlock;
-    const modality = typeof parsed.type === 'string' ? contentCapability(parsed.type) : null;
-    if (!modality) throw new ProtocolError(`${capability} contains an unsupported content block type.`);
-    if (!modalities[modality]) throw new CapabilityUnavailableError(`${capability}.${modality}`);
-    validateContentBlock(parsed, `${capability}.${parsed.type}`);
-    return parsed;
-  });
 }
 
 /**
