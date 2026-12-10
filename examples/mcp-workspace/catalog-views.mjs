@@ -1,4 +1,5 @@
 import { views } from './views.mjs';
+import { artifactDraftApps, artifactDraftViews } from './artifact-drafts.mjs';
 import { catalogPreviewCopy } from './catalog-preview-document.mjs';
 
 const sampleProps = {
@@ -32,10 +33,11 @@ function describeValue(value, label) {
 /** Share catalog-derived demos between the browser gallery and the stdio host. */
 export function catalogPreviewViews(catalog, widgets) {
   const covered = new Set(views.filter(view => !view.resourceId).map(view => view.component).filter(Boolean));
+  const drafts = new Set(artifactDraftApps.map(app => app.id));
   const byComponent = new Map(widgets
-    .filter(widget => widget.component && !widget.recipe && widget.id !== 'surface')
+    .filter(widget => widget.component && !widget.recipe && widget.id !== 'surface' && !drafts.has(widget.id))
     .map(widget => [widget.component, widget]));
-  return catalog.components.filter(component => !covered.has(component.name)).map(component => {
+  const previews = catalog.components.filter(component => !covered.has(component.name)).map(component => {
     const widget = byComponent.get(component.name);
     if (!widget || !component.preview?.props) throw new Error(`Missing widget or preview for ${component.name}`);
     const props = { ...component.preview.props, ...sampleProps[component.name] };
@@ -50,4 +52,5 @@ export function catalogPreviewViews(catalog, widgets) {
       answer: () => ({ text, props }),
     };
   });
+  return [...artifactDraftViews(catalog), ...previews];
 }

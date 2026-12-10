@@ -491,7 +491,7 @@
         },
         "./components/document-builder": {
           "declaration": "dist/components/document-builder/document-builder.d.ts",
-          "sha256": "315a6205afd8717447c03073cb4b404858b9ef671e1cb88c402b3e0f716ed91a",
+          "sha256": "74ef5d37fe4e4b30713b7547b349b05ebe9309b2be2bfdf74f1116270092394f",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/document-builder/document-builder.d.ts",
@@ -1281,7 +1281,7 @@
         },
         "./components/workbook-builder": {
           "declaration": "dist/components/workbook-builder/workbook-builder.d.ts",
-          "sha256": "895f753c9a043b6ec51e1e1047e4a96bf9748a42cda90b8431f8447f7cd6dfef",
+          "sha256": "78ee732c776338677e83855606e0f9d08c125f555aa0c5049f3432fdba02cbef",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/workbook-builder/workbook-builder.d.ts",
@@ -1300,7 +1300,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "6d83c36c2a1e39cc877f6f40daee69e9691ee43d1163abeaf7138165babd9385",
+          "sha256": "5ca27a4f4ed5f9bea1ef8b1d57c2c54e4088367ca030c928acc044ff7a46b9fd",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",

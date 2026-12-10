@@ -4,6 +4,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
+import { builderMotion } from '../../builder-motion.js';
 import type { SurfaceState } from '../../states.js';
 import '@ahling_dev/agent-ui-core/components/button';
 import '@ahling_dev/agent-ui-core/components/select';
@@ -33,7 +34,7 @@ type DetailField = 'title' | 'subtitle' | 'purpose' | 'organization' | 'prepared
 type PreviewPage = { kind: 'title' } | { kind: 'section'; index: number; withTitle: boolean } | { kind: 'table' };
 @customElement('aui-document-builder')
 export class DocumentBuilder extends SurfaceElement {
-  static override styles = [stateStyles, expandControlStyles, css`${unsafeCSS(styles)}`];
+  static override styles = [stateStyles, builderMotion, expandControlStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy = STATE_COPY;
   protected override get reservesReadyBox() { return true; }
   @property({ attribute: false }) accessor document: DocumentDraft | undefined;
@@ -196,6 +197,7 @@ export class DocumentBuilder extends SurfaceElement {
     const pages = this.pages(draft), index = this.previewIndex(draft, pages), page = pages[index]!;
     const isDeck = draft.format === 'presentation';
     const unit = isDeck ? 'Slide' : 'Page';
+    const followsSelection = ['content', 'table', 'details'].includes(this.panel);
     const runningHead = draft.design.organization || draft.design.purpose?.trim() || draft.design.title;
     return html`<div class="preview">
       <div class="sheet">
@@ -204,9 +206,9 @@ export class DocumentBuilder extends SurfaceElement {
           ${this.sheetPage(draft, page)}
         </article>
       </div>
-      <div class="pager">${this.button('Previous', () => { this.previewPage = index - 1; }, index === 0, false, true)}
+      ${followsSelection ? nothing : html`<div class="pager">${this.button('Previous', () => { this.previewPage = index - 1; }, index === 0, false, true)}
         <span>${unit} ${index + 1} of ${pages.length}</span>
-        ${this.button('Next', () => { this.previewPage = index + 1; }, index + 1 >= pages.length, false, true)}</div>
+        ${this.button('Next', () => { this.previewPage = index + 1; }, index + 1 >= pages.length, false, true)}</div>`}
     </div>`;
   }
   private customize(draft: DocumentDraft) {
@@ -242,6 +244,27 @@ export class DocumentBuilder extends SurfaceElement {
         @input=${(event: Event) => this.change(next => { next.design[field] = (event.target as HTMLInputElement).value; }, false, `document-detail-${field}`)} @blur=${() => this.endTyping()}/></label>
     </div>`;
   }
+  private addParagraph(sectionIndex: number, after: number) {
+    this.change(draft => {
+      const section = draft.sections.at(sectionIndex);
+      if (!section) return;
+      const lines = section.lines;
+      const next = Math.min(after + 1, lines.length);
+      lines.splice(next, 0, '');
+      this.paragraphIndex = next;
+    });
+  }
+
+  private removeParagraph(sectionIndex: number, index: number) {
+    this.change(draft => {
+      const section = draft.sections.at(sectionIndex);
+      if (!section) return;
+      const lines = section.lines;
+      lines.splice(index, 1);
+      this.paragraphIndex = Math.min(index, lines.length - 1);
+    });
+  }
+
   private content(draft: DocumentDraft) {
     const index = Math.min(this.sectionIndex, Math.max(0, draft.sections.length - 1)), section = draft.sections[index];
     if (!section) return html`<p>Add a section from Customize → More, or edit the table.</p>`;
@@ -255,6 +278,10 @@ export class DocumentBuilder extends SurfaceElement {
       <div class="pager">${this.button('Previous', () => { this.paragraphIndex = line - 1; }, line === 0, false, true)}
         <span>Paragraph ${line + 1}/${Math.max(1, section.lines.length)}</span>
         ${this.button('Next', () => { this.paragraphIndex = line + 1; }, line + 1 >= section.lines.length, false, true)}</div>
+      <div class="actions">
+        ${this.button('Add paragraph', () => { this.addParagraph(index, line); }, section.lines.length >= 32, false, true)}
+        ${this.button('Remove paragraph', () => { this.removeParagraph(index, line); }, section.lines.length <= 1, false, true)}
+      </div>
     </div>`;
   }
   private table(draft: DocumentDraft) {
@@ -262,20 +289,53 @@ export class DocumentBuilder extends SurfaceElement {
     if (!table) return html`<p>This document has no table.</p>`;
     const first = this.tablePage * 25;
     return html`<div class="table-editor"><div class="table-scroll"><table><thead><tr>${table.columns.map(col => html`<th>${col}</th>`)}</tr></thead><tbody>
-      ${table.rows.slice(first, first + 25).map((row, offset) => html`<tr>${table.columns.map((col, i) => html`<td><input aria-label=${`Row ${first + offset + 1}, ${col}`} maxlength="512" .value=${row[i] ?? ''} ?disabled=${this.blocked} @input=${(e: Event) => this.change(d => { const cells = d.table!.rows[first + offset]!; while (cells.length <= i) cells.push(''); cells[i] = (e.target as HTMLInputElement).value; }, false, `table-${first + offset}-${i}`)} @blur=${()=>this.endTyping()}/></td>`)}</tr>`)}</tbody></table></div>
+      ${table.rows.slice(first, first + 25).map((row, offset) => html`<tr>
+        ${table.columns.map((column, index) => this.tableCell(first + offset, index, column, row.at(index) ?? ''))}
+      </tr>`)}</tbody></table></div>
       <div class="pager">${this.button('Previous rows', () => { this.tablePage--; }, first === 0, false, true)}<span>${Math.min(first + 1, table.rows.length)}–${Math.min(first + 25, table.rows.length)} / ${table.rows.length}</span>${this.button('Next rows', () => { this.tablePage++; }, first + 25 >= table.rows.length, false, true)}</div></div>`;
   }
+
+  private tableCell(rowIndex: number, columnIndex: number, column: string, value: string) {
+    return html`<td><input aria-label=${`Row ${rowIndex + 1}, ${column}`} maxlength="512"
+      .value=${value} ?disabled=${this.blocked}
+      @input=${this.editTableCell.bind(this, rowIndex, columnIndex, column)}
+      @blur=${() => { this.endTyping(); }}/></td>`;
+  }
+
+  private editTableCell(rowIndex: number, columnIndex: number, column: string, event: Event) {
+    const input = event.currentTarget;
+    if (!(input instanceof HTMLInputElement)) return;
+    const value = input.value;
+    const table = (this.optimistic ?? this.confirmed)?.table;
+    if (table?.columns.at(columnIndex) !== column || !table.rows.at(rowIndex)) return;
+    this.change(draft => {
+      const cells = draft.table?.rows.at(rowIndex);
+      if (!cells) return;
+      while (cells.length <= columnIndex) cells.push('');
+      cells.splice(columnIndex, 1, value);
+    }, false, `table-${rowIndex}-${columnIndex}`);
+  }
+  private renderFooter(draft: DocumentDraft) {
+    const editing = ['content', 'table'].includes(this.panel), customizing = !editing && this.panel !== 'preview';
+    const isPresentation = draft.format === 'presentation';
+    const designLabel = isPresentation ? 'Design slides' : 'Design Word';
+    const editLabel = isPresentation ? 'Edit slides' : 'Edit sections';
+    const editPanel = draft.sections.length ? 'content' : 'table';
+    return html`<footer><div class="actions">
+      ${this.button(customizing ? 'Preview' : designLabel, () => { this.panel = customizing ? 'preview' : 'look'; }, false, true)}
+      ${this.button(editing ? 'Preview' : editLabel, () => { this.panel = editing ? 'preview' : editPanel; })}
+      </div>${this.button('Undo', () => { this.undo(); }, !this.history.length)}</footer>`;
+  }
+
   protected override renderReady() {
     const draft = this.optimistic ?? this.confirmed;
     if (!draft) return html`<div class="root placeholder" part="root"></div>`;
-    const editing = ['content', 'table'].includes(this.panel), customizing = !editing && this.panel !== 'preview';
     return html`<section class="root" part="root">
-      <header><div><strong title=${draft.design.title}>${draft.design.title || 'Untitled document'}</strong><p>${draft.sections.length} sections${draft.table ? ` · ${draft.table.rows.length} table rows` : ''} · Changes apply to the file</p></div><span>${draft.format === 'document' ? 'DOCX' : 'PPTX'}</span>${renderExpandControl(this, { expandable: this.expandable, displayMode: this.displayMode, surface: draft.design.title, localeKey: 'documentBuilder', tagBase: 'document-builder' })}</header>
+      <header><div><strong title=${draft.design.title}>${draft.design.title || 'Untitled document'}</strong><p>${draft.sections.length} sections${draft.table ? ` · ${draft.table.rows.length} table rows` : ''}</p></div><span>${draft.format === 'document' ? 'DOCX' : 'PPTX'}</span>${renderExpandControl(this, { expandable: this.expandable, displayMode: this.displayMode, surface: draft.design.title, localeKey: 'documentBuilder', tagBase: 'document-builder' })}</header>
       <div class=${`body ${this.panel === 'preview' ? 'preview-only' : 'editing'}`} part="canvas">
-        ${this.panel === 'preview' ? this.preview(draft) : html`<div class=${`live-preview ${this.panel === 'content' ? 'content-focus' : ''}`} aria-label="Live document preview">${this.preview(draft)}</div><div class="inspector">${this.panel === 'content' ? this.content(draft) : this.panel === 'table' ? this.table(draft) : this.customize(draft)}</div>`}
+        ${this.panel === 'preview' ? this.preview(draft) : html`<div class=${`live-preview ${this.panel === 'content' ? 'content-focus' : ''}`} aria-label="Live document preview">${this.preview(draft)}</div><div class="inspector" data-builder-motion="inspector">${this.panel === 'content' ? this.content(draft) : this.panel === 'table' ? this.table(draft) : this.customize(draft)}</div>`}
       </div>
-      <footer><div class="actions">${this.button(customizing ? 'Preview' : (draft.format === 'presentation' ? 'Design slides' : 'Design Word'), () => { this.panel = customizing ? 'preview' : 'look'; }, false, true)}
-        ${this.button(editing ? 'Preview' : (draft.format === 'presentation' ? 'Edit slides' : 'Edit sections'), () => { this.panel = editing ? 'preview' : draft.sections.length ? 'content' : 'table'; })}</div>${this.button('Undo', () => this.undo(), !this.history.length)}</footer>
+      ${this.renderFooter(draft)}
     </section>`;
   }
 }

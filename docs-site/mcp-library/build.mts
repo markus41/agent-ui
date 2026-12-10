@@ -41,7 +41,7 @@ export async function buildMcpLibrary(outDir: string) {
       const { text, props } = view.answer(view.sample);
       return {
         name: view.name, title: view.title, description: view.description, widget: widget.resource,
-        group: view.widgetId ? 'Catalog components' : 'Working examples',
+        group: view.previewTag ? 'Catalog components' : 'Working examples',
         ...('component' in view ? { component: view.component } : {}),
         file: widget.file, text, props: 'component' in view ? { state: 'ready', ...props } : props,
       };
