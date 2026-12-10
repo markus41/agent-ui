@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { createReadStream } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -167,10 +168,12 @@ test('a tool result binds its structuredContent onto the slotted component', asy
 });
 
 test('a recipe app discards its previous view when a replacement result is invalid', async ({ page }) => {
-  const html = await readFile(join(WIDGETS_DIR, 'quota-usage.html'), 'utf8');
   const server = createServer((_request, response) => {
     response.writeHead(200, { 'Content-Type': 'text/html', 'Content-Security-Policy': buildMcpAppCsp() });
-    response.end(html);
+    const fixture = createReadStream(join(WIDGETS_DIR, 'quota-usage.html'));
+    fixture.on('error', () => { response.destroy(); });
+    response.on('close', () => { fixture.destroy(); });
+    fixture.pipe(response);
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
