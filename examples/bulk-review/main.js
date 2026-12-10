@@ -109,6 +109,13 @@ function submit(keys) {
   renderPage();
 }
 
+function onAvailableClick(button, action) {
+  button.addEventListener('click', () => {
+    if (button.hidden || button.getAttribute('aria-disabled') === 'true') return;
+    action();
+  });
+}
+
 grid.addEventListener('aui-selection-change', ({ detail }) => {
   const rejected = detail.keys.find((key) => reviewed.has(key));
   selected = new Set(detail.keys.filter((key) => !reviewed.has(key)));
@@ -118,21 +125,21 @@ grid.addEventListener('aui-selection-change', ({ detail }) => {
   }
   renderSelection();
 });
-selectPage.addEventListener('click', () => {
+onAvailableClick(selectPage, () => {
   for (const { key } of currentPage()) {
     if (!reviewed.has(key)) selected.add(key);
   }
   renderSelection();
 });
-clear.addEventListener('click', () => {
+onAvailableClick(clear, () => {
   selected.clear();
   renderSelection();
 });
-review.addEventListener('click', () => submit([...selected]));
-retry.addEventListener('click', () => {
+onAvailableClick(review, () => submit([...selected]));
+onAvailableClick(retry, () => {
   submit(retryableSelection());
   if (retry.hidden) outcome.focus();
 });
-previous.addEventListener('click', () => changePage(-1));
-next.addEventListener('click', () => changePage(1));
+onAvailableClick(previous, () => changePage(-1));
+onAvailableClick(next, () => changePage(1));
 renderPage();
