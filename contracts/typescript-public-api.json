@@ -273,7 +273,7 @@
         },
         "./components/button": {
           "declaration": "dist/components/button/button.d.ts",
-          "sha256": "bd6a88c214a3e61dad4953efdfe9e3ae4288f8de6d6dc31c85b0f491aa6ee810",
+          "sha256": "90301e893c6d4590acb12b0a53338613cf5c8bc26ce17d03f5408efb2d4072d0",
           "files": [
             "dist/components/button/button.d.ts",
             "dist/states.d.ts",
@@ -1358,7 +1358,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "c3fdde878f03e4754e3a4cd004ce210aac41c2982f2ce8c7678ee70706f98242",
+          "sha256": "b01b68bf321636ed4096f8e9ca855a0c2299d9f2a6f0c2bd2a5bbb0ba9074268",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",

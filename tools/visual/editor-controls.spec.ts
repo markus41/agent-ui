@@ -99,10 +99,18 @@ test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activ
 
   const boldHost = group.locator('aui-button[label="Bold"]');
   await boldHost.evaluate((element) => {
-    element.setAttribute('state', 'streaming');
+    element.setAttribute('busy', '');
   });
   await expect(bold).toHaveAttribute('tabindex', '-1');
   await page.keyboard.press('ArrowDown');
+  await expect(italic).toBeFocused();
+  await boldHost.evaluate((element) => {
+    element.removeAttribute('busy');
+    element.setAttribute('state', 'streaming');
+  });
+  await expect(bold).toHaveAttribute('tabindex', '-1');
+  await page.getByRole('button', { name: 'Before formatting' }).focus();
+  await page.keyboard.press('Tab');
   await expect(italic).toBeFocused();
   await boldHost.evaluate((element) => {
     element.setAttribute('state', 'ready');
