@@ -4,15 +4,15 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SURFACE_STATES, type SurfaceState } from '../../states.js';
 import { stateStyles } from '../../state-styles.js';
-import { renderArrivingLayout, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
+import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import styles from './field-group.css?inline';
 
 const STATE_COPY = {
   ready: { title: 'Field group' },
   loading: { title: 'Preparing these fields' },
   streaming: { title: 'More fields are arriving' },
-  empty: { title: 'There are no fields in this group', action: 'Review the form' },
-  error: { title: 'Could not show this field group', action: 'Review the group definition' },
+  empty: { title: 'Field group details are missing', action: 'Review the form' },
+  error: { title: 'Could not show the group details', action: 'Review the group definition' },
   offline: { title: 'Showing the last field group received', action: 'Reconnect' },
 } as const satisfies SurfaceStateCopy;
 
@@ -21,9 +21,9 @@ export class FieldGroup extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
 
-  @property({ type: String }) accessor legend = '';
-  @property({ type: String }) accessor hint = '';
-  @property({ type: String }) accessor error = '';
+  @property({ type: String }) accessor legend: string | null = '';
+  @property({ type: String }) accessor hint: string | null = '';
+  @property({ type: String }) accessor error: string | null = '';
 
   protected override get stateKind(): SurfaceState {
     return this.requireNonBlank(super.stateKind, this.legend ?? '');
@@ -35,7 +35,7 @@ export class FieldGroup extends SurfaceElement {
     const describedBy = [hint && 'group-hint', error && 'group-error'].filter(Boolean).join(' ');
     return html`
       <fieldset part="root" aria-describedby=${describedBy || nothing}>
-        <legend part="legend" dir="auto">${this.legend}</legend>
+        <legend part="legend" dir="auto" ?hidden=${!this.legend?.trim()}>${this.legend}</legend>
         <p id="group-hint" class="hint" part="hint" dir="auto" ?hidden=${!hint}>${hint}</p>
         <p id="group-error" class="error" part="error" dir="auto" ?hidden=${!error}>${error}</p>
         <div class="fields" part="fields"><slot></slot></div>
@@ -48,14 +48,10 @@ export class FieldGroup extends SurfaceElement {
   }
 
   protected override renderStateView(kind: SurfaceState): TemplateResult {
-    if (kind === 'loading' || kind === 'streaming') {
-      return renderArrivingLayout(kind, this.renderReady(), this.renderStateBlock(kind));
-    }
-    return super.renderStateView(kind);
-  }
-
-  protected override get keepsContentWhenOffline(): boolean {
-    return Boolean((this.legend ?? '').trim());
+    return html`<div>
+      ${kind === 'ready' ? nothing : this.renderStateBlock(kind)}
+      ${this.renderReady()}
+    </div>`;
   }
 }
 

@@ -28,3 +28,32 @@ it('keeps shared help and corrections associated with the native fieldset', asyn
     group.remove();
   }
 });
+
+it('removes the corresponding group text and references when HTML attributes are removed', async () => {
+  const group = new FieldGroup();
+  group.setAttribute('legend', 'Delivery window');
+  group.setAttribute('hint', 'Use local time.');
+  group.setAttribute('error', 'End time follows start time.');
+  document.body.append(group);
+
+  try {
+    await group.updateComplete;
+    const fieldset = group.shadowRoot?.querySelector('fieldset');
+    expect(fieldset?.getAttribute('aria-describedby')).toBe('group-hint group-error');
+
+    group.removeAttribute('hint');
+    group.removeAttribute('error');
+    group.removeAttribute('legend');
+    await group.updateComplete;
+    expect(fieldset?.hasAttribute('aria-describedby')).toBe(false);
+    expect(fieldset?.querySelector('legend')?.hasAttribute('hidden')).toBe(true);
+    expect(group.shadowRoot?.querySelector('[data-kind="error"]')).not.toBeNull();
+
+    group.state = 'offline';
+    await group.updateComplete;
+    expect(group.shadowRoot?.querySelector('fieldset')).toBe(fieldset);
+    expect(group.shadowRoot?.querySelector('[data-kind="offline"]')).not.toBeNull();
+  } finally {
+    group.remove();
+  }
+});
