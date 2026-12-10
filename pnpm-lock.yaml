@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@effect/platform-node-shared':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)
+        specifier: 4.2.0
+        version: 4.2.0(effect@4.2.0)
       '@playwright/test':
         specifier: 1.62.1
         version: 1.62.1
@@ -24,8 +24,8 @@ importers:
         specifier: 4.13.0
         version: 4.13.0
       effect:
-        specifier: 4.1.7
-        version: 4.1.7
+        specifier: 4.2.0
+        version: 4.2.0
       esbuild:
         specifier: 0.24.2
         version: 0.24.2
@@ -68,27 +68,29 @@ importers:
       '@ahling_dev/agent-ui-core':
         specifier: 0.13.2
         version: link:../core
-      effect:
-        specifier: 4.1.7
-        version: 4.1.7
       lit:
         specifier: ^3.2.0
         version: 3.3.3
       zod:
         specifier: ^3.23.0
         version: 3.25.76
+    devDependencies:
+      effect:
+        specifier: 4.2.0
+        version: 4.2.0
 
   packages/ag-ui:
     dependencies:
       '@ag-ui/core':
         specifier: 1.0.5
         version: 1.0.5(zod@3.25.76)
-      effect:
-        specifier: 4.1.7
-        version: 4.1.7
       zod:
         specifier: ^3.23.0
         version: 3.25.76
+    devDependencies:
+      effect:
+        specifier: 4.2.0
+        version: 4.2.0
 
   packages/core:
     dependencies:
@@ -98,21 +100,22 @@ importers:
       '@ahling_dev/agent-ui-tokens':
         specifier: 0.13.2
         version: link:../tokens
-      effect:
-        specifier: 4.1.7
-        version: 4.1.7
       lit:
         specifier: ^3.2.0
         version: 3.3.3
       zod:
         specifier: ^3.23.0
         version: 3.25.76
+    devDependencies:
+      effect:
+        specifier: 4.2.0
+        version: 4.2.0
 
   packages/mcp-apps:
-    dependencies:
+    devDependencies:
       effect:
-        specifier: 4.1.7
-        version: 4.1.7
+        specifier: 4.2.0
+        version: 4.2.0
 
   packages/tokens: {}
 
@@ -207,11 +210,11 @@ packages:
     resolution: {integrity: sha512-QxULHAm7cNu72w97JUNCBFODFaXpbDg+dP8b/oWFAZ2MTRppA3U00Y2L1HqaS4J6yBqxwa/Y3nMBaxVKbB/NsA==}
     engines: {node: '>=20.19.0'}
 
-  '@effect/platform-node-shared@4.1.7':
-    resolution: {integrity: sha512-EDnlB5zL6EW0ahVAeQAUtpuMHc/0yruMLKBsX3nC4Zn3PuG4McWv2A6Rvdk2OUSFM/OFTCclt3sKWNCvk3pEUw==}
+  '@effect/platform-node-shared@4.2.0':
+    resolution: {integrity: sha512-jDUwIMXXv+K0cGVg/3P/rFeDNbmPZw1gMwLBXIl8YWo4tExNtE2BI6fSpiFG2ivF8vQ80ee9IZZ0D2YMoTXIEg==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -1192,8 +1195,8 @@ packages:
   dompurify@3.4.14:
     resolution: {integrity: sha512-dVoH9z+MY+C9IilgGCk3YfFqjLi3fChm2OiKJMzh6axrJ5qwxqWaZamgmHrpv22CN/KdbZJuGEGgfQoL00LTdg==}
 
-  effect@4.1.7:
-    resolution: {integrity: sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing==}
+  effect@4.2.0:
+    resolution: {integrity: sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ==}
 
   entities@4.5.0:
     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
@@ -1745,10 +1748,10 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.0': {}
 
-  '@effect/platform-node-shared@4.1.7(effect@4.1.7)':
+  '@effect/platform-node-shared@4.2.0(effect@4.2.0)':
     dependencies:
       '@types/ws': 8.18.2
-      effect: 4.1.7
+      effect: 4.2.0
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -2511,7 +2514,7 @@ snapshots:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
-  effect@4.1.7: {}
+  effect@4.2.0: {}
 
   entities@4.5.0: {}
 

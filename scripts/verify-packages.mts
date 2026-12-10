@@ -1,7 +1,7 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
 import { verifyStarter } from './consumer/verify-starter.mts';
 import { createHash } from 'node:crypto';
-import { constants as FS } from 'node:fs';
+import { constants as FS, existsSync } from 'node:fs';
 import {
   access,
   cp,
@@ -391,12 +391,16 @@ try {
   );
   const tarballs = PACKAGES.map((pkg) => join(artifactDir, tarballName(pkg.name)));
   runNpm(
-    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs, `esbuild@${rootPackageJson.devDependencies.esbuild}`],
+    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs, `esbuild@${rootPackageJson.devDependencies.esbuild}`, `effect@${rootPackageJson.devDependencies.effect}`],
     consumerDir,
   );
   for (const pkg of PACKAGES) {
     const installed = await lstat(join(consumerDir, 'node_modules', ...pkg.name.split('/')));
     if (installed.isSymbolicLink()) fail(`${pkg.name} consumer resolved a workspace symlink`);
+    // Effect is a peer: the consumer's own copy must be the only one.
+    if (existsSync(join(consumerDir, 'node_modules', ...pkg.name.split('/'), 'node_modules', 'effect'))) {
+      fail(`${pkg.name} installed a private effect copy instead of the consumer's peer`);
+    }
   }
 
   // Follow only the standard package.json discovery field, exactly as an IDE does.
