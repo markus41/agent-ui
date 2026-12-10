@@ -46,7 +46,9 @@ async function verifiedTarballs() {
   run('verify:packages');
   const entries = await Effect.runPromise(verifyPackPin(artifactRoot, { commit: source, requireClean: true })
     .pipe(Effect.provide(NodeFileSystem.layer)));
-  return entries.map(({ path: _path, filename, ...entry }) => ({ ...entry, file: filename }));
+  return entries.map(({ name, version, filename, bytes, integrity, sha256 }) => ({
+    name, version, file: filename, bytes, integrity, sha256,
+  }));
 }
 
 async function publicManifests() {

@@ -65,10 +65,32 @@ await test('counts untracked and ignored sources while allowing generated output
 })));
 
 await test('rejects an npm filename outside the pack directory', () => {
-  const { name } = PACKAGES[0]!;
+  const pkg = PACKAGES[0];
+  assert.ok(pkg);
+  const { name } = pkg;
   const escaped = {
     name, filename: `../${tarballName(name)}`, version: PACKAGE_VERSION,
     size: 0, unpackedSize: 0, files: [], entryCount: 0, integrity: '',
   };
   assert.throws(() => readNpmPackRow([escaped], name), /Unexpected tarball identity/u);
 });
+
+await test('verifies the same tarballs through a symlinked parent directory', () => runFixture(Effect.gen(function* () {
+  const { fs, dir } = yield* tempDirectory;
+  const workspace = join(dir, 'workspace');
+  const artifacts = join(workspace, 'artifacts');
+  const alias = join(dir, 'checkout');
+  yield* fs.makeDirectory(artifacts, { recursive: true });
+  yield* fs.symlink(workspace, alias);
+  const bytes = Buffer.from('archive');
+  const integrity = `sha512-${createHash('sha512').update(bytes).digest('base64')}`;
+  const rows = yield* Effect.forEach(PACKAGES, ({ name }) => Effect.gen(function* () {
+    const filename = tarballName(name);
+    yield* fs.writeFile(join(artifacts, filename), bytes);
+    return { name, filename, version: PACKAGE_VERSION, size: bytes.length, integrity };
+  }));
+  const pin = yield* writtenPackPin(artifacts, rows, { commit: 'abc123', dirty: false });
+  yield* fs.writeFileString(join(artifacts, PACK_PIN_FILE), JSON.stringify(pin));
+  const verified = yield* verifyPackPin(join(alias, 'artifacts'), { commit: 'abc123' });
+  assert.deepEqual(verified.map(entry => entry.path), rows.map(row => join(artifacts, row.filename)));
+})));

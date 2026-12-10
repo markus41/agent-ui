@@ -19,7 +19,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { spawnCliSync } from './run-cli.mts';
-import { readNpmPackRow, readSourceState, tarballSha256, verifyPackManifest, verifyPackPin } from './pack-pin.mts';
+import { readNpmPackRow, readSourceState, verifyPackManifest, verifyPackPin, verifyRepackedTarball } from './pack-pin.mts';
 import {
   COMPONENTS,
   PACKAGES,
@@ -38,7 +38,6 @@ import {
 } from './typescript-api-contract.mts';
 
 const artifactDir = join(REPO_ROOT, 'artifacts', 'packages');
-const manifestPath = join(artifactDir, 'pack-manifest.json');
 const repositoryHomepage = 'https://github.com/markus41/agent-ui#readme';
 const repositoryIssues = 'https://github.com/markus41/agent-ui/issues';
 const supportUrl = 'https://github.com/markus41/agent-ui/blob/main/SUPPORT.md';
@@ -129,7 +128,8 @@ async function collectFiles(directory) {
 
 const tarballs = await Effect.runPromise(verifyPackPin(artifactDir, readSourceState(REPO_ROOT))
   .pipe(Effect.provide(NodeFileSystem.layer)));
-const packManifest = verifyPackManifest(JSON.parse(await readFile(manifestPath, 'utf8')), tarballs);
+const packManifest = await Effect.runPromise(verifyPackManifest(artifactDir, tarballs)
+  .pipe(Effect.provide(NodeFileSystem.layer)));
 
 const rootPackageJson = JSON.parse(await readFile(join(REPO_ROOT, 'package.json'), 'utf8'));
 const exactNodeVersion = (await readFile(join(REPO_ROOT, '.node-version'), 'utf8')).trim();
@@ -397,10 +397,8 @@ try {
       true,
     );
     const { packed: repacked } = readNpmPackRow(JSON.parse(packedJson), pkg.name);
-    const second = join(repackDir, repacked.filename);
-    if (tarball.sha256 !== tarballSha256(await readFile(second))) {
-      fail(`${pkg.name} tarball is not byte-deterministic across two packs`);
-    }
+    await Effect.runPromise(verifyRepackedTarball(repackDir, repacked, tarball)
+      .pipe(Effect.provide(NodeFileSystem.layer)));
   }
 
   const consumerDir = join(scratch, 'consumer');

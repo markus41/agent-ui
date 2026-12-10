@@ -1,7 +1,7 @@
 import { Effect, FileSystem, Schema } from 'effect';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { join, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { PACKAGES, PACKAGE_VERSION, tarballName } from './package-config.mts';
 
 export const PACK_PIN_FILE = 'vendor-pin.json';
@@ -50,7 +50,7 @@ function isGeneratedEntry(entry: string): boolean {
   return entry.startsWith('!! ') && generatedPaths.has(entry.slice(3));
 }
 
-export function tarballSha256(bytes: Uint8Array): string {
+function tarballSha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
@@ -95,13 +95,31 @@ function orderedPackages<T extends TarballIdentity>(entries: readonly T[]): read
   });
 }
 
-const readTarball = Effect.fnUntraced(function* (fs: FileSystem.FileSystem, artifactDir: string, entry: TarballIdentity) {
-  const path = resolve(artifactDir, entry.filename);
-  if ((yield* fs.realPath(path)) !== path) {
-    return yield* Effect.fail(new Error(`Tarball escapes the artifacts directory for ${entry.name}.`));
+const resolveArtifactFile = Effect.fnUntraced(function* (
+  fs: FileSystem.FileSystem, directory: string, filename: string, description: string,
+) {
+  const root = yield* fs.realPath(directory);
+  const path = resolve(root, filename);
+  if (basename(filename) !== filename || dirname(path) !== root || (yield* fs.realPath(path)) !== path) {
+    return yield* Effect.fail(new Error(`${description} escapes the artifacts directory (${filename}).`));
   }
+  return path;
+});
+
+const readTarball = Effect.fnUntraced(function* (fs: FileSystem.FileSystem, artifactDir: string, identity: TarballIdentity) {
+  const path = yield* resolveArtifactFile(fs, artifactDir, identity.filename, 'Tarball');
   const bytes = yield* fs.readFile(path);
-  return { path, ...digestTarball(entry, bytes) };
+  return { path, entry: digestTarball(identity, bytes) };
+});
+
+export const verifyRepackedTarball = Effect.fnUntraced(function* (
+  repackDir: string, repacked: PackedTarball, expected: PackPinEntry,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const { entry } = yield* readTarball(fs, repackDir, repacked);
+  if (entry.sha256 !== expected.sha256) {
+    return yield* Effect.fail(new Error(`${repacked.name} tarball is not byte-deterministic across two packs`));
+  }
 });
 
 function matchesBytes(expected: PackPinEntry, actual: PackPinEntry): boolean {
@@ -115,7 +133,7 @@ export const writtenPackPin = Effect.fnUntraced(function* (
   const fs = yield* FileSystem.FileSystem;
   const entries = yield* Effect.try(() => orderedPackages(packed));
   const packages = yield* Effect.forEach(entries, entry => Effect.gen(function* () {
-    const { path: _path, ...actual } = yield* readTarball(fs, artifactDir, entry);
+    const { entry: actual } = yield* readTarball(fs, artifactDir, entry);
     if (actual.integrity !== entry.integrity || actual.bytes !== entry.size) {
       return yield* Effect.fail(new Error(`npm pack metadata differs from tarball bytes for ${entry.name}.`));
     }
@@ -128,7 +146,8 @@ export const verifyPackPin = Effect.fnUntraced(function* (
   artifactDir: string, expected: { readonly commit: string; readonly requireClean?: boolean },
 ) {
   const fs = yield* FileSystem.FileSystem;
-  const contents = yield* fs.readFileString(join(artifactDir, PACK_PIN_FILE));
+  const path = yield* resolveArtifactFile(fs, artifactDir, PACK_PIN_FILE, 'Vendor pin');
+  const contents = yield* fs.readFileString(path);
   const pin = yield* Effect.try(() => Schema.decodeUnknownSync(PackPinSchema)(JSON.parse(contents)));
   if (pin.source.repository !== PACK_REPOSITORY || pin.source.commit !== expected.commit) {
     return yield* Effect.fail(new Error('Vendor pin describes another source revision.'));
@@ -139,15 +158,22 @@ export const verifyPackPin = Effect.fnUntraced(function* (
 
   const entries = yield* Effect.try(() => orderedPackages(pin.packages));
   return yield* Effect.forEach(entries, entry => Effect.gen(function* () {
-    const actual = yield* readTarball(fs, artifactDir, entry);
+    const { path, entry: actual } = yield* readTarball(fs, artifactDir, entry);
     if (!matchesBytes(entry, actual)) {
       return yield* Effect.fail(new Error(`Vendor pin differs from tarball bytes for ${entry.name}.`));
     }
-    return actual;
+    return { path, ...actual };
   }));
 });
 
-export function verifyPackManifest(raw: unknown, entries: readonly PackPinEntry[]): readonly PackedTarball[] {
+export const verifyPackManifest = Effect.fnUntraced(function* (artifactDir: string, entries: readonly PackPinEntry[]) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* resolveArtifactFile(fs, artifactDir, 'pack-manifest.json', 'Pack manifest');
+  const contents = yield* fs.readFileString(path);
+  return yield* Effect.try(() => matchPackManifest(JSON.parse(contents), entries));
+});
+
+function matchPackManifest(raw: unknown, entries: readonly PackPinEntry[]): readonly PackedTarball[] {
   const rows = orderedPackages(Schema.decodeUnknownSync(Schema.Array(PackRowSchema))(raw));
   const pins = new Map(entries.map(entry => [entry.name, entry]));
   for (const row of rows) {
