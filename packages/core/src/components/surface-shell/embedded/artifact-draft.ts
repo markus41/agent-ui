@@ -1,4 +1,4 @@
-import { css, html, render } from 'lit';
+import { css } from 'lit';
 import type { z } from 'zod';
 import { toTokenOverrides, type UserPreferences } from '@ahling_dev/agent-ui-tokens';
 import '@ahling_dev/agent-ui-core/components/button';
@@ -38,20 +38,52 @@ function setMotion(region: HTMLElement, value: string): void {
   }
 }
 
+function createDraftToolbar() {
+  const root = document.createElement('div');
+  root.className = 'draft-toolbar';
+  const receipt = document.createElement('p');
+  receipt.className = 'draft-receipt';
+  receipt.dataset.builderMotion = 'receipt';
+  receipt.setAttribute('role', 'status');
+
+  const actions = document.createElement('div');
+  actions.className = 'draft-actions';
+  const motionLabel = document.createElement('label');
+  motionLabel.className = 'draft-motion';
+  const label = document.createElement('span');
+  label.id = 'draft-motion-label';
+  label.textContent = 'Motion';
+  const motion = document.createElement('select');
+  motion.setAttribute('aria-labelledby', label.id);
+  motion.append(new Option('System', 'full'), new Option('Reduced', 'reduced'), new Option('Off', 'none'));
+  motionLabel.append(label, motion);
+
+  const discard = document.createElement('aui-button');
+  discard.setAttribute('label', 'Discard edits');
+  discard.textContent = 'Discard edits';
+  const save = document.createElement('aui-button');
+  save.setAttribute('label', 'Save session draft');
+  save.setAttribute('tone', 'primary');
+  save.textContent = 'Save session draft';
+  actions.append(motionLabel, discard, save);
+  root.append(receipt, actions);
+  return { root, receipt, motion, discard, save };
+}
+
 export function mountArtifactDraft(config: ArtifactBuilder): void {
-  const shell = document.querySelector<HTMLElement>('aui-surface-shell');
-  if (!shell) return;
+  const foundShell = document.querySelector<HTMLElement>('aui-surface-shell');
+  if (!foundShell) return;
+  const shell: HTMLElement = foundShell;
   const connection = widgetConnections.get(shell);
   if (!connection) return;
 
   const region = document.createElement('div');
   const builder = document.createElement(config.tagName);
-  const toolbar = document.createElement('div');
+  const toolbar = createDraftToolbar();
   region.className = 'draft-workspace';
-  toolbar.className = 'draft-toolbar';
   const style = document.createElement('style');
   style.textContent = draftStyles.cssText;
-  region.append(style, toolbar, builder);
+  region.append(style, builder);
   shell.append(region);
   let snapshot: DraftSnapshot | undefined;
   let revision = 0;
@@ -65,29 +97,20 @@ export function mountArtifactDraft(config: ArtifactBuilder): void {
     revision = next.revision;
     bindStructuredContent(builder, { [config.property]: next.draft, artifactContext: context(next.revision) });
     const dirty = hasDraftChanges(next);
-    render(html`
-      <p class="draft-receipt" data-builder-motion="receipt" ?data-saved=${saved} role="status">${message}</p>
-      <div class="draft-actions"><label class="draft-motion"><span id="draft-motion-label">Motion</span>
-        <select aria-labelledby="draft-motion-label" @change=${(event: Event) => {
-          if (event.currentTarget instanceof HTMLSelectElement) setMotion(region, event.currentTarget.value);
-        }}>
-          <option value="full">System</option>
-          <option value="reduced">Reduced</option>
-          <option value="none">Off</option>
-        </select>
-      </label>
-      <aui-button label="Discard edits" ?disabled=${!dirty} @click=${() => paint(discardDraft(next), 'Edits discarded. The last session draft is open.')}>Discard edits</aui-button>
-      <aui-button label="Save session draft" tone="primary" ?disabled=${!dirty} @click=${() => paint(saveDraft(next), 'Draft saved for this session.', true)}>Save session draft</aui-button></div>
-    `, toolbar);
+    toolbar.receipt.textContent = message;
+    toolbar.receipt.toggleAttribute('data-saved', saved);
+    toolbar.discard.toggleAttribute('disabled', !dirty);
+    toolbar.save.toggleAttribute('disabled', !dirty);
+    if (!toolbar.root.isConnected) region.insertBefore(toolbar.root, builder);
   }
 
   function receive(event: Event) {
     if (!(event instanceof CustomEvent)) return;
-    if (shell?.getAttribute('state') !== 'ready') return;
+    if (shell.getAttribute('state') !== 'ready') return;
     const result = config.props.safeParse(readStructuredContent(event.detail?.result));
     if (!result.success) {
       snapshot = undefined;
-      shell?.setAttribute('state', 'error');
+      shell.setAttribute('state', 'error');
       return;
     }
     paint(openDraft(result.data[config.property], revision + 1), 'Sample draft. Edits stay in this app session.');
@@ -104,5 +127,14 @@ export function mountArtifactDraft(config: ArtifactBuilder): void {
 
   shell.addEventListener('aui-tool-result', receive, { signal: connection.signal });
   builder.addEventListener(config.event.browserName, edit, { signal: connection.signal });
+  toolbar.motion.addEventListener('change', () => {
+    setMotion(region, toolbar.motion.value);
+  }, { signal: connection.signal });
+  toolbar.discard.addEventListener('click', () => {
+    if (snapshot && hasDraftChanges(snapshot)) paint(discardDraft(snapshot), 'Edits discarded. The last session draft is open.');
+  }, { signal: connection.signal });
+  toolbar.save.addEventListener('click', () => {
+    if (snapshot && hasDraftChanges(snapshot)) paint(saveDraft(snapshot), 'Draft saved for this session.', true);
+  }, { signal: connection.signal });
   connection.signal.addEventListener('abort', () => { region.remove(); }, { once: true });
 }

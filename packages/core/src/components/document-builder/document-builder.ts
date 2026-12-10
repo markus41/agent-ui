@@ -246,7 +246,9 @@ export class DocumentBuilder extends SurfaceElement {
   }
   private addParagraph(sectionIndex: number, after: number) {
     this.change(draft => {
-      const lines = draft.sections[sectionIndex]!.lines;
+      const section = draft.sections.at(sectionIndex);
+      if (!section) return;
+      const lines = section.lines;
       const next = Math.min(after + 1, lines.length);
       lines.splice(next, 0, '');
       this.paragraphIndex = next;
@@ -255,7 +257,9 @@ export class DocumentBuilder extends SurfaceElement {
 
   private removeParagraph(sectionIndex: number, index: number) {
     this.change(draft => {
-      const lines = draft.sections[sectionIndex]!.lines;
+      const section = draft.sections.at(sectionIndex);
+      if (!section) return;
+      const lines = section.lines;
       lines.splice(index, 1);
       this.paragraphIndex = Math.min(index, lines.length - 1);
     });
@@ -275,8 +279,8 @@ export class DocumentBuilder extends SurfaceElement {
         <span>Paragraph ${line + 1}/${Math.max(1, section.lines.length)}</span>
         ${this.button('Next', () => { this.paragraphIndex = line + 1; }, line + 1 >= section.lines.length, false, true)}</div>
       <div class="actions">
-        ${this.button('Add paragraph', () => this.addParagraph(index, line), section.lines.length >= 32, false, true)}
-        ${this.button('Remove paragraph', () => this.removeParagraph(index, line), section.lines.length <= 1, false, true)}
+        ${this.button('Add paragraph', () => { this.addParagraph(index, line); }, section.lines.length >= 32, false, true)}
+        ${this.button('Remove paragraph', () => { this.removeParagraph(index, line); }, section.lines.length <= 1, false, true)}
       </div>
     </div>`;
   }
@@ -297,7 +301,7 @@ export class DocumentBuilder extends SurfaceElement {
     return html`<footer><div class="actions">
       ${this.button(customizing ? 'Preview' : designLabel, () => { this.panel = customizing ? 'preview' : 'look'; }, false, true)}
       ${this.button(editing ? 'Preview' : editLabel, () => { this.panel = editing ? 'preview' : editPanel; })}
-      </div>${this.button('Undo', () => this.undo(), !this.history.length)}</footer>`;
+      </div>${this.button('Undo', () => { this.undo(); }, !this.history.length)}</footer>`;
   }
 
   protected override renderReady() {
