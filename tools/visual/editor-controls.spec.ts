@@ -1,0 +1,107 @@
+import { expect, test } from '@playwright/test';
+import { startHarness } from './harness.js';
+
+const harness = await startHarness('editor-controls');
+
+test('Icon-only Button keeps its accessible name and falls back to visible text', async ({ page }) => {
+  await page.goto(`${harness.pageUrl}?entry=Button&state=ready`);
+  await page.waitForFunction(() => document.body.dataset.ready === 'true');
+  const host = page.locator('aui-button');
+  await host.evaluate((element) => {
+    Object.assign(element, {
+      label: 'Back',
+      accessibleLabel: 'Back to drafts',
+      iconSvg: '<svg viewBox="0 0 24 24" stroke="currentColor"><path d="M15 18L9 12L15 6"/></svg>',
+      iconOnly: true,
+      size: 'lg',
+    });
+  });
+  const button = host.getByRole('button', { name: 'Back to drafts' });
+  await expect(button.locator('svg')).toBeVisible();
+  await expect(button.locator('[part="label"]')).toBeHidden();
+  const size = await button.boundingBox();
+  expect(size?.width).toBe(size?.height);
+  await host.evaluate((element) => Object.assign(element, { iconSvg: '' }));
+  await expect(button.locator('[part="label"]')).toHaveText('Back');
+  await expect(button.locator('[part="label"]')).toBeVisible();
+});
+
+test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activation', async ({ page }) => {
+  await page.goto(`${harness.pageUrl}?entry=Toolbar&state=ready`);
+  await page.waitForFunction(() => document.body.dataset.ready === 'true');
+  const group = page.locator('aui-toolbar');
+  const toolbar = page.getByRole('toolbar', { name: 'Formatting' });
+  await group.evaluate((group) => {
+    const before = document.createElement('button');
+    before.textContent = 'Before formatting';
+    const after = document.createElement('button');
+    after.textContent = 'After formatting';
+    const count = document.createElement('output');
+    count.textContent = '0';
+    group.before(before);
+    group.after(after, count);
+    const unavailable = document.createElement('aui-button');
+    unavailable.setAttribute('label', 'Underline');
+    unavailable.setAttribute('state', 'ready');
+    unavailable.setAttribute('disabled', '');
+    group.querySelector('aui-button')?.after(unavailable);
+    group.addEventListener('aui-button-activated', () => {
+      count.textContent = String(Number(count.textContent) + 1);
+    });
+  });
+  const bold = group.getByRole('button', { name: 'Bold' });
+  const italic = group.getByRole('button', { name: 'Italic' });
+  await page.getByRole('button', { name: 'Before formatting' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(bold).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(italic).toBeFocused();
+  await expect(page.locator('output')).toHaveText('0');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('output')).toHaveText('1');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'After formatting' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(italic).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(bold).toBeFocused();
+  await group.locator('aui-button[label="Bold"]').evaluate((button) => button.setAttribute('disabled', ''));
+  await page.getByRole('button', { name: 'Before formatting' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(italic).toBeFocused();
+
+  await group.evaluate((element) => {
+    element.setAttribute('orientation', 'vertical');
+    element.querySelector('aui-button[label="Bold"]')?.removeAttribute('disabled');
+  });
+  await expect(toolbar).toHaveAttribute('aria-orientation', 'vertical');
+  await page.keyboard.press('ArrowUp');
+  await expect(bold).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(bold).toBeFocused();
+});
+
+test('Disclosure uses native keyboard operation and keeps projected values', async ({ page }) => {
+  await page.goto(`${harness.pageUrl}?entry=Disclosure&state=ready`);
+  await page.waitForFunction(() => document.body.dataset.ready === 'true');
+  const disclosure = page.locator('aui-disclosure');
+  await disclosure.evaluate((group) => {
+    const input = document.createElement('input');
+    input.setAttribute('aria-label', 'Example notes');
+    group.append(input);
+    group.addEventListener('aui-disclosure-toggled', (event) => {
+      group.setAttribute('data-open-event', String((event as CustomEvent<{ open: boolean }>).detail.open));
+    });
+  });
+  const trigger = disclosure.locator('summary');
+  const input = page.getByRole('textbox', { name: 'Example notes' });
+  await expect(input).toBeHidden();
+  await trigger.press('Enter');
+  await expect(disclosure).toHaveAttribute('data-open-event', 'true');
+  await input.fill('Keep this draft');
+  await trigger.press('Space');
+  await expect(disclosure).toHaveAttribute('data-open-event', 'false');
+  await expect(input).toBeHidden();
+  await trigger.press('Enter');
+  await expect(input).toHaveValue('Keep this draft');
+});

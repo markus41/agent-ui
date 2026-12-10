@@ -12,6 +12,23 @@ export default {
     description: 'Keep the query available when the host finds no matches.',
     props: { query: 'unmatched', result: { kind: 'ready', requestId: 0, query: 'unmatched', options: [] } },
   }],
+  Toolbar: [{
+    name: 'paragraph-actions',
+    label: 'Paragraph actions',
+    description: 'Keep formatting buttons together while a sibling paragraph-style picker keeps its own keyboard controls.',
+    props: { label: 'Paragraph formatting' },
+  }],
+  Disclosure: [{
+    name: 'expanded-example',
+    label: 'Expanded example',
+    description: 'Start with the inline example visible when the reader is following a walkthrough.',
+    props: { label: 'Example draft', open: true },
+  }, {
+    name: 'collapsed-formatting-notes',
+    label: 'Collapsed formatting notes',
+    description: 'Keep notes available while leaving the draft in focus.',
+    props: { label: 'Formatting notes', open: false },
+  }],
   DateDurationInput: [
     {
       name: 'overnight-handoff',

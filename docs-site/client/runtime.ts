@@ -39,6 +39,7 @@ import { characterId, sceneFor, type CharacterId } from '../lib/conversation-sce
 import { wireShowcaseControls, wireSceneActions } from './showcase-controls.ts';
 import { esc } from '../lib/html.mts';
 import { getCatalog, type CatalogEntry } from '../../packages/core/dist/index.js';
+import type { Button } from '../../packages/core/dist/components/button/button.js';
 import type { SplitShell } from '../../packages/core/dist/components/split-shell/split-shell.js';
 import { toTokenOverrides } from '../../packages/tokens/dist/index.js';
 import type { UserPreferences } from '../../packages/tokens/src/personalization.js';
@@ -477,6 +478,26 @@ function demoField(label, value, { type = 'text', placeholder = '' } = {}) {
  * fallback lands on them and on nothing else.
  */
 const NAMED_SLOT_DEMOS = {
+  Toolbar: {
+    children: () => {
+      const actions = document.createDocumentFragment();
+      for (const label of ['Bold', 'Italic', 'Underline']) {
+        const button = document.createElement('aui-button') as Button;
+        button.setAttribute('label', label);
+        button.setAttribute('variant', 'outline');
+        button.setAttribute('state', 'ready');
+        button.pressed = false;
+        button.addEventListener('aui-button-activated', () => {
+          button.pressed = !button.pressed;
+        });
+        actions.append(button);
+      }
+      return actions;
+    },
+  },
+  Disclosure: {
+    children: () => demoPane('Example draft', 'Review the delivery window with Operations.'),
+  },
   ActionCard: {
     children: () =>
       demoPane(null, [

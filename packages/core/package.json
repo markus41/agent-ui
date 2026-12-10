@@ -209,6 +209,10 @@
       "types": "./dist/components/diff-view/diff-view.d.ts",
       "import": "./dist/components/diff-view/diff-view.js"
     },
+    "./components/disclosure": {
+      "types": "./dist/components/disclosure/disclosure.d.ts",
+      "import": "./dist/components/disclosure/disclosure.js"
+    },
     "./components/drawer": {
       "types": "./dist/components/drawer/drawer.d.ts",
       "import": "./dist/components/drawer/drawer.js"
@@ -516,6 +520,10 @@
     "./components/transcript": {
       "types": "./dist/components/transcript/transcript.d.ts",
       "import": "./dist/components/transcript/transcript.js"
+    },
+    "./components/toolbar": {
+      "types": "./dist/components/toolbar/toolbar.d.ts",
+      "import": "./dist/components/toolbar/toolbar.js"
     },
     "./components/tooltip": {
       "types": "./dist/components/tooltip/tooltip.d.ts",

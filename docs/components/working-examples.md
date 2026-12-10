@@ -9,6 +9,7 @@ Start with the [working examples](../../catalog/recipes/) when you have a task t
 
 | Task | Start here |
 | --- | --- |
+| Build a narrow editor action bar | [Editor controls](editor-controls.md). Combine a toolbar, formatting toggles, a style picker, and an inline disclosure. |
 | Choose a component and run a copied example | [Installation and imports](using-components.md), then [the usage system](usage-system.md) |
 | Answer a decision request | [Decision inbox](../../catalog/decision-inbox/). Switch status filters, compare consequences, and return to the request after answering. |
 | Review evidence, a plan, or a cited question | Open **Review and approve** in the working examples. Try keeping one hunk, changing the assembly delivery service, or reopening a saved question. |
