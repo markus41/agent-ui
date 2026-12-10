@@ -257,6 +257,24 @@ function searchRecipes(source: CatalogSource, args: JsonObject): ToolOutcome {
   };
 }
 
+function resolveRecipeVariant(recipe: RecipeRecord, name: string | undefined): RecipeVariant | ToolOutcome {
+  const selected = name ? recipe.variants.find((entry) => entry.name === name) : recipe.variants[0];
+  if (selected) return selected;
+  return {
+    ok: false,
+    invalidParams: false,
+    message: `Recipe "${recipe.name}" has no variant "${name}". Known variants: ${recipe.variants.map((entry) => entry.name).join(', ')}.`,
+  };
+}
+
+function resolveNamedRecipe(recipes: readonly RecipeRecord[], name: string): RecipeRecord | ToolOutcome {
+  return findRecipe(recipes, name) ?? {
+    ok: false,
+    invalidParams: false,
+    message: `No recipe named "${name}". Call list_recipes or search_recipes to find the right name.`,
+  };
+}
+
 function renderRecipe(source: CatalogSource, args: JsonObject): ToolOutcome {
   const recipes = requireRecipes(source);
   if (isOutcome(recipes)) return recipes;
@@ -266,26 +284,24 @@ function renderRecipe(source: CatalogSource, args: JsonObject): ToolOutcome {
   if (!RENDER_MODES.includes(mode as (typeof RENDER_MODES)[number])) {
     return { ok: false, invalidParams: true, message: `"mode" must be one of ${RENDER_MODES.join(', ')}.` };
   }
-  const recipe = findRecipe(recipes, name);
-  if (!recipe) {
-    return {
-      ok: false,
-      invalidParams: false,
-      message: `No recipe named "${name}". Call list_recipes or search_recipes to find the right name.`,
-    };
-  }
+  const recipe = resolveNamedRecipe(recipes, name);
+  if (isOutcome(recipe)) return recipe;
   const variantName = readString(args, 'variant');
   if (args['variant'] !== undefined && !variantName) {
     return { ok: false, invalidParams: true, message: '"variant" must be a non-empty string.' };
   }
-  const variant = variantName ? recipe.variants.find((entry) => entry.name === variantName) : recipe.variants[0];
-  if (!variant) {
-    return {
-      ok: false,
-      invalidParams: false,
-      message: `Recipe "${name}" has no variant "${variantName}". Known variants: ${recipe.variants.map((entry) => entry.name).join(', ')}.`,
-    };
-  }
+  const variant = resolveRecipeVariant(recipe, variantName);
+  if (isOutcome(variant)) return variant;
+  return projectVariantForCall(source, recipe, variant, mode, args);
+}
+
+function projectVariantForCall(
+  source: CatalogSource,
+  recipe: RecipeRecord,
+  variant: RecipeVariant,
+  mode: string,
+  args: JsonObject,
+): ToolOutcome {
   const surfaceId = readString(args, 'surfaceId');
   if (args['surfaceId'] !== undefined && (mode !== 'a2ui' || !surfaceId || surfaceId.length > 128 || /[\u0000-\u001f\u007f]/.test(surfaceId))) {
     return { ok: false, invalidParams: true, message: '"surfaceId" must be a non-empty string of at most 128 characters without control characters, in mode "a2ui" only.' };
@@ -395,11 +411,26 @@ function prepareSurface(source: CatalogSource, args: JsonObject): ToolOutcome {
   if (isOutcome(selection)) {
     return selection.ok ? { ok: true, payload: { ...metadata, ...selection.payload } } : selection;
   }
-  const rendered = renderRecipe(source, { ...args, name: selection.name, variant: selection.variant, mode });
+  return renderPreparedSelection({ source, recipes, mode, selection, args, preferences, metadata, theme: themed.payload });
+}
+
+function renderPreparedSelection({ source, recipes, mode, selection, args, preferences, metadata, theme }: {
+  source: CatalogSource;
+  recipes: readonly RecipeRecord[];
+  mode: string;
+  selection: RecipeSelection;
+  args: JsonObject;
+  preferences: JsonObject;
+  metadata: JsonObject;
+  theme: JsonObject;
+}): ToolOutcome {
+  const recipe = resolveNamedRecipe(recipes, selection.name);
+  if (isOutcome(recipe)) return recipe;
+  const variant = resolveRecipeVariant(recipe, selection.variant);
+  if (isOutcome(variant)) return variant;
+  const rendered = projectVariantForCall(source, recipe, variant, mode, args);
   if (!rendered.ok) return rendered;
-  const recipe = findRecipe(recipes, selection.name)!;
-  const usedVariant = recipe.variants.find((entry) => entry.name === rendered.payload['variant'])!;
-  return preparedSurface({ source, mode, recipe, variant: usedVariant, selection, preferences, metadata, usage: rendered.payload, theme: themed.payload });
+  return preparedSurface({ source, mode, recipe, variant, selection, preferences, metadata, usage: rendered.payload, theme });
 }
 
 type RecipeSelection = {
@@ -423,7 +454,7 @@ function chooseRecipe(
   const candidates = ranked.slice(0, 5);
   if (name) return { name, variant, candidates, strategy: 'explicit', why: 'Caller selected this recipe.' };
   const [first, second] = candidates;
-  if (first && first.score !== second?.score) {
+  if (first !== undefined && first.score !== second?.score) {
     return { name: first.name, variant, candidates, strategy: 'lexical-intent', why: first.why };
   }
   return { ok: true, payload: {
@@ -440,6 +471,8 @@ function chooseFittingRecipe({ recipes, ranked, name, variant, context, mode }: 
   context: SurfaceContext;
   mode: string;
 }): RecipeSelection | ToolOutcome {
+  const explicitError = contextualNameError(recipes, ranked, name, variant);
+  if (explicitError) return explicitError;
   const result = selectFittingRecipe({ recipes, ranked, name, variantName: variant, context, mode });
   if (result.kind === 'needs-selection') {
     return { ok: true, payload: {
@@ -452,6 +485,22 @@ function chooseFittingRecipe({ recipes, ranked, name, variant, context, mode }: 
     strategy: 'placement-and-intent',
     why: `Variant "${result.variant}" declares ${context.placement} placement and fits the known delivery and size constraints. ${result.why}`,
   };
+}
+
+function contextualNameError(
+  recipes: readonly RecipeRecord[],
+  ranked: RecipeSelection['candidates'],
+  name: string | undefined,
+  variant: string | undefined,
+): ToolOutcome | undefined {
+  const [first, second] = ranked;
+  const strongest = first?.score !== second?.score ? first?.name : undefined;
+  const target = name ?? (variant ? strongest : undefined);
+  if (!target) return undefined;
+  const recipe = resolveNamedRecipe(recipes, target);
+  if (isOutcome(recipe)) return recipe;
+  const requested = resolveRecipeVariant(recipe, variant);
+  return isOutcome(requested) ? requested : undefined;
 }
 
 function preparedSurface({ source, mode, recipe, variant, selection, preferences, metadata, usage, theme }: {

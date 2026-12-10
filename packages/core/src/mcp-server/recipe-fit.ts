@@ -60,9 +60,11 @@ export function selectFittingRecipe({ recipes, ranked, name, variantName, contex
   });
   const candidates = matches.map((match) => match.candidate).filter((hit) => hit.variants.length > 0).slice(0, 5);
   const [first, second] = candidates;
-  const [variant, another] = first?.variants ?? [];
-  if (first && variant && !another && first.score !== second?.score) {
-    return { kind: 'selected', name: first.name, variant, why: first.why, candidates };
+  if (first !== undefined && first.score === input[0]?.score && first.score !== second?.score) {
+    const [variant, another] = first.variants;
+    if (variant !== undefined && another === undefined) {
+      return { kind: 'selected', name: first.name, variant, why: first.why, candidates };
+    }
   }
   const excluded = matches.flatMap((match) => match.excluded).slice(0, 5);
   return { kind: 'needs-selection', candidates, excluded };

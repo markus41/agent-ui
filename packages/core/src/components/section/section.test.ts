@@ -16,6 +16,11 @@ it('projects content and exposes a native landmark only when named', async () =>
     await section.updateComplete;
     expect(root?.getAttribute('aria-label')).toBe('Review queue');
     expect(root?.querySelector('slot')?.assignedElements()).toEqual([child]);
+    section.setAttribute('label', 'Review queue');
+    await section.updateComplete;
+    section.removeAttribute('label');
+    await section.updateComplete;
+    expect(root?.hasAttribute('aria-label')).toBe(false);
   } finally {
     section.remove();
   }

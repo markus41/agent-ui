@@ -169,6 +169,29 @@ describe('recipe tools — against the real dist/recipes.json', () => {
     }).error?.code).toBe(-32602);
   });
 
+  it.each([
+    { name: 'missing-recipe' },
+    { name: 'dashboard', variant: 'missing-variant' },
+    { variant: 'missing-variant' },
+  ])('keeps the selector error for an unknown explicit choice (%j)', (choice) => {
+    const args = { intent: 'dashboard', mode: 'html', ...choice };
+    const legacy = call('prepare_surface', args);
+    const contextual = call('prepare_surface', { ...args, context: { placement: 'inline' } });
+    expect(legacy.result?.['isError']).toBe(true);
+    expect(contextual.result).toEqual(legacy.result);
+  });
+
+  it('asks for selection when only a weaker intent match fits the placement', () => {
+    const payload = structured(call('prepare_surface', {
+      intent: 'dashboard summary review chart trend', mode: 'html', context: { placement: 'pane', widthPx: 400 },
+    }));
+    expect(payload).toMatchObject({
+      status: 'needs-selection',
+      candidates: [expect.objectContaining({ name: 'review-queue', variants: ['default'] })],
+      excluded: expect.arrayContaining([expect.objectContaining({ name: 'dashboard', variants: ['default'] })]),
+    });
+  });
+
   it('returns the review queue with the host team change event', () => {
     const payload = structured(call('prepare_surface', {
       intent: 'document review queue', mode: 'html', context: { placement: 'inline', widthPx: 320 },

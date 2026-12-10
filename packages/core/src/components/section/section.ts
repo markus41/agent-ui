@@ -24,7 +24,7 @@ export class Section extends SurfaceElement {
   @property({ type: String }) accessor label = '';
 
   protected override renderReady(): TemplateResult {
-    return html`<section part="root" aria-label=${this.label.trim() || nothing}><slot></slot></section>`;
+    return html`<section part="root" aria-label=${this.label?.trim() || nothing}><slot></slot></section>`;
   }
 
   protected override renderLoading(): TemplateResult {

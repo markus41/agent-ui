@@ -42,7 +42,8 @@ Pass `context.placement` as `inline`, `pane`, or `full-width`. Report the
 usable content width in `context.widthPx` after subtracting the surrounding
 chrome. With context, the tool considers variants that declare the placement,
 meet their width requirements, and support the requested delivery mode. It
-returns `needs-selection` when those requirements leave a tie or no match.
+returns `needs-selection` if the strongest intent match lacks a fitting
+variant or if more than one choice remains at that rank.
 Omit context to use lexical selection and the preview default.
 
 For individual steps or older servers, call `search_recipes` with the job the person wants to do, then `get_recipe`
