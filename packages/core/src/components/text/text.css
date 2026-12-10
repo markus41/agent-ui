@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+:host([tone='muted']) { color: var(--aui-text-soft, #b9c5d2); }
+
+.root {
+  margin: 0;
+  max-inline-size: 70ch;
+  overflow-wrap: anywhere;
+}

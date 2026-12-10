@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "8cbb031",
+  "commit": "26e61ab",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -1109,6 +1109,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "Meter": {
+      "tagName": "aui-meter",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "NavItem": {
       "tagName": "aui-nav-item",
       "states": [
@@ -1766,6 +1781,21 @@
       ],
       "variants": 1,
       "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Text": {
+      "tagName": "aui-text",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
       "rulesEvaluated": 87,
       "violations": 0
     },

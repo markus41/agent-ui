@@ -325,6 +325,14 @@
       "types": "./dist/components/process-map/process-map.d.ts",
       "import": "./dist/components/process-map/process-map.js"
     },
+    "./components/meter": {
+      "types": "./dist/components/meter/meter.d.ts",
+      "import": "./dist/components/meter/meter.js"
+    },
+    "./components/text": {
+      "types": "./dist/components/text/text.d.ts",
+      "import": "./dist/components/text/text.js"
+    },
     "./components/progress": {
       "types": "./dist/components/progress/progress.d.ts",
       "import": "./dist/components/progress/progress.js"
