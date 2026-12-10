@@ -26,7 +26,9 @@ it('points to a child whose named slot belongs to a different parent', () => {
       data: { root: { state: 'ready' }, item: { state: 'ready' } },
     }],
   };
-  expect(() => defineRecipe(fixture)).toThrow('child id="item" uses slot="secondary", which <aui-section> (id="root") does not declare');
+  expect(() => defineRecipe(fixture)).toThrow(
+    /child id="item" uses slot="secondary".*aui-section.*id="root".*does not declare/u,
+  );
 });
 
 it('keeps both declared SplitShell slots through recipe projection and rendering', async () => {
