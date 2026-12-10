@@ -58,6 +58,10 @@ async function readManifest(directory) {
   }).parse(JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8')));
 }
 
+// Borderless chat frames already supply the edge, so a Data Grid drops its own outline.
+const gridFrameReset = '<style data-aui-chat-demo>\naui-data-grid::part(root) { border: 0; border-radius: 0; box-shadow: none; }\n</style>\n';
+const withoutGridFrame = html => html.replace('</head>', `${gridFrameReset}</head>`);
+
 async function loadWidget(directory, manifest, component, borderless) {
   const widget = manifest.widgets.find(entry => entry.component === component);
   if (!widget) throw new Error(`The artifact directory has no ${component} widget. Run pnpm build:widgets.`);
@@ -65,7 +69,7 @@ async function loadWidget(directory, manifest, component, borderless) {
     uri: widget.resource.uri,
     name: widget.resource.name,
     description: widget.resource.description,
-    text: await readFile(join(directory, widget.file), 'utf8'),
+    text: borderless ? withoutGridFrame(await readFile(join(directory, widget.file), 'utf8')) : await readFile(join(directory, widget.file), 'utf8'),
     prefersBorder: borderless ? false : widget.resource._meta?.ui.prefersBorder,
   });
 }
