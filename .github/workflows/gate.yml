@@ -44,3 +44,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify:packages
+      - run: pnpm smoke:widgets
