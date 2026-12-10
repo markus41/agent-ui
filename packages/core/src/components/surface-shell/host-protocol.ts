@@ -28,6 +28,7 @@
  * union, so nothing above this file can tell which path delivered a message.
  */
 
+import { isEmptyToolResult } from '@ahling_dev/agent-ui-mcp-apps';
 import { canonicalLocale, canonicalTimeZone } from '../../localization.js';
 
 /** Protocol revision this library speaks, sent in the `ui/initialize` handshake. */
@@ -137,21 +138,6 @@ function readCancelReason(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
   return trimmed.length === 0 || trimmed.length > MAX_CANCEL_REASON_LENGTH ? undefined : trimmed;
-}
-
-/**
- * A CallToolResult that carries nothing renderable — no content block and no
- * structuredContent — is reported with an undefined payload so the surface
- * shows its empty state rather than a blank ready slot.
- */
-function isEmptyToolResult(result: {
-  readonly content: readonly unknown[];
-  readonly structuredContent?: unknown;
-  readonly isError?: unknown;
-}): boolean {
-  // A failure with nothing else in it is still a failure to show, never an
-  // empty state.
-  return result.content.length === 0 && result.structuredContent === undefined && result.isError !== true;
 }
 
 function readVariables(styles: unknown): Record<string, string> {

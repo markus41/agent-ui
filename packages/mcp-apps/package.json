@@ -49,6 +49,10 @@
     "./effect-host": {
       "types": "./dist/effect-host.d.ts",
       "import": "./dist/effect-host.js"
+    },
+    "./effect": {
+      "types": "./dist/effect.d.ts",
+      "import": "./dist/effect.js"
     }
   },
   "publishConfig": {

@@ -55,6 +55,55 @@ controlled page sets `state` and `state-detail` itself, and the A2UI catalog
 entry exposes `state`, `displayMode`, `toolName`, and `stateDetail` as props.
 Never nest one shell inside another.
 
+## Observe the shell with Effect
+
+Add `McpAppSurface.layer` to the Layer passed to your app's `ManagedRuntime`.
+The runtime starts negotiation on first use and destroys the bridge when you
+dispose it. Run `changes` in that runtime to render the current snapshot and
+each subsequent update.
+
+```ts
+import { McpAppSurface } from '@ahling_dev/agent-ui-mcp-apps/effect';
+import { Effect, Fiber, ManagedRuntime, Stream } from 'effect';
+
+const runtime = ManagedRuntime.make(McpAppSurface.layer({
+	target: window.parent,
+	source: window,
+	appInfo: { name: 'weather-view', version: '1.0.0' },
+	appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] },
+}));
+
+const subscription = runtime.runFork(Effect.gen(function* () {
+	const shell = yield* McpAppSurface;
+	yield* Stream.runForEach(shell.changes, (snapshot) => Effect.sync(() => {
+		render(snapshot); // Your renderer consumes McpAppSurfaceSnapshot.
+	}));
+}));
+
+async function disposeApp() {
+	await runtime.runPromise(Fiber.interrupt(subscription));
+	await runtime.dispose();
+}
+```
+
+Use `shell.current` for a single snapshot. For `loading` and `streaming`, the
+snapshot carries any tool input received so far. For `ready` and `error`, it
+carries the tool result and the associated input when available. The context
+contains the host's merged settings. Use `displayMode` to decide when to apply
+the reported `safeAreaInsets`, which are intended for fullscreen and picture
+in picture.
+
+Wait for `shell.initialized` before calling the host. A negotiation failure
+sets `state` to `offline` and fails `initialized` with a tagged error. Host
+calls such as `shell.callTool` and `shell.requestDisplayMode` are Effects.
+Use their `_tag` to handle expected failures. Interrupting a request releases
+it locally. The host may still finish work it has received.
+
+In React, start the subscription in the app's existing runtime and forward
+snapshots to the app's store. Read that store with `useSyncExternalStore` or
+your existing binding. Interrupt the subscription when its owner unmounts
+and dispose the runtime when the app closes.
+
 ## Related
 
 - [Lifecycle](lifecycle.md) — which wire step sets which state.
