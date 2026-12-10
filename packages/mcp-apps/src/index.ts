@@ -4,6 +4,7 @@ export * from './protocol.js';
 export * from './bridge.js';
 export * from './server.js';
 export * from './sandbox.js';
+export * from './host-peer.js';
 export {
   DEFAULT_GRANTED_CAPABILITIES,
   MCP_APP_CAPABILITIES,

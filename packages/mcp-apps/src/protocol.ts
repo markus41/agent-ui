@@ -248,7 +248,7 @@ function parseModalities(value: JsonValue | undefined): SupportedContentBlockMod
   return output;
 }
 
-function parseDisplayMode(value: JsonValue | undefined): DisplayMode | undefined {
+export function parseDisplayMode(value: JsonValue | undefined): DisplayMode | undefined {
   return value === 'inline' || value === 'fullscreen' || value === 'pip' ? value : undefined;
 }
 
