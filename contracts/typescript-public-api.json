@@ -608,6 +608,16 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/heading": {
+          "declaration": "dist/components/heading/heading.d.ts",
+          "sha256": "f56ba0181e4dc9a5247fd95694bc09dd27ad1254aaef35d6438e208bc76c8d54",
+          "files": [
+            "dist/components/heading/heading.d.ts",
+            "dist/heading-level.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/honest-state": {
           "declaration": "dist/components/honest-state/honest-state.d.ts",
           "sha256": "e715c298278f005c3829e6392360921ff3c80e2d8f9aee79dd92e83950e4f1ec",
@@ -762,9 +772,10 @@
         },
         "./components/page-header": {
           "declaration": "dist/components/page-header/page-header.d.ts",
-          "sha256": "78b63ac967caa8adb96c2d880cfdcab525da5daa4d7e08784b43d4aa3ec2a8b3",
+          "sha256": "958974f77bf1672671d8132b32d9b9c199eec80346a1bdbe171784e0cd88a4a0",
           "files": [
             "dist/components/page-header/page-header.d.ts",
+            "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -861,7 +872,7 @@
         },
         "./components/record-header": {
           "declaration": "dist/components/record-header/record-header.d.ts",
-          "sha256": "0c7523a3c0608170a9dc98cd9d0784c4b2617afbeb306d07b9c73c2ec7b8196d",
+          "sha256": "8f038063757d0b3ace67f49cd51d7e09cf5d1f4f04228dd3d53923d0c3d61ea0",
           "files": [
             "dist/components/record-header/record-header.d.ts",
             "dist/states.d.ts",
@@ -919,6 +930,15 @@
           "sha256": "bbc079c59ff5b744016a29c77143c91d8b1fb5b64e73b8d08dafc52cd645b33b",
           "files": [
             "dist/components/search-progress/search-progress.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/section": {
+          "declaration": "dist/components/section/section.d.ts",
+          "sha256": "fb7ca7c901f53b0c26407e477547e6a0ef4da2d14d0d9797b1cadda2aefe3f4b",
+          "files": [
+            "dist/components/section/section.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1310,7 +1330,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "cd18726f6a918d422d275dcc6274e0a89b8287dbf953132518f6db4d82a8f788",
+          "sha256": "66e53144f128e8eaa2f2ddbb1356d85be37ac2c295b9d70c0e97cd20f6d86c62",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1373,6 +1393,7 @@
             "dist/components/flex/flex.d.ts",
             "dist/components/flow/flow.d.ts",
             "dist/components/grid/grid.d.ts",
+            "dist/components/heading/heading.d.ts",
             "dist/components/honest-state/honest-state.d.ts",
             "dist/components/inspection-summary/inspection-summary.d.ts",
             "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
@@ -1411,6 +1432,7 @@
             "dist/components/rich-composer/rich-composer.d.ts",
             "dist/components/schedule-grid/schedule-grid.d.ts",
             "dist/components/search-progress/search-progress.d.ts",
+            "dist/components/section/section.d.ts",
             "dist/components/select/select.d.ts",
             "dist/components/send-card/send-card.d.ts",
             "dist/components/send-card/send-model.d.ts",
@@ -1456,6 +1478,7 @@
             "dist/components/workbook-builder/workbook-model.d.ts",
             "dist/components/wrap/wrap.d.ts",
             "dist/controlled.d.ts",
+            "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1476,7 +1499,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "a8c74b633a210f453dc82b01ab543daf6b8a479565c893e23df59b1ab8a43c06",
+          "sha256": "8d5d293ab22247474f4f1044db7c5046031b7f7350be06ed353d5b88dc7045ff",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1493,17 +1516,19 @@
             "dist/mcp-server/stdio.d.ts",
             "dist/mcp-server/tools.d.ts",
             "dist/mcp-server/types.d.ts",
-            "dist/mcp-server/validation.d.ts"
+            "dist/mcp-server/validation.d.ts",
+            "dist/recipes/placement.d.ts"
           ]
         },
         "./recipes": {
           "declaration": "dist/recipes/index.d.ts",
-          "sha256": "66bde943ba69d153c79536c3663622c31ec87d137eab9370fcb77ebff622ed6e",
+          "sha256": "d8e74c3fb57a7f89abdfdea425842f60560b0dcf4a6e04e06af1abf2d72f503d",
           "files": [
             "dist/recipes/a2ui.d.ts",
             "dist/recipes/define.d.ts",
             "dist/recipes/index.d.ts",
             "dist/recipes/markup.d.ts",
+            "dist/recipes/placement.d.ts",
             "dist/states.d.ts"
           ]
         },

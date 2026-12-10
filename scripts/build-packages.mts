@@ -227,6 +227,7 @@ async function buildCore() {
     'dev-warnings',
     'artifact-context',
     'expandable',
+    'heading-level',
     'keyboard-navigation',
     'localization',
     'manifest',

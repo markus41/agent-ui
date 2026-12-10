@@ -249,6 +249,10 @@
       "types": "./dist/components/grid/grid.d.ts",
       "import": "./dist/components/grid/grid.js"
     },
+    "./components/heading": {
+      "types": "./dist/components/heading/heading.d.ts",
+      "import": "./dist/components/heading/heading.js"
+    },
     "./components/honest-state": {
       "types": "./dist/components/honest-state/honest-state.d.ts",
       "import": "./dist/components/honest-state/honest-state.js"
@@ -368,6 +372,10 @@
     "./components/rendered-page-viewer": {
       "types": "./dist/components/rendered-page-viewer/rendered-page-viewer.d.ts",
       "import": "./dist/components/rendered-page-viewer/rendered-page-viewer.js"
+    },
+    "./components/section": {
+      "types": "./dist/components/section/section.d.ts",
+      "import": "./dist/components/section/section.js"
     },
     "./components/select": {
       "types": "./dist/components/select/select.d.ts",

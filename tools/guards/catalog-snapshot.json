@@ -2462,6 +2462,30 @@
         "state-glyph"
       ]
     },
+    "Heading": {
+      "props": {
+        "headingLevel": {
+          "optional": true
+        },
+        "rank": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "HonestState": {
       "props": {
         "actionLabel": {
@@ -4060,6 +4084,24 @@
         "status"
       ]
     },
+    "Section": {
+      "props": {
+        "label": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "Select": {
       "props": {
         "disabled": {
@@ -4427,7 +4469,10 @@
           "browserName": "aui-split-shell-resized"
         }
       },
-      "slots": [],
+      "slots": [
+        "primary",
+        "secondary"
+      ],
       "parts": [
         "handle",
         "primary",

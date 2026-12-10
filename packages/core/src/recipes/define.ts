@@ -9,6 +9,7 @@
 import { getCatalog } from '@ahling_dev/agent-ui-core';
 import { SURFACE_STATES, type SurfaceState } from '../states.js';
 import { flattenRecipeMarkup, parseRecipeMarkup, tagsOf, type RecipeNode } from './markup.js';
+import { recipeFitSchema, type RecipeFit } from './placement.js';
 import { generateRecipeEffect } from './effect.js';
 import { deriveRecipeA2UI, type RecipeA2UIPayload } from './a2ui.js';
 
@@ -32,12 +33,14 @@ export type RecipeGroup = (typeof RECIPE_GROUPS)[number];
 export type RecipeVariantInput = {
   readonly name: string;
   readonly html: string;
+  readonly fit?: RecipeFit;
   readonly data?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 };
 
 export type RecipeVariant = {
   readonly name: string;
   readonly html: string;
+  readonly fit?: RecipeFit;
   readonly data?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   /** Derived from this variant's own tree and data; absent in older packages. */
   readonly a2ui?: RecipeA2UIPayload;
@@ -125,6 +128,7 @@ function validateVariantTree(
         `variant "${variantName}": <${node.tag}> (id="${node.id}") does not accept children.`,
       );
     }
+    validateNamedSlots(recipeName, variantName, node, entry);
     const bound = data?.[node.id];
     if (bound === undefined) {
       fail(
@@ -150,6 +154,23 @@ function validateVariantTree(
     if (!seenIds.has(id)) {
       fail(recipeName, `variant "${variantName}": data has an entry for id="${id}", which no element carries.`);
     }
+  }
+}
+
+function validateNamedSlots(
+  recipeName: string,
+  variantName: string,
+  parent: RecipeNode,
+  entry: ReturnType<typeof getCatalog>[number],
+): void {
+  const slots = entry.slots;
+  if (!slots) return;
+  for (const child of parent.children) {
+    if (!child.slot || slots.some((slot) => slot.name === child.slot)) continue;
+    fail(
+      recipeName,
+      `variant "${variantName}": child id="${child.id}" uses slot="${child.slot}", which <${parent.tag}> (id="${parent.id}") does not declare.`,
+    );
   }
 }
 
@@ -192,6 +213,9 @@ function parseVariants(input: RecipeInput, entryByTag: ReadonlyMap<string, Retur
       fail(name, `variant "${variant.name}": ${(error as Error).message}`);
     }
     validateVariantTree(name, variant.name, tree, variant.data, entryByTag);
+    if (variant.fit && !recipeFitSchema.safeParse(variant.fit).success) {
+      fail(name, `variant "${variant.name}" has invalid placement metadata.`);
+    }
     for (const tag of tagsOf(tree)) usedTags.add(tag);
     parsedVariants.push({ input: variant, tree });
   }
@@ -280,6 +304,7 @@ export function defineRecipe(input: RecipeInput): Recipe {
     variants: parsedVariants.map(({ input: variant, tree }) => ({
       name: variant.name,
       html: variant.html,
+      ...(variant.fit ? { fit: variant.fit } : {}),
       ...(variant.data ? { data: variant.data } : {}),
       a2ui: deriveRecipeA2UI(tree, variant.data, tagToEntryName, name),
       effect: generateRecipeEffect(tree, variant.data),
