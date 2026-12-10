@@ -33,6 +33,28 @@ function type(input: HTMLInputElement, value: string) {
 afterEach(() => { document.body.replaceChildren(); });
 
 describe('Combobox', () => {
+  it('clears a removed query attribute and shows a state notice when the label is removed', async () => {
+    const picker = new Combobox();
+    picker.setAttribute('label', 'Project');
+    picker.setAttribute('query', 'archive');
+    document.body.append(picker);
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.querySelector('input')?.value).toBe('archive');
+
+    picker.removeAttribute('query');
+    await picker.updateComplete;
+    expect(picker.query).toBe('');
+    expect(picker.shadowRoot?.querySelector('input')?.value).toBe('');
+
+    picker.removeAttribute('label');
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.querySelector('[data-kind="error"]')).not.toBeNull();
+    picker.state = 'offline';
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.querySelector('[data-kind="offline"]')).not.toBeNull();
+    expect(picker.shadowRoot?.querySelector('input')).toBeNull();
+  });
+
   it('keeps input focus, skips disabled options, and requests the active value', async () => {
     const { picker, input } = await mount();
     const selections: unknown[] = [];

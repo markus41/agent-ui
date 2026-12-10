@@ -34,5 +34,5 @@ export function nextOption(
   const index = enabled.findIndex((option) => option.value === activeValue);
   if (index === -1) return (step === 1 ? enabled[0] : enabled.at(-1))?.value;
   const target = Math.max(0, Math.min(index + step, enabled.length - 1));
-  return enabled[target]?.value;
+  return enabled.at(target)?.value;
 }

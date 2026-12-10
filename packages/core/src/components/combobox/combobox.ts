@@ -30,7 +30,7 @@ export class Combobox extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
 
-  @property({ type: String }) accessor label = '';
+  @property({ type: String }) accessor label: string | null = '';
   @property({ attribute: false }) accessor result: ComboboxResult | undefined;
   @property({ type: Boolean }) accessor disabled = false;
 
@@ -48,7 +48,7 @@ export class Combobox extends SurfaceElement {
   }
 
   @property({ type: String })
-  set query(value: string) {
+  set query(value: string | null) {
     const query = value ?? '';
     if (query === this.queryText) return;
     this.queryText = query;
@@ -66,7 +66,7 @@ export class Combobox extends SurfaceElement {
   }
 
   protected override get keepsContentWhenOffline(): boolean {
-    return true;
+    return Boolean(this.label?.trim());
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
