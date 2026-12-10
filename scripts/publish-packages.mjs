@@ -29,9 +29,10 @@ async function readPublishedIntegrity(name) {
   if (!versions || typeof versions !== 'object' || Array.isArray(versions)) {
     throw new Error(`Invalid versions from npm for ${name}.`);
   }
-  if (!Object.hasOwn(versions, PACKAGE_VERSION)) return undefined;
+  const published = Object.entries(versions).find(([version]) => version === PACKAGE_VERSION);
+  if (!published) return undefined;
 
-  const integrity = versions[PACKAGE_VERSION]?.dist?.integrity;
+  const integrity = published[1]?.dist?.integrity;
   if (typeof integrity !== 'string' || integrity.length === 0) {
     throw new Error(`Invalid integrity from npm for ${name}@${PACKAGE_VERSION}.`);
   }
