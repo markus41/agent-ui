@@ -57,6 +57,8 @@ export const COMPONENTS = [
   'drawer',
   'empty-state',
   'eyebrow',
+  'meter',
+  'text',
   'fact-grid',
   'field',
   'file-upload',

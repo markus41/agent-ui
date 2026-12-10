@@ -10,10 +10,10 @@ import type { RecipesDocument } from './recipes-document.js';
  *
  * The conformance describe block below runs over the REAL `dist/recipes.json`
  * (built by a separate group, U-164, against the RECIPES.JSON CONTRACT in
- * `recipes-document.ts`) — count 32, a known recipe renders in all three
+ * `recipes-document.ts`) — count 34, a known recipe renders in all three
  * modes, an obvious intent ranks the obvious recipe first. A separate FIXTURE
  * `recipes.json` (two entries) still drives the invalid-params checks: those
- * only need a shape that satisfies the contract, not the specific 32 names,
+ * only need a shape that satisfies the contract, not the specific 34 names,
  * and stay independent of whatever the recipes group renames or adds next.
  */
 
@@ -50,10 +50,10 @@ function serverFor(source: CatalogSource) {
 describe('recipe tools — against the real dist/recipes.json', () => {
   const { call, structured } = serverFor(realSource());
 
-  it('list_recipes returns all 32 real recipes, filterable by group and category', () => {
+  it('list_recipes returns all 34 real recipes, filterable by group and category', () => {
     const all = structured(call('list_recipes'));
-    expect(all['count']).toBe(32);
-    expect((all['recipes'] as unknown[]).length).toBe(32);
+    expect(all['count']).toBe(34);
+    expect((all['recipes'] as unknown[]).length).toBe(34);
 
     const approvals = structured(call('list_recipes', { category: 'approvals' }));
     expect((approvals['recipes'] as { name: string }[]).map((r) => r.name).sort()).toEqual([

@@ -11,6 +11,7 @@ import { reviewQueueView, views, widgetFor } from './views.mjs';
 import { catalogPreviewViews } from './catalog-views.mjs';
 import { catalogPreviewDocument } from './catalog-preview-document.mjs';
 import { embeddedWorkdayView, workdayPanes, workdayPaneTool, workdayResponse } from './embedded-workday.mjs';
+import { recipeViews } from './recipe-views.mjs';
 
 const directory = process.argv[2];
 if (!directory) throw new Error('Pass the Agent UI Kit artifacts/widgets directory.');
@@ -103,7 +104,11 @@ function registerCatalogTool(view) {
   return { registration, uri, tool };
 }
 
-const catalogTools = [...views, ...catalogPreviewViews(catalog, manifest.widgets)].map(registerCatalogTool);
+const catalogTools = [
+  ...views,
+  ...recipeViews(source.recipes?.recipes ?? []),
+  ...catalogPreviewViews(catalog, manifest.widgets),
+].map(registerCatalogTool);
 const queueWidget = findWidget(reviewQueueView);
 const queueView = registerView(queueWidget);
 const showQueue = server.registerTool(reviewQueueView.name, {

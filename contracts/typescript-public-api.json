@@ -22,7 +22,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "e54ddbd696226218743a4cbb429b8d89ea79c8d6af2a8478eb5217eafd96f875",
+          "sha256": "7748d4219998be2e62ece7af693521288ce3d8912ca916c1aedb094bfdc1b69c",
           "files": [
             "dist/bridge.d.ts",
             "dist/host-peer.d.ts",
@@ -37,7 +37,7 @@
         },
         "./bridge": {
           "declaration": "dist/bridge.d.ts",
-          "sha256": "428715948600e66c65f9c3fd3f6bf63d8c0be54363e451ed3c0199c479f8523c",
+          "sha256": "3a58711729bf6a95a2d28dbee28a90f7f392e6b6c5af12a8e9bb3c6e72407600",
           "files": [
             "dist/bridge.d.ts",
             "dist/json-schema.d.ts",
@@ -45,9 +45,22 @@
             "dist/types.d.ts"
           ]
         },
+        "./effect": {
+          "declaration": "dist/effect.d.ts",
+          "sha256": "e1a0f449b87a7f2b5c16e44c4ac8b0a771f619c6a0115accc7f831c01e6f6510",
+          "files": [
+            "dist/bridge.d.ts",
+            "dist/effect-bridge.d.ts",
+            "dist/effect-surface-state.d.ts",
+            "dist/effect.d.ts",
+            "dist/json-schema.d.ts",
+            "dist/protocol.d.ts",
+            "dist/types.d.ts"
+          ]
+        },
         "./effect-host": {
           "declaration": "dist/effect-host.d.ts",
-          "sha256": "fa8b07ee2d1052fcf050283b3a2df1b3083606b5e62bc9a7938c6a4b6340af70",
+          "sha256": "a13041f8b6f20bcfcd14a1e68e4e819473dfbab9dc80adc068a014f9864d795e",
           "files": [
             "dist/bridge.d.ts",
             "dist/effect-host.d.ts",
@@ -62,7 +75,7 @@
         },
         "./protocol": {
           "declaration": "dist/protocol.d.ts",
-          "sha256": "12ddbfb9758c9a3979ae508a5289ffbfe69019c51069e76c96a20d87ab52b073",
+          "sha256": "52a7d64d387621a0381b8960d0989f4c3fdee511d9b5b3cd22929354f42f187a",
           "files": [
             "dist/protocol.d.ts",
             "dist/types.d.ts"
@@ -70,7 +83,7 @@
         },
         "./sandbox": {
           "declaration": "dist/sandbox.d.ts",
-          "sha256": "4638cd8e89838360791a9041508231dd58cdc11d94288cfe9496d459e8862283",
+          "sha256": "17c849cbca86b45fc175496a056bcbcc01d29a5abb8019bca7cd38afaa6359f9",
           "files": [
             "dist/bridge.d.ts",
             "dist/json-schema.d.ts",
@@ -701,6 +714,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/meter": {
+          "declaration": "dist/components/meter/meter.d.ts",
+          "sha256": "08b4d0e482a3a6c63965dfc2309cb7143974ce2e0a1f32aaf5394eff7f5764d1",
+          "files": [
+            "dist/components/meter/meter.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/nav-item": {
           "declaration": "dist/components/nav-item/nav-item.d.ts",
           "sha256": "0bae8545ea6b1c7c9fba7d09020b5ddf2a132145ecee71bb5e49c5983136fe06",
@@ -1126,6 +1148,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/text": {
+          "declaration": "dist/components/text/text.d.ts",
+          "sha256": "ba9938ba25d97723a07b30cacd5b718dabfc1575feeed47f4cbde563b8d926dd",
+          "files": [
+            "dist/components/text/text.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/text-input": {
           "declaration": "dist/components/text-input/text-input.d.ts",
           "sha256": "82b4899a46919772c6563d294b0f32c3b1b67a708517679b51698c46a908a5e3",
@@ -1269,7 +1300,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "33836cc442b450de9c42e6fc2c5f5430b2d6159c4328f0821ee2e8c35ae0f8b6",
+          "sha256": "7ec8905d5865c2475d9aa10fc8176c04e2a0e5fbbccb2110996fd6635bc4f3fc",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1344,6 +1375,7 @@
             "dist/components/message-composer/message-composer.d.ts",
             "dist/components/message-composer/message-model.d.ts",
             "dist/components/message-thread/message-thread.d.ts",
+            "dist/components/meter/meter.d.ts",
             "dist/components/nav-item/nav-item.d.ts",
             "dist/components/number-input/number-input.d.ts",
             "dist/components/output-tray/output-tray.d.ts",
@@ -1394,6 +1426,7 @@
             "dist/components/task-list/task-list.d.ts",
             "dist/components/terminal-output/terminal-output.d.ts",
             "dist/components/text-input/text-input.d.ts",
+            "dist/components/text/text.d.ts",
             "dist/components/textarea/textarea.d.ts",
             "dist/components/timeline/timeline.d.ts",
             "dist/components/toast/toast.d.ts",

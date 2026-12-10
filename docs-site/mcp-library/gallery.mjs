@@ -261,7 +261,8 @@ async function start() {
   theme.addEventListener('change', () => { stage.dataset.theme = theme.value; });
   window.addEventListener('pagehide', event => { if (!event.persisted) mounted?.abort(); });
   filter.disabled = false;
-  open(apps[0]);
+  const requestedApp = new URLSearchParams(window.location.search).get('app');
+  open(apps.find(app => app.name === requestedApp) ?? apps[0]);
   showChoices(apps);
 }
 

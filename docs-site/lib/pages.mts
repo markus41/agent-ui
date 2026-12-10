@@ -483,6 +483,7 @@ export function playgroundPage(model, palettes) {
     description: component.description ?? '',
     href: `components/${component.tagName}.html`,
     previewProps: component.previewProps ?? {},
+    variants: playgroundVariants(component),
     acceptsChildren: Boolean(component.acceptsChildren),
     attributes: component.attributes ?? {},
     events: (component.events ?? []).map((event) => event.browserName),
@@ -497,7 +498,7 @@ export function playgroundPage(model, palettes) {
   parts.push('<p class="eyebrow">Playground</p>');
   parts.push('<h1>Play with the catalog</h1>');
   parts.push(
-    `<p class="lede">Every one of the ${model.components.length} components, mounted from the built library through its own catalog renderer. Pick a component, change any prop the schema declares, switch its designed state, and copy the HTML that reproduces what you see. The URL carries the state, so a link reproduces it.</p>`,
+    `<p class="lede">Try all ${model.components.length} components with named variants and editable props. Change the stage, try a designed state, or copy the HTML for the preview.</p>`,
   );
   parts.push('</div>');
   parts.push('<div class="playground-bar">');
@@ -510,7 +511,7 @@ export function playgroundPage(model, palettes) {
   parts.push(`<a class="nav-tag" data-playground-doc-link href="${esc(first ? `components/${first.tagName}.html` : 'index.html')}">Component page</a>`);
   parts.push('</div>');
   parts.push(`<div data-playground-host data-palettes="${esc(palettes.join(','))}">`);
-  if (first) parts.push(example(first, { state: 'ready', title: `${first.tagName}`, palettes }));
+  if (first) parts.push(example(first, { state: 'ready', title: `${first.tagName}`, palettes, variants: true }));
   parts.push('</div>');
   parts.push('<details class="about-component" data-collapse-mobile open>');
   parts.push('<summary>About this component</summary>');
@@ -522,6 +523,16 @@ export function playgroundPage(model, palettes) {
     '<div class="prose"><p>The controls are generated from each entry\'s Zod schema at build time: an enum becomes a select over its members, a boolean a checkbox, a number or string an input, structured data a JSON editor. Values are applied as properties on the real element, <code>state</code> last, exactly as the visual gate mounts components. Nothing here is a copy: the bundle behind this page imports every component from <code>packages/core/dist</code>.</p></div>',
   );
   return { body: join(parts), toc };
+}
+
+function playgroundVariants(component) {
+  const id = 'playground-variant';
+  const choices = componentPresentations(component);
+  return {
+    picker: presentationPicker(id, choices),
+    description: `<p class="example-variant-description" id="${id}-variant-description" data-variant-description role="status"></p>`,
+    options: choices,
+  };
 }
 
 /* ------------------------------------------------------------------ *

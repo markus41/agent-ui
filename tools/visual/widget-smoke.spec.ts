@@ -1,7 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { createReadStream } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createServer } from 'node:http';
 import { buildMcpAppCsp } from '../../packages/mcp-apps/src/server.js';
 
 /**
@@ -164,3 +166,60 @@ test('a tool result binds its structuredContent onto the slotted component', asy
   expect(await tile.evaluate((element) => element.innerHTML)).toBe('');
   expect(problems, problems.join('\n')).toEqual([]);
 });
+
+test('a recipe app discards its previous view when a replacement result is invalid', async ({ page }) => {
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'Content-Type': 'text/html', 'Content-Security-Policy': buildMcpAppCsp() });
+    const fixture = createReadStream(join(WIDGETS_DIR, 'quota-usage.html'));
+    fixture.on('error', () => { response.destroy(); });
+    response.on('close', () => { fixture.destroy(); });
+    fixture.pipe(response);
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('Expected a loopback widget server.');
+    await page.goto(`http://127.0.0.1:${address.port}`);
+    await exerciseRecipeApp(page);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve, reject) => {
+      server.close(error => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+  }
+});
+
+async function exerciseRecipeApp(page: Page) {
+  await page.waitForFunction(() => customElements.get('aui-meter') !== undefined);
+
+  const deliver = (structuredContent: object) => page.evaluate(data => {
+    window.postMessage({
+      jsonrpc: '2.0',
+      method: 'ui/notifications/tool-result',
+      params: { content: [], structuredContent: data },
+    }, { targetOrigin: window.location.origin });
+  }, structuredContent);
+  const valid = {
+    root: { state: 'ready' },
+    header: { title: 'Workspace quotas', state: 'ready' },
+    storage: { label: 'Storage', value: 72, state: 'ready' },
+    exports: { label: 'Exports', value: 12, max: 10, state: 'ready' },
+    note: { text: 'The quota resets at midnight UTC.', state: 'ready' },
+  };
+
+  await deliver(valid);
+  const shell = page.locator('aui-surface-shell');
+  const meter = page.getByRole('meter', { name: 'Exports' });
+  await expect(meter).toHaveAttribute('aria-valuenow', '10');
+  await expect(meter).toHaveAttribute('aria-valuetext', '12 / 10');
+
+  await deliver({ ...valid, exports: { ...valid.exports, max: 0 } });
+  await expect(shell).toHaveAttribute('state', 'error');
+  await expect(page.locator('aui-meter')).toHaveCount(0);
+
+  await deliver(valid);
+  await expect(meter).toBeVisible();
+}

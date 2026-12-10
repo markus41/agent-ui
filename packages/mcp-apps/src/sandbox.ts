@@ -11,6 +11,7 @@ import {
   type SandboxPermissions,
 } from './types.js';
 import type { MessageEventLike, MessageEventSource, PostMessageTarget } from './bridge.js';
+import { readMcpMessage } from './message-intake.js';
 
 /** Mirrors the private helper of the same name in ./server.ts. */
 function assertBoundedString(value: unknown, name: string, maximum = 2_000_000): asserts value is string {
@@ -284,34 +285,22 @@ export class SandboxRelay {
     this.#attached = false;
   }
 
-  #originAllowed(side: SandboxRelaySide, origin: string): boolean {
-    const allowed = side.allowedOrigins;
-    if (allowed === undefined) return true;
-    try {
-      return typeof allowed === 'function' ? allowed(origin) : allowed.includes(origin);
-    } catch {
-      return false;
-    }
-  }
-
   #receive(from: 'host' | 'view', event: MessageEventLike): void {
     if (!this.#attached) return;
     const side = from === 'host' ? this.#options.host : this.#options.view;
     const expectedSource = from === 'host' ? this.#hostExpectedSource : this.#viewExpectedSource;
     const label = from === 'host' ? 'Host' : 'View';
-    let data: unknown;
-    try {
-      if (event.source !== expectedSource || !this.#originAllowed(side, event.origin)) return;
-      data = event.data;
-    } catch (error) {
-      this.#reportProtocolError(new ProtocolError(`${label} MessageEvent could not be authenticated.`, { cause: error }));
+    const intake = readMcpMessage(event, expectedSource, side.allowedOrigins, this.#options.protocolLimits);
+    if (intake.kind === 'unreadable') {
+      this.#reportProtocolError(new ProtocolError(`${label} MessageEvent could not be authenticated.`, { cause: intake.cause }));
       return;
     }
-    const message = parseJsonRpcMessage(data, this.#options.protocolLimits);
-    if (!message) {
-      this.#reportProtocolError(new ProtocolError(`${label} sent malformed JSON-RPC.`), data);
+    if (intake.kind === 'malformed') {
+      this.#reportProtocolError(new ProtocolError(`${label} sent malformed JSON-RPC.`), intake.data);
       return;
     }
+    if (intake.kind === 'ignored') return;
+    const { data, message } = intake;
     const hasMethod = message.kind === 'request' || message.kind === 'notification';
     if (hasMethod && message.method.startsWith(SANDBOX_METHOD_PREFIX)) {
       // Terminates at the proxy — never forwarded to the other side.
