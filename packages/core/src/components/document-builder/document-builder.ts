@@ -296,16 +296,16 @@ export class DocumentBuilder extends SurfaceElement {
   }
 
   private tableCell(rowIndex: number, columnIndex: number, column: string, value: string) {
-    const onInput = (event: Event) => {
-      const input = event.currentTarget;
-      if (!(input instanceof HTMLInputElement)) return;
-      this.editTableCell(rowIndex, columnIndex, column, input.value);
-    };
     return html`<td><input aria-label=${`Row ${rowIndex + 1}, ${column}`} maxlength="512"
-      .value=${value} ?disabled=${this.blocked} @input=${onInput} @blur=${this.endTyping}/></td>`;
+      .value=${value} ?disabled=${this.blocked}
+      @input=${this.editTableCell.bind(this, rowIndex, columnIndex, column)}
+      @blur=${() => { this.endTyping(); }}/></td>`;
   }
 
-  private editTableCell(rowIndex: number, columnIndex: number, column: string, value: string) {
+  private editTableCell(rowIndex: number, columnIndex: number, column: string, event: Event) {
+    const input = event.currentTarget;
+    if (!(input instanceof HTMLInputElement)) return;
+    const value = input.value;
     const table = (this.optimistic ?? this.confirmed)?.table;
     if (table?.columns.at(columnIndex) !== column || !table.rows.at(rowIndex)) return;
     this.change(draft => {
