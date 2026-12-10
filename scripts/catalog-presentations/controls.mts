@@ -242,6 +242,20 @@ export default {
       props: { label: 'Work email', required: true, hint: 'The invitation goes to this address.', error: '' },
     },
   ],
+  FieldGroup: [
+    {
+      name: 'contact-details',
+      label: 'Contact details',
+      description: 'Name the group and explain how the host uses the contact information.',
+      props: { legend: 'Contact details', hint: 'We use these details to coordinate deliveries.' },
+    },
+    {
+      name: 'delivery-window',
+      label: 'Delivery window',
+      description: 'Identify a shared constraint across the start and end times.',
+      props: { legend: 'Delivery window', hint: 'Use local times at the delivery address.', error: 'Choose an end time after the start.' },
+    },
+  ],
   FileUpload: [
     {
       name: 'request-local-audio',

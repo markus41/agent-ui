@@ -62,6 +62,7 @@ export const COMPONENTS = [
   'text',
   'fact-grid',
   'field',
+  'field-group',
   'file-upload',
   'filing-destination',
   'filter-bar',

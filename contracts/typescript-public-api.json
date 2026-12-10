@@ -554,6 +554,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/field-group": {
+          "declaration": "dist/components/field-group/field-group.d.ts",
+          "sha256": "dbbe6adfca9352039b6d2bfef066963dec3e9a067415cbc519751fb5f1cacdaa",
+          "files": [
+            "dist/components/field-group/field-group.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/file-upload": {
           "declaration": "dist/components/file-upload/file-upload.d.ts",
           "sha256": "404f840b6ae2c502eadf176b96ac1e40bb96d58ca3ba0da501ce83dab82ae0ec",
@@ -1330,7 +1339,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "66e53144f128e8eaa2f2ddbb1356d85be37ac2c295b9d70c0e97cd20f6d86c62",
+          "sha256": "04320e60c642bfb70642a839fd58c95805369a02e1c6cc047c4051a0f95e3324",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1386,6 +1395,7 @@
             "dist/components/empty-state/empty-state.d.ts",
             "dist/components/eyebrow/eyebrow.d.ts",
             "dist/components/fact-grid/fact-grid.d.ts",
+            "dist/components/field-group/field-group.d.ts",
             "dist/components/field/field.d.ts",
             "dist/components/file-upload/file-upload.d.ts",
             "dist/components/filing-destination/filing-destination.d.ts",
