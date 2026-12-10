@@ -7,12 +7,15 @@ const bindingKeys = new Set(['path']);
 export const missing = Symbol('missing');
 
 export function isNodeId(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    value.length > 0 &&
-    value.length <= 256 &&
-    !/[\u0000-\u001f\u007f]/u.test(value)
-  );
+  if (typeof value !== 'string' || value.length === 0 || value.length > 256) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    if (isAsciiControl(value.charCodeAt(index))) return false;
+  }
+  return true;
+}
+
+export function isAsciiControl(code: number): boolean {
+  return code < 32 || code === 127;
 }
 
 export class RuntimeFault extends Error {
@@ -80,12 +83,12 @@ export function cloneJson(
       throw new RuntimeFault('INVALID_JSON', path, 'only plain JSON objects are allowed');
     }
     const result: Record<string, unknown> = {};
-    const descriptors = Object.getOwnPropertyDescriptors(value);
-    for (const key of Object.keys(descriptors).sort()) {
+    const descriptors = Object.entries(Object.getOwnPropertyDescriptors(value));
+    descriptors.sort(([left], [right]) => left < right ? -1 : Number(left > right));
+    for (const [key, descriptor] of descriptors) {
       if (forbiddenKeys.has(key)) {
         throw new RuntimeFault('INVALID_JSON', `${path}/${escapePointer(key)}`, 'unsafe object key');
       }
-      const descriptor = descriptors[key]!;
       if (!Object.hasOwn(descriptor, 'value')) {
         throw new RuntimeFault(
           'INVALID_JSON',

@@ -11,7 +11,9 @@ export function assertDynamicVersion(
   path: string,
 ): void {
   if (Array.isArray(value)) {
-    value.forEach((entry, index) => assertDynamicVersion(entry, version, `${path}/${index}`));
+    value.forEach((entry, index) => {
+      assertDynamicVersion(entry, version, `${path}/${index}`);
+    });
     return;
   }
   if (!isRecord(value)) return;
@@ -46,11 +48,11 @@ export function parseAction(
   if (!isRecord(value)) {
     throw new RuntimeFault('INVALID_COMPONENT', path, 'action must be a declarative object');
   }
-  const keys = Object.keys(value);
-  if (keys.length !== 1 || !['event', 'functionCall'].includes(keys[0]!)) {
+  const [key, extra] = Object.keys(value);
+  if (extra !== undefined || (key !== 'event' && key !== 'functionCall')) {
     throw new RuntimeFault('INVALID_COMPONENT', path, 'action contains unsupported executable fields');
   }
-  return Object.hasOwn(value, 'functionCall')
+  return key === 'functionCall'
     ? parseFunctionAction(value.functionCall, path, limits, version)
     : parseEventAction(value.event, path, limits, version);
 }

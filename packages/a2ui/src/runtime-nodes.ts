@@ -2,7 +2,7 @@ import type { A2UIComponentDefinition } from './catalog.js';
 import { A2UI_NAMED_CHILD_SLOTS, type A2UIProtocolVersion, type A2UIRuntimeNodeInput } from './protocol.js';
 import type { A2UICatalogRegistry, A2UIComponentCatalog, A2UIRuntimeAction, A2UIUnknownComponentMode } from './runtime.js';
 import { assertDynamicVersion, parseAccessibility, parseAction, parseChildren, parseSlot, type StoredChildren, type StoredSlot } from './runtime-node-fields.js';
-import { cloneRecord, escapePointer, freeze, isBinding, isFunctionCall, isNodeId, isRecord, missing, readPointer, RuntimeFault, scopedPath, type JsonLimits } from './runtime-values.js';
+import { cloneRecord, escapePointer, freeze, isAsciiControl, isBinding, isFunctionCall, isNodeId, isRecord, missing, readPointer, RuntimeFault, scopedPath, type JsonLimits } from './runtime-values.js';
 
 export type StoredNode = {
   readonly id: string;
@@ -44,7 +44,8 @@ const FALLBACK_TEXT_LIMITS = {
  * markup in a hostile prop stays inert characters.
  */
 function boundedText(value: string, maxLength: number): string {
-  const flattened = value.replaceAll(/[\u0000-\u001f\u007f]/gu, ' ').trim();
+  const flattened = value.replaceAll(/\p{Cc}/gu, character =>
+    isAsciiControl(character.charCodeAt(0)) ? ' ' : character).trim();
   if (flattened.length <= maxLength) return flattened;
   return `${flattened.slice(0, Math.max(1, maxLength - 1)).trimEnd()}…`;
 }
@@ -64,9 +65,8 @@ function describeUnknownNode(
 ): string {
   const described: string[] = [];
   const slots = new Set<string>(A2UI_NAMED_CHILD_SLOTS);
-  for (const key of Object.keys(props)) {
+  for (const [key, value] of Object.entries(props)) {
     if (described.length >= FALLBACK_TEXT_LIMITS.props) break;
-    const value = props[key];
     // A named slot holds a component ID, which is structure, not content.
     if (typeof value !== 'string' || slots.has(key)) continue;
     described.push(
