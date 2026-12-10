@@ -230,7 +230,12 @@ test('a content-sized DataGrid reports its rows beyond the initial viewport', as
   await page.waitForFunction(() => customElements.get('aui-data-grid') !== undefined);
 
   const notify = (method: string, params: object) => page.evaluate(([name, body]) => {
-    window.postMessage({ jsonrpc: '2.0', method: name, params: body }, { targetOrigin: window.location.origin });
+    // A file:// document has an opaque origin that postMessage cannot target,
+    // so deliver the host's message as an event on this window instead.
+    window.dispatchEvent(new MessageEvent('message', {
+      data: { jsonrpc: '2.0', method: name, params: body },
+      source: window.parent,
+    }));
   }, [method, params] as const);
 
   await notify('ui/notifications/host-context-changed', {
