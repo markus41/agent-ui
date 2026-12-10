@@ -3,11 +3,11 @@ import { Deferred, Effect, Exit, Fiber, ManagedRuntime, Stream } from 'effect';
 import { describe, expect, it, vi } from 'vitest';
 import { McpAppSurface } from './effect.js';
 import { parseJsonRpcMessage, type JsonRpcRequest } from './protocol.js';
-import { MCP_APPS_PROTOCOL_VERSION, type JsonObject, type JsonValue } from './types.js';
+import { MCP_APPS_PROTOCOL_VERSION, type HostCapabilities, type JsonObject, type JsonValue } from './types.js';
 
 const safeAreaInsets = { top: 12, right: 0, bottom: 8, left: 0 };
 
-function fakeHost() {
+function fakeHost(hostCapabilities: HostCapabilities = {}) {
   const { port1, port2 } = new MessageChannel();
   const removeListener = vi.spyOn(port1, 'removeEventListener');
   const runtime = ManagedRuntime.make(McpAppSurface.layer({
@@ -20,6 +20,11 @@ function fakeHost() {
   }));
   port1.start();
   port2.start();
+  const viewNotifications = vi.fn();
+  port2.addEventListener('message', (event: MessageEvent<unknown>) => {
+    const message = parseJsonRpcMessage(event.data);
+    if (message?.kind === 'notification') viewNotifications(message);
+  });
 
   function request(method: string): Promise<JsonRpcRequest> {
     return new Promise((resolve) => {
@@ -44,7 +49,7 @@ function fakeHost() {
   const initialize = request('ui/initialize');
   const surface = runtime.runPromise(McpAppSurface);
   return {
-    runtime, surface, initialize, request, respond, notify, removeListener,
+    runtime, surface, initialize, request, respond, notify, removeListener, viewNotifications,
     async rejectInitialization() {
       const { id } = await initialize;
       port2.postMessage({ jsonrpc: '2.0', id, error: { code: -32603, message: 'Host unavailable' } });
@@ -53,7 +58,7 @@ function fakeHost() {
       respond(await initialize, {
         protocolVersion: MCP_APPS_PROTOCOL_VERSION,
         hostInfo: { name: 'fake-host', version: '1.0.0' },
-        hostCapabilities: {},
+        hostCapabilities,
         hostContext: { theme: 'dark', availableDisplayModes: ['inline', 'fullscreen'] },
       });
       const service = await surface;
@@ -166,6 +171,32 @@ describe('McpAppSurface', () => {
         Stream.runCollect,
       ));
       expect(observed[0]?.displayMode).toBe('inline');
+    } finally {
+      await host.close();
+    }
+  });
+
+  it('sends cancellation for an interrupted tool call and tolerates a late host reply', async () => {
+    const host = fakeHost({ serverTools: {} });
+    try {
+      const surface = await host.connect();
+      const toolRequest = host.request('tools/call');
+      const pending = host.runtime.runFork(surface.callTool('lookup'));
+      const request = await toolRequest;
+
+      await Effect.runPromise(Fiber.interrupt(pending));
+      expect(Exit.hasInterrupts(await Effect.runPromise(Fiber.await(pending)))).toBe(true);
+      host.respond(request, { content: [{ type: 'text', text: 'late result' }] });
+
+      const pingRequest = host.request('ping');
+      const ping = host.runtime.runPromise(surface.ping());
+      host.respond(await pingRequest, {});
+      await ping;
+      expect(host.viewNotifications).toHaveBeenCalledWith({
+        kind: 'notification',
+        method: 'notifications/cancelled',
+        params: { requestId: request.id },
+      });
     } finally {
       await host.close();
     }

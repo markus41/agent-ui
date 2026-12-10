@@ -86,7 +86,7 @@ export type BridgeOptions = {
 };
 
 export type BridgeRequestOptions = {
-  /** Abandons the local request. The host may still finish work it has received. */
+  /** Aborts the local request and asks the host to cancel a pending tool call. */
   readonly signal?: AbortSignal;
 };
 
@@ -1150,6 +1150,7 @@ export class McpAppBridge {
         if (!this.#takePending(key)) return;
         this.#ignoreLateResponse(key);
         reject(signal?.reason);
+        if (method === 'tools/call') this.#notifyToolCancellation(id);
       };
       this.#pending.set(key, {
         method,
@@ -1170,6 +1171,14 @@ export class McpAppBridge {
         );
       }
     });
+  }
+
+  #notifyToolCancellation(id: RequestId): void {
+    try {
+      this.#notify('notifications/cancelled', { requestId: id });
+    } catch {
+      // Local interruption already settled the request if the transport closed.
+    }
   }
 
   #notify(method: string, params?: JsonObject): void {
