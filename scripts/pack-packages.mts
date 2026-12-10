@@ -4,6 +4,7 @@ import * as NodeRuntime from '@effect/platform-node-shared/NodeRuntime';
 import { join } from 'node:path';
 import { PACKAGES, REPO_ROOT } from './package-config.mts';
 import { spawnCliSync } from './run-cli.mts';
+import { PACK_PIN_FILE, readSourceState, writtenPackPin, type SourceState } from './pack-pin.mts';
 
 const dryRun = process.argv.includes('--dry-run');
 const artifactDir = join(REPO_ROOT, 'artifacts', 'packages');
@@ -14,6 +15,12 @@ const PackResult = Schema.StructWithRest(Schema.Struct({
   size: Schema.Number,
 }), [Schema.Record(Schema.String, Schema.Unknown)]);
 const readPackResults = Schema.decodeUnknownSync(Schema.Array(PackResult));
+const readPackedTarball = Schema.decodeUnknownSync(Schema.Struct({
+  name: Schema.String,
+  version: Schema.String,
+  filename: Schema.String,
+}));
+const PIN_REPOSITORY = 'https://github.com/markus41/agent-ui';
 
 function pack(pkg: (typeof PACKAGES)[number]) {
   return Effect.try(() => {
@@ -43,14 +50,48 @@ function pack(pkg: (typeof PACKAGES)[number]) {
   });
 }
 
-const program = Effect.gen(function* () {
-  const fs = yield* FileSystem.FileSystem;
-  if (!dryRun) {
-    yield* fs.remove(artifactDir, { recursive: true, force: true });
-    yield* fs.makeDirectory(artifactDir, { recursive: true });
+const readSource = Effect.try(() => readSourceState(REPO_ROOT));
+
+const rebuildPackages = Effect.try(() => {
+  const result = spawnCliSync('pnpm', ['build:packages'], { cwd: REPO_ROOT, stdio: 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`pnpm build:packages failed (status ${result.status}, signal ${result.signal})`);
   }
-  const results = yield* Effect.forEach(PACKAGES, pack);
-  if (!dryRun) yield* fs.writeFileString(join(artifactDir, 'pack-manifest.json'), `${JSON.stringify(results, null, 2)}\n`);
 });
+
+const program = Effect.gen(function* () {
+  if (dryRun) {
+    yield* Effect.forEach(PACKAGES, pack);
+    return;
+  }
+
+  const fs = yield* FileSystem.FileSystem;
+  const before = yield* readSource;
+  yield* rebuildPackages;
+  yield* fs.remove(artifactDir, { recursive: true, force: true });
+  yield* fs.makeDirectory(artifactDir, { recursive: true });
+  const results = yield* Effect.forEach(PACKAGES, pack);
+  const after = yield* readSource;
+  if (before.commit !== after.commit) {
+    return yield* Effect.fail(new Error('Git HEAD changed during the package build. Rerun pnpm pack:packages.'));
+  }
+
+  const source = { commit: before.commit, dirty: before.dirty || after.dirty };
+  yield* fs.writeFileString(join(artifactDir, 'pack-manifest.json'), `${JSON.stringify(results, null, 2)}\n`);
+  yield* writePin(fs, results, source);
+});
+
+// The pin is what a consumer vendors against: the source commit and each
+// tarball's sha256, hashed from the bytes on disk rather than npm's report.
+function writePin(fs: FileSystem.FileSystem, results: readonly unknown[], source: SourceState) {
+  return Effect.gen(function* () {
+    const packed = results.map(result => readPackedTarball(result));
+    const pin = yield* writtenPackPin(fs, artifactDir, packed, source, PIN_REPOSITORY);
+    yield* fs.writeFileString(join(artifactDir, PACK_PIN_FILE), `${JSON.stringify(pin, null, 2)}\n`);
+    process.stdout.write(`PINNED ${source.commit}${source.dirty ? ' (DIRTY: checkout has uncommitted changes)' : ''} -> ${PACK_PIN_FILE}\n`);
+    for (const entry of pin.packages) process.stdout.write(`  ${entry.filename} sha256 ${entry.sha256}\n`);
+  });
+}
 
 NodeRuntime.runMain(program.pipe(Effect.provide(NodeFileSystem.layer)));

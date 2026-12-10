@@ -58,7 +58,7 @@ per audience.
 
 | Path | Produced by |
 |---|---|
-| `artifacts/packages/` | `pnpm pack:packages` — coordinated private package tarballs. |
+| `artifacts/packages/` | `pnpm pack:packages` — coordinated package tarballs, `pack-manifest.json` and `vendor-pin.json` (source commit and sha256 per tarball). |
 | `artifacts/widgets/` | `pnpm build:widgets` — one `ui://` document per component, `surface.html`, and `manifest.json`. |
 | `docs-site/dist/` | `pnpm docs:build`. |
 | `packages/*/dist/` | `pnpm build:packages`. |

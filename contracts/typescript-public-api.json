@@ -22,7 +22,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "97cb7e827a9bd6fc28e06ad96a337ba8cb10569a17c9c5a917e3cbfbf859ee00",
+          "sha256": "70d216b208860ae4b53ccfd6b6860bb96c096ea1c52f8dec2a54115915f41f11",
           "files": [
             "dist/bridge.d.ts",
             "dist/host.d.ts",
@@ -77,7 +77,7 @@
         },
         "./server": {
           "declaration": "dist/server.d.ts",
-          "sha256": "3bba09af338ee8d8b5aba9dc7d84904e341f6e3c3759a0c07760b347ffbe2082",
+          "sha256": "ab9957ea1fac413b0e03429b9a21392979cf4a021c3fabf422808970b3a73eea",
           "files": [
             "dist/server.d.ts",
             "dist/types.d.ts"
