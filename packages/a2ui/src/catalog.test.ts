@@ -13,7 +13,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { DEFAULT_A2UI_ELIGIBILITY, type CatalogEntry } from '@markus41/agent-ui-core';
+import { DEFAULT_A2UI_ELIGIBILITY, type CatalogEntry } from '@ahling_dev/agent-ui-core';
 import { filterA2UIEligible, isA2UIEligible, toA2UICatalog, toA2UICatalogDefinition } from './catalog.js';
 
 function entry(name: string): CatalogEntry {
@@ -153,7 +153,7 @@ describe('isA2UIEligible', () => {
     // isA2UIEligible() deliberately does NOT import DEFAULT_A2UI_ELIGIBILITY as
     // a value: packages/core/dist/browser/agent-ui-elements.js re-exports only
     // CATALOG_ID and getCatalog, and this package's own Blazor runtime bundle
-    // externalizes @markus41/agent-ui-core to that same file — a value import
+    // externalizes @ahling_dev/agent-ui-core to that same file — a value import
     // of any other core export resolves for every consumer except pnpm
     // verify:nuget, which fails with a bare "does not provide an export
     // named" at runtime. This test is the tripwire that replaces the type

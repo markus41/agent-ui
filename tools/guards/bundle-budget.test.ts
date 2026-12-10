@@ -91,7 +91,7 @@ describe('bundle budget guard', () => {
     // imports nothing from the package, and is caught by exactly that.
     const notComposing = BLOCKS.filter((dir) => {
       if (!existsSync(entryFor(dir))) return true;
-      return !readFileSync(entryFor(dir), 'utf8').includes('@markus41/agent-ui-core/components/');
+      return !readFileSync(entryFor(dir), 'utf8').includes('@ahling_dev/agent-ui-core/components/');
     });
     expect(
       notComposing,

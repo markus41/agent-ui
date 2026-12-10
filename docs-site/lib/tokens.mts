@@ -1,7 +1,7 @@
 /**
  * The token model behind the Tokens page.
  *
- * Values come from `TOKEN_DEFAULTS` in the BUILT `@markus41/agent-ui-tokens`
+ * Values come from `TOKEN_DEFAULTS` in the BUILT `@ahling_dev/agent-ui-tokens`
  * package -- the same object `contract.test.ts` asserts against and the same
  * one every guard reads. Nothing here restates a value.
  *

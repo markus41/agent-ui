@@ -1,15 +1,15 @@
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
-import '@markus41/agent-ui-core/components/textarea';
+import '@ahling_dev/agent-ui-core/components/textarea';
 import {
   displayModeProp,
   expandableProp,
   expandRequestedEvent,
   renderExpandControl,
   type DisplayMode,
-} from '@markus41/agent-ui-core/expandable';
+} from '@ahling_dev/agent-ui-core/expandable';
 import { expandControlStyles } from '../../expandable-styles.js';
 import styles from './diff-view.css?inline';
 import { stateStyles } from '../../state-styles.js';

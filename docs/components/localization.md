@@ -9,12 +9,12 @@ copy?"
 
 The module is [`../../packages/core/src/localization.ts`](../../packages/core/src/localization.ts),
 re-exported from the package root and also available on its own subpath as
-`@markus41/agent-ui-core/localization`.
+`@ahling_dev/agent-ui-core/localization`.
 
 ## Providing a context
 
 ```ts
-import { setLocaleContext } from '@markus41/agent-ui-core/localization';
+import { setLocaleContext } from '@ahling_dev/agent-ui-core/localization';
 
 setLocaleContext(document, {
   locale: 'ar-EG',

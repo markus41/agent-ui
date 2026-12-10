@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** jsdom for the same reason a11y.test.ts uses it — see that file's header. */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { getCatalog, SURFACE_STATES } from '@markus41/agent-ui-core';
+import { getCatalog, SURFACE_STATES } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './load-real-components.js';
 import { mountEntry, focusableWithin, isRovingCompositeMember } from './a11y-harness.js';
 import { entryVariants } from './variants.js';

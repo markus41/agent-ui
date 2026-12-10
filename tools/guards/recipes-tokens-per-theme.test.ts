@@ -3,8 +3,8 @@
  * jsdom for the same reason a11y.test.ts uses it — see that file's header.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { AUI_TOKENS } from '@markus41/agent-ui-tokens';
-import { resetCatalog } from '@markus41/agent-ui-core';
+import { AUI_TOKENS } from '@ahling_dev/agent-ui-tokens';
+import { resetCatalog } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './load-real-components.js';
 import { getRecipes } from '../../packages/core/src/recipes/index.js';
 import { mountRecipe } from './recipe-harness.js';

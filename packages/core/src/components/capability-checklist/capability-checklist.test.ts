@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { REQUIRED_STATES, disableDevWarnings, enableDevWarnings } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, disableDevWarnings, enableDevWarnings } from '@ahling_dev/agent-ui-core';
 import { clearLocaleContext, setLocaleContext } from '../../localization.js';
 import './capability-checklist.js';
 import {

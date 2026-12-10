@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAgentRunStore, type AgentRunViewModel } from '@markus41/agent-ui-ag-ui';
+import { createAgentRunStore, type AgentRunViewModel } from '@ahling_dev/agent-ui-ag-ui';
 import { BUILTIN_RUN } from './builtin.js';
 import { createReplaySession } from './replay.js';
 

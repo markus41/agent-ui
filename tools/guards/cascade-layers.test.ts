@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import {
   COMPONENT_LAYER_OPEN,
   LAYER_ORDER_STATEMENT,

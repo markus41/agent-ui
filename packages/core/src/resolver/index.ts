@@ -15,5 +15,5 @@
 // So `packages/core/package.json` deliberately has no `./resolver` entry, and
 // the barrel re-exports named symbols only. Those four constants stay inside a
 // file the API contract hashes — being in the hash is not being reachable —
-// and `import { WILDCARD_KEY } from '@markus41/agent-ui-core'` does not resolve.
+// and `import { WILDCARD_KEY } from '@ahling_dev/agent-ui-core'` does not resolve.
 export * from './resolver.js';

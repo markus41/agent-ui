@@ -91,7 +91,7 @@ Manifest-driven over `getRecipes()`, not the catalog — see
 | Guard | Rule |
 |---|---|
 | `recipes-tags-and-schemas.test.ts` | Every tag in every recipe variant's markup is a registered catalog tag; every element's bound data parses against that entry's own props schema; every `uses` entry names a registered catalog tag. |
-| `recipes-a2ui-round-trip.test.ts` | A recipe's `a2ui` payload resolves and renders through the real `@markus41/agent-ui-a2ui` runtime with zero errors, and the set of custom-element tags it actually mounts equals the html variant's tag set. |
+| `recipes-a2ui-round-trip.test.ts` | A recipe's `a2ui` payload resolves and renders through the real `@ahling_dev/agent-ui-a2ui` runtime with zero errors, and the set of custom-element tags it actually mounts equals the html variant's tag set. |
 | `recipes-axe-per-state.test.ts` | Every recipe mounts, in every state it declares, with zero axe violations (same disabled-rule list as `a11y.test.ts`). |
 | `recipes-tokens-per-theme.test.ts` | Every recipe renders inside a real `aui-surface-shell` under `[data-theme]` light, dark and truedark with no `var(--aui-*)` naming a token outside the published contract, and none missing a literal fallback. |
 | `recipes-determinism.test.ts` | `dist/recipes.json` serializes byte-identically across two independent calls; `recipes/index.ts`'s committed index matches the `recipes/<group>/*.recipe.ts` files on disk, in both directions, with no path indexed twice. |

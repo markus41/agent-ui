@@ -7,7 +7,7 @@ accepts. `bindAgentRun` keeps an element in step with a store.
 Projections are pure and deterministic: the same snapshot always yields the
 same props. Nothing reads a clock, mints an identifier, or touches a document
 object model (DOM) global, and nothing here imports
-`@markus41/agent-ui-core` — the props types are framework-owned and
+`@ahling_dev/agent-ui-core` — the props types are framework-owned and
 structurally match the catalog schemas, so a host can project a run without
 loading a component. `packages/ag-ui/src/projections-catalog.test.ts` parses
 every mapper's output with the built components' own Zod schemas, so the two
@@ -205,7 +205,7 @@ schema does not carry.
 ## Binding an element
 
 ```ts
-import { bindAgentRun, createAgentRunStore, toToolCallCardProps } from '@markus41/agent-ui-ag-ui';
+import { bindAgentRun, createAgentRunStore, toToolCallCardProps } from '@ahling_dev/agent-ui-ag-ui';
 
 const card = document.querySelector('aui-tool-call-card')!;
 const stop = bindAgentRun(store, card, (snapshot) => toToolCallCardProps(snapshot, 'tool-1'));
@@ -237,7 +237,7 @@ A transcript needs its editorial props alongside the projected entries, and
 `toSurfaceState` supplies the one prop the entry projection cannot:
 
 ```ts
-import { TranscriptEntryDefinition } from '@markus41/agent-ui-core';
+import { TranscriptEntryDefinition } from '@ahling_dev/agent-ui-core';
 
 const stop = bindAgentRun(
   store,
@@ -312,7 +312,7 @@ A host owns the vocabulary of its own tools, so a tool-specific mapper is
 registered rather than built in.
 
 ```ts
-import { defineProjection } from '@markus41/agent-ui-ag-ui';
+import { defineProjection } from '@ahling_dev/agent-ui-ag-ui';
 
 const dispose = defineProjection('search_notes', ({ toolCall, defaults }) => ({
   ...defaults,

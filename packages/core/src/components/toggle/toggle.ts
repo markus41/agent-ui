@@ -1,6 +1,6 @@
 import { LitElement, html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { FormAssociation } from '../../form-association.js';
 import styles from './toggle.css?inline';

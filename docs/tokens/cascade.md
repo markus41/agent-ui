@@ -10,7 +10,7 @@ almost never `:root` alone.
 The package exports one cascade stylesheet and two optional adapters:
 
 ```ts
-import '@markus41/agent-ui-tokens/root.css';
+import '@ahling_dev/agent-ui-tokens/root.css';
 ```
 
 `root.css` declares the complete contract — every token in

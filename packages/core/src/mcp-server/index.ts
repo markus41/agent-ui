@@ -1,5 +1,5 @@
 /**
- * `@markus41/agent-ui-core/mcp-server` — the Agent UI MCP server: read-only
+ * `@ahling_dev/agent-ui-core/mcp-server` — the Agent UI MCP server: read-only
  * catalog lookup, authored recipes, scaffolding, schema and A2UI-payload
  * validation, theming, and MCP Apps embed metadata.
  *

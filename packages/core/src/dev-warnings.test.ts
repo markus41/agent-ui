@@ -11,7 +11,7 @@ import {
   disableDevWarnings,
   enableDevWarnings,
   warnDev,
-} from '@markus41/agent-ui-core';
+} from '@ahling_dev/agent-ui-core';
 import './components/action-card/action-card.js';
 import './components/button/button.js';
 import './components/capability-checklist/capability-checklist.js';

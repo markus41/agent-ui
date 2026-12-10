@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './quick-prompt-chips.js';
 import { QuickPromptChipsEntry, type QuickPromptChips, type QuickPromptChip } from './quick-prompt-chips.js';
 import { setLocaleContext } from '../../localization.js';

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { getCatalog, CATALOG_ID } from '@markus41/agent-ui-core';
+import { getCatalog, CATALOG_ID } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './load-real-components.js';
 import {
   snapshotCatalog,

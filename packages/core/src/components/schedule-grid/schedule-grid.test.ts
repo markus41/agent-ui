@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './schedule-grid.js';
 import { SAMPLE_SCHEDULE, ScheduleGridEntry, type Schedule, type ScheduleGrid } from './schedule-grid.js';
 

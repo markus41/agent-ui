@@ -3,7 +3,7 @@
 // under Vitest. CATALOG_ID is a plain constant, so identity does not matter
 // for IT, but keeping every catalog-touching import in one place is worth
 // the consistency.
-import { CATALOG_ID } from '@markus41/agent-ui-core';
+import { CATALOG_ID } from '@ahling_dev/agent-ui-core';
 import { flattenRecipeMarkup, type RecipeNode } from './markup.js';
 
 /**

@@ -1,5 +1,5 @@
-import type { CatalogEntry } from '@markus41/agent-ui-core';
-import { samplePayload } from '@markus41/agent-ui-a2ui';
+import type { CatalogEntry } from '@ahling_dev/agent-ui-core';
+import { samplePayload } from '@ahling_dev/agent-ui-a2ui';
 
 /**
  * Returns the data internal render/inspection tools should mount.

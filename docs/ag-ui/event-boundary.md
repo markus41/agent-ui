@@ -45,7 +45,7 @@ All thirty-three `EventType` members are modelled by the framework-owned
 Four entry points cover the two input shapes and the two error styles.
 
 ```ts
-import { safeParseAgUiEvent, safeParseAgUiEventJson } from '@markus41/agent-ui-ag-ui';
+import { safeParseAgUiEvent, safeParseAgUiEventJson } from '@ahling_dev/agent-ui-ag-ui';
 
 const parsed = safeParseAgUiEventJson(frame);
 if (!parsed.success) reportIssues(parsed.issues);

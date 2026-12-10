@@ -184,7 +184,7 @@ flowchart LR
 
 The [catalog MCP server](../mcp-apps/catalog-server.md) reads the same
 `recipes.json` for discovery and rendering. The Workbench gallery consumes
-the published file through `@markus41/agent-ui-core/recipes.json`.
+the published file through `@ahling_dev/agent-ui-core/recipes.json`.
 
 ## Related
 

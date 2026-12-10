@@ -12,7 +12,7 @@
  * rejects a vague error title and `:61` rejects an empty state with no action,
  * so each `empty` below names the thing a person can actually do next.
  */
-import { REQUIRED_STATES, type StateCopy, type SurfaceState } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, type StateCopy, type SurfaceState } from '@ahling_dev/agent-ui-core';
 
 /** All six keys a panel's copy carries: the five required states plus `ready`. */
 export type PanelStateCopy = Record<SurfaceState, StateCopy>;

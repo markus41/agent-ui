@@ -11,7 +11,7 @@ import {
 import { REPO_ROOT } from './source-scan.js';
 
 const BIN = 'agent-ui-kit-catalog-mcp';
-const OWNER = '@markus41/agent-ui-core';
+const OWNER = '@ahling_dev/agent-ui-core';
 
 describe('documented bin invocations', () => {
   it('names the owning package in every documented invocation', () => {
@@ -77,7 +77,7 @@ describe('documented bin invocations', () => {
       findUnresolvableBinInvocations(
         [
           `The first row has shipped: the bin is \`${BIN}\`.`,
-          '{ "command": "node", "args": ["./node_modules/@markus41/agent-ui-core/dist/mcp-server/cli.js"] }',
+          '{ "command": "node", "args": ["./node_modules/@ahling_dev/agent-ui-core/dist/mcp-server/cli.js"] }',
         ].join('\n'),
         'planted.md',
       ),

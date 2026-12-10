@@ -1,7 +1,7 @@
 import { LitElement, html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { horizontalArrowStep } from '../../keyboard-navigation.js';
 import { FormAssociation, asStrings, formDataOf } from '../../form-association.js';

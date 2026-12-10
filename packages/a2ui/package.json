@@ -1,5 +1,5 @@
 {
-  "name": "@markus41/agent-ui-a2ui",
+  "name": "@ahling_dev/agent-ui-a2ui",
   "version": "0.13.2",
   "description": "Protocol-isolated A2UI catalog, secure surface runtime, bindings, and actions for Agent UI Kit surfaces.",
   "license": "Apache-2.0",
@@ -36,7 +36,7 @@
     }
   },
   "dependencies": {
-    "@markus41/agent-ui-core": "0.13.2",
+    "@ahling_dev/agent-ui-core": "0.13.2",
     "effect": "4.1.7",
     "lit": "^3.2.0",
     "zod": "^3.23.0"

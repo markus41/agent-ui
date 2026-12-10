@@ -1,13 +1,13 @@
 {
-  "name": "@markus41/agent-ui-tools",
+  "name": "@ahling_dev/agent-ui-tools",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@markus41/agent-ui-ag-ui": "workspace:*",
-    "@markus41/agent-ui-tokens": "workspace:*",
-    "@markus41/agent-ui-core": "workspace:*",
-    "@markus41/agent-ui-a2ui": "workspace:*",
-    "@markus41/agent-ui-mcp-apps": "workspace:*",
+    "@ahling_dev/agent-ui-ag-ui": "workspace:*",
+    "@ahling_dev/agent-ui-tokens": "workspace:*",
+    "@ahling_dev/agent-ui-core": "workspace:*",
+    "@ahling_dev/agent-ui-a2ui": "workspace:*",
+    "@ahling_dev/agent-ui-mcp-apps": "workspace:*",
     "lit": "^3.2.0",
     "zod": "^3.23.0"
   }

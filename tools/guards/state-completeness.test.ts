@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import {
   getCatalog, assertStateCopy, REQUIRED_STATES, type SurfaceState, type StateCopy, type CatalogEntry,
-} from '@markus41/agent-ui-core';
+} from '@ahling_dev/agent-ui-core';
 import { findMissingStates } from './manifest-predicates.js';
 import { loadRealCatalog } from './load-real-components.js';
 

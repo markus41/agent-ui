@@ -16,7 +16,7 @@ import { REPO_ROOT, collectFiles } from './source-scan.js';
  * package name is not optional in them.
  */
 export const DOCUMENTED_BINS: ReadonlyMap<string, string> = new Map([
-  ['agent-ui-kit-catalog-mcp', '@markus41/agent-ui-core'],
+  ['agent-ui-kit-catalog-mcp', '@ahling_dev/agent-ui-core'],
 ]);
 
 export interface UnresolvableBinInvocation {

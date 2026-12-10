@@ -26,7 +26,7 @@ unresolved modes.
 ## Using it
 
 ```ts
-import { createCatalogResolver } from '@markus41/agent-ui-core';
+import { createCatalogResolver } from '@ahling_dev/agent-ui-core';
 
 const resolver = createCatalogResolver({
   byToolName: {

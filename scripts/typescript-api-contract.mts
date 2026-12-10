@@ -31,11 +31,11 @@ export function assertRequiredTypedExports(packageName, entries) {
   if (!specifiers.has('.')) {
     throw new Error(`${packageName} must expose a typed package root`);
   }
-  if (packageName !== '@markus41/agent-ui-core') return;
+  if (packageName !== '@ahling_dev/agent-ui-core') return;
 
   const missing = COMPONENTS.filter((component) => !specifiers.has(`./components/${component}`));
   if (missing.length > 0) {
-    throw new Error(`@markus41/agent-ui-core lacks typed component exports: ${missing.join(', ')}`);
+    throw new Error(`@ahling_dev/agent-ui-core lacks typed component exports: ${missing.join(', ')}`);
   }
 }
 

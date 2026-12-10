@@ -7,7 +7,7 @@ from leaking into the eighty components that must never need it.
 
 | Piece | Where | Owns |
 |---|---|---|
-| Protocol runtime | `packages/mcp-apps` (`@markus41/agent-ui-mcp-apps`) | JSON-RPC over `postMessage`: `McpAppBridge`, the strict parsers, the app-tool server, the `ui://` helpers, the sandbox-proxy helpers. No UI, no DOM at module scope, no MCP SDK. |
+| Protocol runtime | `packages/mcp-apps` (`@ahling_dev/agent-ui-mcp-apps`) | JSON-RPC over `postMessage`: `McpAppBridge`, the strict parsers, the app-tool server, the `ui://` helpers, the sandbox-proxy helpers. No UI, no DOM at module scope, no MCP SDK. |
 | The protocol-aware component | `packages/core/src/components/surface-shell/` | `aui-surface-shell`, the boundary parser, the transport, the document bootstrap, data binding, the document template. |
 | Host theming adapter | `packages/tokens/src/adapters/mcp-apps.css` | Standardized host style variables → `--aui-*` tokens. |
 | The build | `scripts/build-widgets.mts` | One document per component, plus the manifest. |

@@ -1,11 +1,11 @@
 import { html, css, unsafeCSS, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
-import { SurfaceElement, type SurfaceStateCopy } from '@markus41/agent-ui-core/surface-element';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
+import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import '@markus41/agent-ui-core/components/button';
-import '@markus41/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/button';
+import '@ahling_dev/agent-ui-core/components/select';
 import { z } from 'zod';
 import styles from './availability-picker.css?inline';
 

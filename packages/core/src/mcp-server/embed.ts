@@ -3,7 +3,7 @@ import {
   ProtocolError,
   createUiToolMetadata,
   validateUiUri,
-} from '@markus41/agent-ui-mcp-apps';
+} from '@ahling_dev/agent-ui-mcp-apps';
 import { catalogComponentDirectory, summarize, WIDGET_URI_PREFIX } from './catalog-document.js';
 import { findComponent } from './lookup.js';
 import { readString, type JsonObject, type ToolDefinition, type ToolOutcome } from './types.js';
@@ -12,7 +12,7 @@ import type { CatalogSource } from './source.js';
 /**
  * `widget_resource_metadata`: the `ui://` resource descriptor and tool
  * `_meta` an MCP Apps host needs to embed one catalog entry, produced through
- * `@markus41/agent-ui-mcp-apps`'s own helpers — already a static dependency
+ * `@ahling_dev/agent-ui-mcp-apps`'s own helpers — already a static dependency
  * of this package (the surface-shell embedded bridge is `McpAppBridge`
  * underneath) — rather than a hand-shaped object this file could drift from
  * the real protocol validation.

@@ -879,7 +879,7 @@ export function componentPage(component, model, palettes) {
         ['HTML attribute names', code('Lit elementProperties')],
         [
           'Effect host bindings',
-          code('@markus41/agent-ui-core/controlled'),
+          code('@ahling_dev/agent-ui-core/controlled'),
         ],
       ],
     }),

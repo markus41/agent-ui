@@ -64,7 +64,7 @@ async function bundle(entry, outfile, options: BuildOptions = {}) {
         name: 'externalize-built-core-runtime',
         setup(buildContext) {
           buildContext.onResolve(
-            { filter: /^@markus41\/agent-ui-core$/ },
+            { filter: /^@ahling_dev\/agent-ui-core$/ },
             () => ({ path: coreImport, external: true }),
           );
         },
@@ -115,7 +115,7 @@ async function bundleComponents(components, outdir, outbase, options: BuildOptio
         name: 'externalize-built-core-runtime',
         setup(buildContext) {
           buildContext.onResolve(
-            { filter: /^@markus41\/agent-ui-core$/ },
+            { filter: /^@ahling_dev\/agent-ui-core$/ },
             () => ({ path: coreImport, external: true }),
           );
           buildContext.onResolve({ filter: /(?:^|\/)localization\.js$/ }, args => {
@@ -190,11 +190,11 @@ async function buildCore() {
     'lit',
     'lit/*',
     'zod',
-    '@markus41/agent-ui-core/*',
-    '@markus41/agent-ui-tokens',
-    '@markus41/agent-ui-tokens/*',
-    '@markus41/agent-ui-mcp-apps',
-    '@markus41/agent-ui-mcp-apps/*',
+    '@ahling_dev/agent-ui-core/*',
+    '@ahling_dev/agent-ui-tokens',
+    '@ahling_dev/agent-ui-tokens/*',
+    '@ahling_dev/agent-ui-mcp-apps',
+    '@ahling_dev/agent-ui-mcp-apps/*',
   ];
 
   // mcp-apps before core: the embedded surface-shell bridge imports it, and the
@@ -369,7 +369,7 @@ async function writeCatalogArtifacts() {
   // U-164: recipes.json, from the SAME already-loaded dist registry every real
   // component's `registerComponent(...)` call above just populated -- the
   // dynamic import below resolves `getRecipes()`'s internal self-references
-  // (`@markus41/agent-ui-core`) to the module already in Node's module cache,
+  // (`@ahling_dev/agent-ui-core`) to the module already in Node's module cache,
   // not a second, separately-registered instance.
   const { getRecipes } = await import(
     pathToFileURL(join(REPO_ROOT, 'packages/core/dist/recipes/index.js')).href

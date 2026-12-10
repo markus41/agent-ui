@@ -8,7 +8,7 @@ import type { JsonObject, ToolDefinition, ToolOutcome } from './types.js';
  * `validate_props` (the entry's real Zod schema, loaded lazily — see
  * `runtime-catalog.ts`) and `validate_a2ui_payload` (the A2UI runtime's own
  * message schema, loaded from the CONSUMER's own `node_modules` at call time
- * so `packages/core` never gains a static dependency on `@markus41/agent-ui-a2ui`
+ * so `packages/core` never gains a static dependency on `@ahling_dev/agent-ui-a2ui`
  * — that dependency runs the other way).
  */
 
@@ -50,7 +50,7 @@ export const VALIDATION_TOOLS: readonly ToolDefinition[] = [
     name: 'validate_a2ui_payload',
     title: 'Validate an A2UI agent message',
     description:
-      'Parse a candidate payload against the A2UI protocol message schema (createSurface, updateComponents, updateDataModel, deleteSurface, callFunction, actionResponse), loaded from the consuming project\'s own installed @markus41/agent-ui-a2ui. Answers a clear error naming that package when it is not installed.',
+      'Parse a candidate payload against the A2UI protocol message schema (createSurface, updateComponents, updateDataModel, deleteSurface, callFunction, actionResponse), loaded from the consuming project\'s own installed @ahling_dev/agent-ui-a2ui. Answers a clear error naming that package when it is not installed.',
     inputSchema: {
       type: 'object',
       properties: { payload: { description: 'The candidate A2UI agent message.' } },
@@ -126,7 +126,7 @@ async function validateProps(source: CatalogSource, args: JsonObject): Promise<T
 
 /**
  * A structural view of the ONE export `validate_a2ui_payload` reads from
- * `@markus41/agent-ui-a2ui` — never the package's real type, so this file
+ * `@ahling_dev/agent-ui-a2ui` — never the package's real type, so this file
  * carries no static (not even type-only) dependency on it. `packages/a2ui`
  * depends on `packages/core`; a static import the other way, even a type
  * import, would either fail `tsc -b` project references outright or quietly
@@ -146,7 +146,7 @@ export interface A2uiRuntimeModule {
 
 export type A2uiLoader = () => Promise<A2uiRuntimeModule>;
 
-const A2UI_PACKAGE_NAME: string = '@markus41/agent-ui-a2ui';
+const A2UI_PACKAGE_NAME: string = '@ahling_dev/agent-ui-a2ui';
 
 /**
  * The default loader: a genuine dynamic `import()` of the consumer's own
@@ -173,8 +173,8 @@ export async function validateA2uiPayload(
       ok: false,
       invalidParams: false,
       message:
-        'The A2UI runtime is not installed. Install "@markus41/agent-ui-a2ui" alongside ' +
-        `@markus41/agent-ui-core and retry. (${error instanceof Error ? error.message : String(error)})`,
+        'The A2UI runtime is not installed. Install "@ahling_dev/agent-ui-a2ui" alongside ' +
+        `@ahling_dev/agent-ui-core and retry. (${error instanceof Error ? error.message : String(error)})`,
     };
   }
   const result = a2ui.a2uiAgentMessageSchema.safeParse(args['payload']);

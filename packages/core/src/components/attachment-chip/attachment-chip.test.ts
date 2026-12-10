@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './attachment-chip.js';
 import { AttachmentChipEntry, type AttachmentChip, type AttachmentKind } from './attachment-chip.js';
 

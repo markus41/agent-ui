@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createCatalogMcpServer, readCatalogSource, type JsonRpcResponse } from '@markus41/agent-ui-core/mcp-server';
+import { createCatalogMcpServer, readCatalogSource, type JsonRpcResponse } from '@ahling_dev/agent-ui-core/mcp-server';
 
 /**
  * Standalone watch over `add_component`'s one write path.

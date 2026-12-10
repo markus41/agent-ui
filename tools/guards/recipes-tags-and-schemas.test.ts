@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { z } from 'zod';
-import { getCatalog, resetCatalog } from '@markus41/agent-ui-core';
+import { getCatalog, resetCatalog } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './load-real-components.js';
 import { getRecipes } from '../../packages/core/src/recipes/index.js';
 import {

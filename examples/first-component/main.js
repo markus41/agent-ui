@@ -1,5 +1,5 @@
-import '@markus41/agent-ui-core/components/select';
-import '@markus41/agent-ui-core/components/stat-tile';
+import '@ahling_dev/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/stat-tile';
 import { bindReviewQueue } from './review-queue.mjs';
 
 bindReviewQueue({

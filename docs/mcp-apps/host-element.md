@@ -12,7 +12,7 @@ surface down.
 
 ## The split
 
-The element lives in `@markus41/agent-ui-core`; the protocol lives here.
+The element lives in `@ahling_dev/agent-ui-core`; the protocol lives here.
 
 `tools/guards/protocol-isolation.ts` confines wire vocabulary to the adapter
 packages, and a component in the catalog is outside them. So `_meta.ui`, the
@@ -37,8 +37,8 @@ resource + _meta.ui ──► createMcpAppHostPlan ──► { csp, allow, sandb
 ## Framing an app
 
 ```ts
-import { createMcpAppHostPlan } from '@markus41/agent-ui-mcp-apps';
-import '@markus41/agent-ui-core/components/app-host';
+import { createMcpAppHostPlan } from '@ahling_dev/agent-ui-mcp-apps';
+import '@ahling_dev/agent-ui-core/components/app-host';
 
 const plan = createMcpAppHostPlan({ descriptor, content });
 

@@ -27,8 +27,8 @@
  * messages resolve in that locale too. Setting `dir` without the locale context
  * would be the "class that flips text-align" this was explicitly not to be.
  */
-import { directionForLocale, setLocaleContext, type TextDirection } from '@markus41/agent-ui-core';
-import { toTokenOverrides, type UserPreferences } from '@markus41/agent-ui-tokens';
+import { directionForLocale, setLocaleContext, type TextDirection } from '@ahling_dev/agent-ui-core';
+import { toTokenOverrides, type UserPreferences } from '@ahling_dev/agent-ui-tokens';
 
 export const STAGE_THEMES = ['system', 'light', 'dark', 'truedark'] as const;
 export type StageTheme = (typeof STAGE_THEMES)[number];

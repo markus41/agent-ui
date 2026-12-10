@@ -7,7 +7,7 @@ Start with the [review queue in A2UI and Effect](review-queue-hosts.md). It runs
 Import the token stylesheet once. Each controlled mount loads its registered component and owns its DOM node and listeners until its enclosing scope closes. Pass the actual host element as `parent`. Scope lifetime should follow the application view.
 
 ```ts
-import { mountControlled } from "@markus41/agent-ui-core/controlled";
+import { mountControlled } from "@ahling_dev/agent-ui-core/controlled";
 
 export const mountButton = (parent: HTMLElement) => mountControlled("aui-button", {
   parent, fallback: "Loading action…", props: { label: "Continue", state: "ready" },

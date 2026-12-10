@@ -1,6 +1,6 @@
 import { render } from 'lit';
-import { getCatalog, type SurfaceState } from '@markus41/agent-ui-core';
-import { createA2UIRuntime, toA2UICatalog } from '@markus41/agent-ui-a2ui';
+import { getCatalog, type SurfaceState } from '@ahling_dev/agent-ui-core';
+import { createA2UIRuntime, toA2UICatalog } from '@ahling_dev/agent-ui-a2ui';
 import type { Recipe } from '../../packages/core/src/recipes/index.js';
 
 /**

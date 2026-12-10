@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { canonicalTimeZone } from '@markus41/agent-ui-core';
+import { canonicalTimeZone } from '@ahling_dev/agent-ui-core';
 
 const minutes = 60_000;
 const hours = 60 * minutes;

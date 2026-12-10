@@ -1,6 +1,6 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
@@ -8,7 +8,7 @@ import type { SurfaceState } from '../../states.js';
 import { formatMessage, getLocaleContext } from '../../localization.js';
 // Bare specifier, never '../avatar/avatar.js': a relative path inlines the
 // avatar into this bundle and @customElement('aui-avatar') runs twice.
-import '@markus41/agent-ui-core/components/avatar';
+import '@ahling_dev/agent-ui-core/components/avatar';
 import styles from './person-profile.css?inline';
 
 const STATE_COPY = {

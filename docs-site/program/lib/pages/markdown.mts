@@ -22,7 +22,7 @@ export function llmsTxt(site, pages, components, machine) {
   const md = (href) => `${SITE_URL}/${href.replace(/\.html$/, '.md')}`;
   const lines = ['# Agent UI Kit', ''];
   lines.push(`> ${site.componentCount} Lit web components for agent surfaces, one \`--aui-*\` token cascade, three delivery modes (controlled, A2UI, MCP Apps) and an AG-UI reducer, at coordinated version ${site.packageVersion} (catalog \`${site.catalogId}\`). Every page on this site has a Markdown twin at the same path with \`.md\` in place of \`.html\`.`, '');
-  lines.push('Rules: import `@markus41/agent-ui-tokens/root.css` once before any component; choose components by their `whenToUse` / `doNotUse` / `alternatives`; set one of the six designed states rather than inventing one; JSON props have exported types and JSON schemas in catalog.json.', '');
+  lines.push('Rules: import `@ahling_dev/agent-ui-tokens/root.css` once before any component; choose components by their `whenToUse` / `doNotUse` / `alternatives`; set one of the six designed states rather than inventing one; JSON props have exported types and JSON schemas in catalog.json.', '');
   lines.push('## Start here', '');
   lines.push(`- [For coding agents](${SITE_URL}/docs/agents/index.md): what to fetch, in which form, and the working rules`);
   lines.push(`- [Component catalog index](${SITE_URL}/catalog/index.md): all ${components.length} components with a summary each`);

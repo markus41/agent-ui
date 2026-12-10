@@ -7,7 +7,7 @@ Connect the **catalog MCP server** to your coding agent so it can find component
 Install the [matching package tarballs](../components/using-components.md#install) in the project where the agent runs. Then configure the client to run:
 
 ```bash
-node ./node_modules/@markus41/agent-ui-core/dist/mcp-server/cli.js
+node ./node_modules/@ahling_dev/agent-ui-core/dist/mcp-server/cli.js
 ```
 
 Use the [client configuration](../mcp-apps/catalog-server.md#client-configuration) for your editor or CLI. The catalog server reads its installed files and runs offline.
@@ -15,7 +15,7 @@ Use the [client configuration](../mcp-apps/catalog-server.md#client-configuratio
 ## Build a surface with the kit
 
 1. **Start with the task.** Call `search_components` for one part of a surface or `search_recipes` for a composition. Read the selection guidance and compare the closest candidates.
-2. **Read the component contract.** Call `get_component_schema` for props, events and slots, then `get_component_examples` for authored examples. Start with a real example and replace its sample data with the host's data. Import `@markus41/agent-ui-tokens/root.css` once at the host boundary.
+2. **Read the component contract.** Call `get_component_schema` for props, events and slots, then `get_component_examples` for authored examples. Start with a real example and replace its sample data with the host's data. Import `@ahling_dev/agent-ui-tokens/root.css` once at the host boundary.
 3. **Choose the delivery path.** For controlled HTML or Effect, generate usage and bind props and events in the host. For [A2UI](../a2ui/quick-start.md), register a catalog and validate the declarative payload. For [MCP Apps](../mcp-apps/quick-start.md), register the widget HTML and tool together and return both structured data and text.
 4. **Check the result.** Run `validate_props` for the final values or `validate_a2ui_payload` for A2UI. Open the result at the actual content width and check how keyboard focus, loading, empty and error states behave. Keep approval actions in the [host's consent boundary](../components/consent-boundary.md).
 
@@ -41,6 +41,6 @@ For a document review queue, use **Select** to choose the team and **StatTile** 
 |---|---|
 | Site index and full Markdown | `/llms.txt` and `/llms-full.txt` on this site |
 | An individual guide | Its `.md` version on the site or its `docs://` resource in the catalog server |
-| Catalog, recipes, editor data and agent instructions | `/catalog/machine/index.json` on this site or `node_modules/@markus41/agent-ui-core/dist/` in an installed project |
+| Catalog, recipes, editor data and agent instructions | `/catalog/machine/index.json` on this site or `node_modules/@ahling_dev/agent-ui-core/dist/` in an installed project |
 
 See the [component catalog contract](../components/catalog.md) for what the generated data describes.

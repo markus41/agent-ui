@@ -160,7 +160,7 @@ the button. Ask on load as well.
 
 - **`tsconfigRaw` in `build.mjs` is not optional.** Without it esbuild applies
   `tsconfig.base.json`'s `paths` to the dojo's `.ts` files and resolves
-  `@markus41/agent-ui-core` to `src`, while the pre-built component `.js` files
+  `@ahling_dev/agent-ui-core` to `src`, while the pre-built component `.js` files
   resolve the same specifier to `dist`. Two module instances, two component
   registries, and `getCatalog()` returns the empty one — every A2UI payload then
   fails with `component SurfaceShell is not registered`.

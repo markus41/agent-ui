@@ -6,13 +6,13 @@ The example uses catalog `aui://agent-ui/v1`, matching Kit packages `0.13.2`, an
 
 ## A2UI host
 
-Register Select, StatTile, and Stack through their public component imports. Construct `createA2UIRuntime` from `@markus41/agent-ui-a2ui` with `acceptedVersions: ['1.0']`. The surface binds its selected team, caption, and count through `@path`.
+Register Select, StatTile, and Stack through their public component imports. Construct `createA2UIRuntime` from `@ahling_dev/agent-ui-a2ui` with `acceptedVersions: ['1.0']`. The surface binds its selected team, caption, and count through `@path`.
 
 The `select-team` action belongs to the host. The action handler checks the selected value against the allowed teams before updating the data model. In the example, **Try an unsupported update** sends a `v0.9` frame. The host reports the rejection and retains the last accepted record.
 
 ## Controlled Effect host
 
-Import `mountControlled` from `@markus41/agent-ui-core/controlled`. Mount `aui-select` and `aui-stat-tile` in a host-owned Effect scope. Handle `aui-select-changed` by looking up the chosen team and updating both controlled components. Closing the scope releases the nodes and listeners.
+Import `mountControlled` from `@ahling_dev/agent-ui-core/controlled`. Mount `aui-select` and `aui-stat-tile` in a host-owned Effect scope. Handle `aui-select-changed` by looking up the chosen team and updating both controlled components. Closing the scope releases the nodes and listeners.
 
 ## Protocol scope
 

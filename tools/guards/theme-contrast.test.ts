@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { contrastRatio } from '@markus41/agent-ui-tokens';
+import { contrastRatio } from '@ahling_dev/agent-ui-tokens';
 import { readText, unwrapCssLayers } from './source-scan.js';
 
 /**

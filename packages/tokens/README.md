@@ -1,4 +1,4 @@
-# `@markus41/agent-ui-tokens`
+# `@ahling_dev/agent-ui-tokens`
 
 Coordinated design-token, contrast, and personalization contracts shared by
 every Agent UI Kit delivery mode.
@@ -8,7 +8,7 @@ every Agent UI Kit delivery mode.
 Install the five coordinated packages at the same version:
 
 ```sh
-npm install @markus41/agent-ui-tokens@0.13.2 @markus41/agent-ui-core@0.13.2 @markus41/agent-ui-mcp-apps@0.13.2 @markus41/agent-ui-ag-ui@0.13.2 @markus41/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
 ```
 
 ## Quick start
@@ -16,7 +16,7 @@ npm install @markus41/agent-ui-tokens@0.13.2 @markus41/agent-ui-core@0.13.2 @mar
 Import the root cascade once at the agent-surface boundary:
 
 ```ts
-import '@markus41/agent-ui-tokens/root.css';
+import '@ahling_dev/agent-ui-tokens/root.css';
 ```
 
 ```html
@@ -27,8 +27,8 @@ Override only public `--aui-*` properties on that boundary. The A2UI and MCP
 Apps adapter stylesheets are separate exports for hosts that need them:
 
 ```ts
-import '@markus41/agent-ui-tokens/adapters/a2ui.css';
-import '@markus41/agent-ui-tokens/adapters/mcp-apps.css';
+import '@ahling_dev/agent-ui-tokens/adapters/a2ui.css';
+import '@ahling_dev/agent-ui-tokens/adapters/mcp-apps.css';
 ```
 
 The MCP Apps adapter is scoped to `[data-host='mcp-apps']`, which the built

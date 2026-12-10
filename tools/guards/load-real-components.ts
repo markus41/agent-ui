@@ -19,7 +19,7 @@ const COMPONENTS_DIR = join(REPO_ROOT, 'packages/core/src/components');
  *
  * This is deliberately NOT how production code sees the catalog.
  * `packages/core/src/index.ts` does not re-export `components/*` — doing so
- * would make every consumer of `@markus41/agent-ui-core` pull in every
+ * would make every consumer of `@ahling_dev/agent-ui-core` pull in every
  * registered component as an unremovable side effect (this package has no
  * `"sideEffects": false`), busting the 12KB-per-component bundle budget
  * (`tools/guards/bundle-budget.test.ts`) for anyone who imports so much as a

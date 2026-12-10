@@ -7,8 +7,8 @@ through. The mapping is deliberately narrow: it carries the four facts a
 declarative renderer needs and leaves everything else behind.
 
 ```ts
-import { getCatalog } from '@markus41/agent-ui-core';
-import { toA2UICatalog } from '@markus41/agent-ui-a2ui';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
+import { toA2UICatalog } from '@ahling_dev/agent-ui-a2ui';
 
 const catalog = toA2UICatalog(getCatalog());
 ```

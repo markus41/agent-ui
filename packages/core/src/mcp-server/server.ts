@@ -22,7 +22,7 @@ import type { CatalogSource } from './source.js';
 
 /**
  * The base-protocol revision this server speaks. Kept separate from
- * `MCP_APPS_PROTOCOL_VERSION` in `@markus41/agent-ui-mcp-apps`, which is the
+ * `MCP_APPS_PROTOCOL_VERSION` in `@ahling_dev/agent-ui-mcp-apps`, which is the
  * date of the MCP APPS extension, not of the base protocol: the two version
  * independently and conflating them would make an extension revision look like
  * a base-protocol one.
@@ -91,7 +91,7 @@ const INSTRUCTIONS = [
   'Read-only access to the Agent UI Kit component catalog installed beside this server.',
   'Start with search_components for a plain-language intent, or list_components to see everything.',
   'Then get_component_schema for the contract and get_component_examples for props that were actually rendered.',
-  'get_tokens returns the --aui-* contract; import @markus41/agent-ui-tokens/root.css once before any component.',
+  'get_tokens returns the --aui-* contract; import @ahling_dev/agent-ui-tokens/root.css once before any component.',
 ].join(' ');
 
 export function createCatalogMcpServer(source: CatalogSource): CatalogMcpServer {

@@ -1,23 +1,23 @@
 import { render } from 'lit';
-import { CATALOG_ID } from '@markus41/agent-ui-core';
+import { CATALOG_ID } from '@ahling_dev/agent-ui-core';
 import {
   ToolCallCardEntry,
   type ToolCallCard,
   type ToolPhase,
-} from '@markus41/agent-ui-core/components/tool-call-card';
-import { createAgentRunStore, type AgentToolCallView } from '@markus41/agent-ui-ag-ui';
+} from '@ahling_dev/agent-ui-core/components/tool-call-card';
+import { createAgentRunStore, type AgentToolCallView } from '@ahling_dev/agent-ui-ag-ui';
 import {
   createA2UIRuntime,
   toA2UICatalog,
   type A2UIActionEnvelope,
-} from '@markus41/agent-ui-a2ui';
+} from '@ahling_dev/agent-ui-a2ui';
 import {
   MCP_APPS_PROTOCOL_VERSION,
   McpAppBridge,
   type JsonObject,
   type MessageEventLike,
-} from '@markus41/agent-ui-mcp-apps';
-import { toTokenOverrides } from '@markus41/agent-ui-tokens';
+} from '@ahling_dev/agent-ui-mcp-apps';
+import { toTokenOverrides } from '@ahling_dev/agent-ui-tokens';
 
 type ProtocolPath = 'direct' | 'ag-ui' | 'a2ui' | 'mcp-apps';
 type ToolAction = { readonly action: 'approve' | 'decline'; readonly toolName: string };

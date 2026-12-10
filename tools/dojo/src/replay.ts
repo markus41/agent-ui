@@ -39,7 +39,7 @@ import {
   createAgentRunViewModel,
   type AgentRunStore,
   type AgentRunViewModel,
-} from '@markus41/agent-ui-ag-ui';
+} from '@ahling_dev/agent-ui-ag-ui';
 import { SIMULATED_TRANSPORT_FAILURE, malformedAgUiFrame } from './simulation.js';
 
 export type ReplaySession = {

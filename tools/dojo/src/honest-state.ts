@@ -13,7 +13,7 @@
  * is exactly the kind of vagueness this repository's state rules exist to
  * prevent.
  */
-import type { SurfaceState } from '@markus41/agent-ui-core';
+import type { SurfaceState } from '@ahling_dev/agent-ui-core';
 import { el, setText } from './dom.js';
 import type { PanelStateCopy } from './states.js';
 

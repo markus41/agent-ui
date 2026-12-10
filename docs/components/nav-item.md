@@ -8,9 +8,9 @@ accessible description; the icon and chevron are decorative.
 ## Controlled web
 
 ```ts
-import '@markus41/agent-ui-tokens/root.css';
-import '@markus41/agent-ui-core/components/nav-item';
-import type { NavItem } from '@markus41/agent-ui-core/components/nav-item';
+import '@ahling_dev/agent-ui-tokens/root.css';
+import '@ahling_dev/agent-ui-core/components/nav-item';
+import type { NavItem } from '@ahling_dev/agent-ui-core/components/nav-item';
 
 const destination = document.querySelector<NavItem>('aui-nav-item')!;
 destination.label = 'Projects';

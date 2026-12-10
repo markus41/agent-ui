@@ -19,7 +19,7 @@ import { TRANSCRIPT_TIME_UNKNOWN, toSurfaceState, toTranscriptEntries } from './
  * This file mounts the BUILT element and looks at what a reader would see. The
  * dist module is loaded by absolute path through a non-literal dynamic import,
  * the same technique `projections-catalog.test.ts` uses: it keeps
- * `@markus41/agent-ui-core` out of this package's type graph and out of its
+ * `@ahling_dev/agent-ui-core` out of this package's type graph and out of its
  * dependencies. `pnpm test` and `pnpm gate` run `build:packages` first; run
  * `pnpm build:packages` before invoking Vitest directly.
  */

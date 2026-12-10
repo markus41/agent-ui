@@ -1,6 +1,6 @@
 # Components
 
-The component catalog is `@markus41/agent-ui-core`: Lit web components, one
+The component catalog is `@ahling_dev/agent-ui-core`: Lit web components, one
 protocol-neutral catalog describing them, and the guards that hold every
 component to the same rules. This section is for anyone who consumes a
 component from a page, authors a new one, or needs to know what a catalog

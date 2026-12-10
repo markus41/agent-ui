@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './load-real-components.js';
 import { mountEntry } from './a11y-harness.js';
 

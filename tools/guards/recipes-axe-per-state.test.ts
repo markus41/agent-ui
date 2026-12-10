@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import axe from 'axe-core';
-import { resetCatalog } from '@markus41/agent-ui-core';
+import { resetCatalog } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './load-real-components.js';
 import { DISABLED_AXE_RULES } from './a11y-harness.js';
 import { getRecipes } from '../../packages/core/src/recipes/index.js';

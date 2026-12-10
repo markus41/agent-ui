@@ -40,7 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { MATRIX } from './page.js';
 import { startHarness } from './harness.js';
 import { LAYOUT_RULES } from './layout-rules.js';
-import { contrastRatio } from '@markus41/agent-ui-tokens';
+import { contrastRatio } from '@ahling_dev/agent-ui-tokens';
 
 const here = dirname(fileURLToPath(import.meta.url));
 

@@ -17,7 +17,7 @@
  * pre-conformance aui shapes (`params.hostContext`, `params.result`,
  * `params.input`) are no longer read: no fixture in this repo or in the
  * installer contract (fixtures/mcp-apps) sends them, and the handshake path
- * (@markus41/agent-ui-mcp-apps' McpAppBridge) never did.
+ * (@ahling_dev/agent-ui-mcp-apps' McpAppBridge) never did.
  *
  * Two parsers live here because the bridge has two inbound paths. After the
  * `ui/initialize` handshake, McpAppBridge parses and validates every
@@ -128,7 +128,7 @@ const MAX_FONT_CSS_LENGTH = 100_000;
  * while no reason at all falls back to honest built-in copy.
  */
 const MAX_CANCEL_REASON_LENGTH = 512;
-// Same rule @markus41/agent-ui-mcp-apps' bridge enforces on a tool name it
+// Same rule @ahling_dev/agent-ui-mcp-apps' bridge enforces on a tool name it
 // registers — kept in sync by inspection, not by importing across the P2
 // boundary (this file owns wire parsing for the core package alone).
 const TOOL_NAME = /^[A-Za-z0-9_.-]{1,128}$/u;
@@ -391,7 +391,7 @@ function parseHostMessageUnchecked(raw: unknown): HostMessage | null {
 }
 
 /*
- * Mappers for the handshake path. McpAppBridge (@markus41/agent-ui-mcp-apps)
+ * Mappers for the handshake path. McpAppBridge (@ahling_dev/agent-ui-mcp-apps)
  * has already validated these payloads against the wire contract; what is
  * left is projecting its `HostContext` and `AppEventMap` shapes onto ours.
  * Parameters are typed structurally — the McpAppBridge types assign to them —

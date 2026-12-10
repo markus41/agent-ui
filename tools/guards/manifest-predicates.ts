@@ -1,5 +1,5 @@
 import type { ZodObject, ZodRawShape } from 'zod';
-import { REQUIRED_STATES, type CatalogEntry, type SurfaceState, type StateCopy } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, type CatalogEntry, type SurfaceState, type StateCopy } from '@ahling_dev/agent-ui-core';
 
 /**
  * Predicates shared by every manifest-iterating guard test (catalog-conformance,
@@ -225,5 +225,5 @@ export function findUndescribedPersonalizationProps(
 }
 
 // Re-exported only so callers that already import types from this module don't also
-// need a separate import from '@markus41/agent-ui-core' just for these two.
+// need a separate import from '@ahling_dev/agent-ui-core' just for these two.
 export type { SurfaceState, StateCopy };

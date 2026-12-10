@@ -3,7 +3,7 @@ import { PACKAGE_NAME } from './index.js';
 
 describe('toolchain', () => {
   it('resolves workspace TypeScript exports', () => {
-    expect(PACKAGE_NAME).toBe('@markus41/agent-ui-tokens');
+    expect(PACKAGE_NAME).toBe('@ahling_dev/agent-ui-tokens');
   });
 
   it('runs under a DOM environment', () => {

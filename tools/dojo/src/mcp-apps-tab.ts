@@ -42,7 +42,7 @@ import {
   parseCapabilityList,
   parseHostReport,
   type McpAppCapability,
-} from '@markus41/agent-ui-mcp-apps';
+} from '@ahling_dev/agent-ui-mcp-apps';
 import { BUILTIN_WIDGETS, type BuiltinWidget } from './builtin.js';
 import { EventLog, button, el, logEvents, safeJson, setText, surface } from './dom.js';
 import type { FixtureExportInput } from './fixture-export.js';

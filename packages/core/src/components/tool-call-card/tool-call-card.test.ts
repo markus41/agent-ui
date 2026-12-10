@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import './tool-call-card.js';
 import styles from './tool-call-card.css?inline';
 import { ToolCallCardEntry, TOOL_PHASES, type ToolCallCard } from './tool-call-card.js';
-import { REQUIRED_STATES, assertStateCopy } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, assertStateCopy } from '@ahling_dev/agent-ui-core';
 import { setLocaleContext } from '../../localization.js';
 
 async function mount(props: Partial<ToolCallCard> = {}): Promise<ToolCallCard> {

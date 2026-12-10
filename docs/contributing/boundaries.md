@@ -20,7 +20,7 @@ package export.
 
 ## What belongs to a consumer
 
-Consumers install the five matching private tarballs from the same build.
+Consumers install the five matching packages from the same release.
 Adoption and composition live in the consuming repository:
 
 - Which components a screen uses, and how they are arranged.

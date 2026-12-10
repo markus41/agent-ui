@@ -1,6 +1,6 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
@@ -9,10 +9,10 @@ import type { SurfaceState } from '../../states.js';
 // than drawing its own circle. See the class comment — the picture-failure
 // handling that makes an avatar correct is a component, not a snippet.
 // Bare specifier, NOT '../avatar/avatar.js'. Each component bundles separately
-// with '@markus41/agent-ui-core/*' external, so a relative path is INLINED here
+// with '@ahling_dev/agent-ui-core/*' external, so a relative path is INLINED here
 // and @customElement('aui-avatar') then runs twice -- "already been used with
 // this registry" the moment both modules load.
-import '@markus41/agent-ui-core/components/avatar';
+import '@ahling_dev/agent-ui-core/components/avatar';
 import styles from './user-card.css?inline';
 
 const STATE_COPY = {

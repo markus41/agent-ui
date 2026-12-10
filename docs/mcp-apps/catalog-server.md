@@ -1,7 +1,7 @@
 # Agent UI MCP server
 
 A Model Context Protocol server that runs locally from the installed
-`@markus41/agent-ui-core` package: find and understand components, read every
+`@ahling_dev/agent-ui-core` package: find and understand components, read every
 hand-written guide as a resource, look up and render authored recipes,
 generate and scaffold usage into a consuming project, validate props and A2UI
 payloads against the real runtime, derive theme overrides and check contrast,
@@ -31,7 +31,7 @@ boundary rule (P2) that keeps SDK types out of `packages/core`.
 ## Running it
 
 ```bash
-node ./node_modules/@markus41/agent-ui-core/dist/mcp-server/cli.js
+node ./node_modules/@ahling_dev/agent-ui-core/dist/mcp-server/cli.js
 ```
 
 Start the server from a project with the [local package tarballs](../components/using-components.md#install) installed. The offline command resolves the CLI from that project.
@@ -39,7 +39,7 @@ Start the server from a project with the [local package tarballs](../components/
 `agent-ui-kit-catalog-mcp` is kept as an alias to the exact same file, so a
 host already configured with the pre-U-166 name keeps working with no change.
 
-Either way the bin resolves to `@markus41/agent-ui-core/dist/mcp-server/cli.js`.
+Either way the bin resolves to `@ahling_dev/agent-ui-core/dist/mcp-server/cli.js`.
 By default it reads newline-delimited JSON-RPC 2.0 on stdin, writes one
 response per line on stdout, and exits when stdin closes. Nothing but protocol
 messages is ever written to stdout; a start-up failure goes to stderr and
@@ -48,7 +48,7 @@ exits non-zero.
 To embed the same server in a host that owns its own transport:
 
 ```ts
-import { createCatalogMcpServer, readCatalogSource } from '@markus41/agent-ui-core/mcp-server';
+import { createCatalogMcpServer, readCatalogSource } from '@ahling_dev/agent-ui-core/mcp-server';
 
 const server = createCatalogMcpServer(readCatalogSource());
 const response = server.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
@@ -84,7 +84,7 @@ Use this configuration in Cursor's `.cursor/mcp.json`.
   "mcpServers": {
     "agent-ui": {
       "command": "node",
-      "args": ["/absolute/project/node_modules/@markus41/agent-ui-core/dist/mcp-server/cli.js"]
+      "args": ["/absolute/project/node_modules/@ahling_dev/agent-ui-core/dist/mcp-server/cli.js"]
     }
   }
 }
@@ -94,7 +94,7 @@ For VS Code, use the same entry under the top-level `servers` key in `.vscode/mc
 
 ```bash
 # Claude Code, from the command line
-claude mcp add agent-ui -- node ./node_modules/@markus41/agent-ui-core/dist/mcp-server/cli.js
+claude mcp add agent-ui -- node ./node_modules/@ahling_dev/agent-ui-core/dist/mcp-server/cli.js
 ```
 
 Use an absolute path when the client starts in a different working directory.
@@ -174,7 +174,7 @@ the base protocol's own rule. The supported revision is in the
 | `generate_usage` | `name`/`tag`, optional `props`, `mode` (`html`\|`lit`\|`a2ui`\|`effect`) | Import specifier and a ready-to-paste snippet. Given `props`, validates them against the entry's real schema first. |
 | `add_component` | `projectDir`, `name`/`tag`, optional `entryFile`, `mode`, `apply` | Default `apply: false` — the exact planned writes. `apply: true` — performs them idempotently, only inside `projectDir`, never in `node_modules`. |
 | `validate_props` | `name`/`tag`, `props` | `valid: true`, or every issue by field path, parsed with the entry's real Zod schema. |
-| `validate_a2ui_payload` | `payload` | `valid: true`, or issues by field path, parsed with `@markus41/agent-ui-a2ui`'s own message schema — loaded from the CONSUMING project's own install; a clear error names the package when it is absent. |
+| `validate_a2ui_payload` | `payload` | `valid: true`, or issues by field path, parsed with `@ahling_dev/agent-ui-a2ui`'s own message schema — loaded from the CONSUMING project's own install; a clear error names the package when it is absent. |
 | `theme_overrides` | one or more `UserPreferences` fields | The exact `toTokenOverrides` result, plus a ready-to-paste CSS block. |
 | `contrast_check` | `foreground`, `background` (hex) | WCAG ratio, AA/AAA verdicts for normal and large text. |
 | `widget_resource_metadata` | `name`/`tag`, optional `uri` | Returns the address emitted by `pnpm build:widgets` and matching tool metadata. Register and serve the HTML in your app server. |
@@ -224,7 +224,7 @@ else to remember.
 | `generate_usage` / `add_component`, including the real schema-validation path | `packages/core/src/mcp-server/scaffolding.test.ts` |
 | `add_component`'s `projectDir`/`node_modules` containment, as a standalone whole-repo guard over the real built server | `tools/guards/scaffolding-containment.test.ts` |
 | `validate_props` and `validate_a2ui_payload`, including the real schema-validation path and an injected-loader unit suite | `packages/core/src/mcp-server/validation.test.ts` |
-| `validate_a2ui_payload`'s DEFAULT loader resolving the real `@markus41/agent-ui-a2ui` from a consumer-shaped `node_modules` (a real accept and a real reject) — run standalone and as part of the packaging gate | `tools/mcp-server-a2ui-integration.ts`, `scripts/verify-packages.mts` |
+| `validate_a2ui_payload`'s DEFAULT loader resolving the real `@ahling_dev/agent-ui-a2ui` from a consumer-shaped `node_modules` (a real accept and a real reject) — run standalone and as part of the packaging gate | `tools/mcp-server-a2ui-integration.ts`, `scripts/verify-packages.mts` |
 | `theme_overrides` and `contrast_check` | `packages/core/src/mcp-server/theming.test.ts` |
 | `widget_resource_metadata` | `packages/core/src/mcp-server/embed.test.ts` |
 | `build-surface` and `review-surface-accessibility` | `packages/core/src/mcp-server/prompts.test.ts` |

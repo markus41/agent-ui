@@ -36,12 +36,12 @@ test('discovers every typed public export and ignores asset-only subpaths', () =
 
 test('requires typed roots and all catalog component subpaths independently of the baseline', () => {
   assert.throws(
-    () => assertRequiredTypedExports('@markus41/agent-ui-tokens', []),
+    () => assertRequiredTypedExports('@ahling_dev/agent-ui-tokens', []),
     /typed package root/,
   );
   assert.throws(
     () =>
-      assertRequiredTypedExports('@markus41/agent-ui-core', [
+      assertRequiredTypedExports('@ahling_dev/agent-ui-core', [
         { specifier: '.', declaration: 'dist/index.d.ts' },
       ]),
     /lacks typed component exports/,
@@ -73,11 +73,11 @@ test('hashes the complete relative declaration graph behind a public entrypoint'
 
 test('emits strict installed-consumer checks for Bundler and NodeNext', () => {
   const source = consumerTypecheckSource([
-    '@markus41/agent-ui-core',
-    '@markus41/agent-ui-core/components/button',
+    '@ahling_dev/agent-ui-core',
+    '@ahling_dev/agent-ui-core/components/button',
   ]);
-  assert.match(source, /from "@markus41\/agent-ui-core"/);
-  assert.match(source, /from "@markus41\/agent-ui-core\/components\/button"/);
+  assert.match(source, /from "@ahling_dev\/agent-ui-core"/);
+  assert.match(source, /from "@ahling_dev\/agent-ui-core\/components\/button"/);
   assert.deepEqual(consumerTsconfig('Bundler').compilerOptions, {
     target: 'ES2022',
     lib: ['ES2022', 'DOM'],
@@ -95,18 +95,18 @@ test('emits strict installed-consumer checks for Bundler and NodeNext', () => {
 test('fails closed when a built public declaration differs from the committed baseline', async () => {
   const scratch = await mkdtemp(join(tmpdir(), 'agent-ui-api-baseline-'));
   const packages = [
-    ['packages/tokens', '@markus41/agent-ui-tokens'],
-    ['packages/mcp-apps', '@markus41/agent-ui-mcp-apps'],
-    ['packages/core', '@markus41/agent-ui-core'],
-    ['packages/ag-ui', '@markus41/agent-ui-ag-ui'],
-    ['packages/a2ui', '@markus41/agent-ui-a2ui'],
+    ['packages/tokens', '@ahling_dev/agent-ui-tokens'],
+    ['packages/mcp-apps', '@ahling_dev/agent-ui-mcp-apps'],
+    ['packages/core', '@ahling_dev/agent-ui-core'],
+    ['packages/ag-ui', '@ahling_dev/agent-ui-ag-ui'],
+    ['packages/a2ui', '@ahling_dev/agent-ui-a2ui'],
   ];
   const baselinePath = join(scratch, 'contract.json');
   try {
     for (const [directory, name] of packages) {
       await mkdir(join(scratch, directory, 'dist'), { recursive: true });
       const componentExports =
-        name === '@markus41/agent-ui-core'
+        name === '@ahling_dev/agent-ui-core'
           ? Object.fromEntries(
               COMPONENTS.map((component) => [
                 `./components/${component}`,

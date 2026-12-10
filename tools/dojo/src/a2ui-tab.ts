@@ -25,14 +25,14 @@
  * the list — never "something went wrong", and never a blank stage that a person
  * would reasonably read as the dojo having broken.
  */
-import { CATALOG_ID, getCatalog } from '@markus41/agent-ui-core';
+import { CATALOG_ID, getCatalog } from '@ahling_dev/agent-ui-core';
 import {
   SUPPORTED_A2UI_PROTOCOL_VERSIONS,
   createA2UIRuntime,
   parseA2UIMessage,
   toA2UICatalog,
   type A2UIRuntime,
-} from '@markus41/agent-ui-a2ui';
+} from '@ahling_dev/agent-ui-a2ui';
 import { render } from 'lit';
 import { BUILTIN_A2UI_PAYLOAD } from './builtin.js';
 import { EventLog, button, el, safeJson, setText } from './dom.js';

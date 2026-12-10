@@ -168,8 +168,8 @@ for (const row of supportRows) {
 }
 for (const requiredText of [
   `Coordinated version: ${PACKAGE_VERSION}`,
-  `@markus41/agent-ui-ag-ui@${PACKAGE_VERSION}`,
-  `@markus41/agent-ui-mcp-apps@${PACKAGE_VERSION}`,
+  `@ahling_dev/agent-ui-ag-ui@${PACKAGE_VERSION}`,
+  `@ahling_dev/agent-ui-mcp-apps@${PACKAGE_VERSION}`,
   catalogId,
 ]) {
   if (!upgradingDocument.includes(requiredText)) {
@@ -249,7 +249,7 @@ for (const pkg of PACKAGES) {
     const normalized = target.replace(/^\.\//, '');
     if (!files.includes(normalized)) fail(`${pkg.name} export target ${target} is absent from the tarball`);
   }
-  if (pkg.name === '@markus41/agent-ui-core') {
+  if (pkg.name === '@ahling_dev/agent-ui-core') {
     if (packageJson.customElements !== './dist/custom-elements.json') {
       fail('core customElements field does not identify the standard manifest');
     }
@@ -272,21 +272,21 @@ for (const pkg of PACKAGES) {
 
 if (
   JSON.parse(await readFile(join(REPO_ROOT, 'packages/core/package.json'), 'utf8')).dependencies[
-    '@markus41/agent-ui-tokens'
+    '@ahling_dev/agent-ui-tokens'
   ] !== PACKAGE_VERSION
 ) {
   fail('core does not depend on the exact coordinated tokens version');
 }
 if (
   JSON.parse(await readFile(join(REPO_ROOT, 'packages/core/package.json'), 'utf8')).dependencies[
-    '@markus41/agent-ui-mcp-apps'
+    '@ahling_dev/agent-ui-mcp-apps'
   ] !== PACKAGE_VERSION
 ) {
   fail('core does not depend on the exact coordinated mcp-apps version');
 }
 if (
   JSON.parse(await readFile(join(REPO_ROOT, 'packages/a2ui/package.json'), 'utf8')).dependencies[
-    '@markus41/agent-ui-core'
+    '@ahling_dev/agent-ui-core'
   ] !== PACKAGE_VERSION
 ) {
   fail('a2ui does not depend on the exact coordinated core version');
@@ -403,7 +403,7 @@ try {
   const installedCoreRoot = join(
     consumerDir,
     'node_modules',
-    '@markus41',
+    '@ahling_dev',
     'agent-ui-core',
   );
   const installedCorePackage = JSON.parse(
@@ -448,7 +448,7 @@ try {
   await writeFile(
     join(consumerDir, 'consumer-proof.ts'),
     consumerTypecheckSource(typedEntrypoints) + [
-      "import { mountControlled } from '@markus41/agent-ui-core/controlled';",
+      "import { mountControlled } from '@ahling_dev/agent-ui-core/controlled';",
       "declare const parent: HTMLElement;",
       "mountControlled('aui-button', { parent, props: { label: 'Continue', state: 'ready' },",
       "  on: { 'aui-button-activated': event => event.detail.label.toUpperCase() } });",
@@ -475,22 +475,22 @@ try {
   await writeFile(
     runtimeProof,
     [
-      "import * as tokens from '@markus41/agent-ui-tokens';",
-      "import * as core from '@markus41/agent-ui-core';",
-      "import * as agui from '@markus41/agent-ui-ag-ui';",
-      "import { openEffectRunSession } from '@markus41/agent-ui-ag-ui/effect-stream';",
-      "import { mountEffectSurface } from '@markus41/agent-ui-a2ui/effect-surface';",
+      "import * as tokens from '@ahling_dev/agent-ui-tokens';",
+      "import * as core from '@ahling_dev/agent-ui-core';",
+      "import * as agui from '@ahling_dev/agent-ui-ag-ui';",
+      "import { openEffectRunSession } from '@ahling_dev/agent-ui-ag-ui/effect-stream';",
+      "import { mountEffectSurface } from '@ahling_dev/agent-ui-a2ui/effect-surface';",
       "import { Effect } from 'effect';",
-      "import * as a2ui from '@markus41/agent-ui-a2ui';",
-      "import * as mcpApps from '@markus41/agent-ui-mcp-apps';",
-      "import '@markus41/agent-ui-core/browser/agent-ui-elements';",
+      "import * as a2ui from '@ahling_dev/agent-ui-a2ui';",
+      "import * as mcpApps from '@ahling_dev/agent-ui-mcp-apps';",
+      "import '@ahling_dev/agent-ui-core/browser/agent-ui-elements';",
       "import { readFile } from 'node:fs/promises';",
-      "if (tokens.PACKAGE_NAME !== '@markus41/agent-ui-tokens') throw new Error('tokens name mismatch');",
-      "if (core.PACKAGE_NAME !== '@markus41/agent-ui-core') throw new Error('core name mismatch');",
-      "if (agui.PACKAGE_NAME !== '@markus41/agent-ui-ag-ui') throw new Error('ag-ui name mismatch');",
-      "if (a2ui.PACKAGE_NAME !== '@markus41/agent-ui-a2ui') throw new Error('a2ui name mismatch');",
-      "if (mcpApps.PACKAGE_NAME !== '@markus41/agent-ui-mcp-apps') throw new Error('mcp-apps name mismatch');",
-      "const css = await readFile(new URL(import.meta.resolve('@markus41/agent-ui-tokens/root.css')), 'utf8');",
+      "if (tokens.PACKAGE_NAME !== '@ahling_dev/agent-ui-tokens') throw new Error('tokens name mismatch');",
+      "if (core.PACKAGE_NAME !== '@ahling_dev/agent-ui-core') throw new Error('core name mismatch');",
+      "if (agui.PACKAGE_NAME !== '@ahling_dev/agent-ui-ag-ui') throw new Error('ag-ui name mismatch');",
+      "if (a2ui.PACKAGE_NAME !== '@ahling_dev/agent-ui-a2ui') throw new Error('a2ui name mismatch');",
+      "if (mcpApps.PACKAGE_NAME !== '@ahling_dev/agent-ui-mcp-apps') throw new Error('mcp-apps name mismatch');",
+      "const css = await readFile(new URL(import.meta.resolve('@ahling_dev/agent-ui-tokens/root.css')), 'utf8');",
       "if (!css.includes('--aui-surface-base')) throw new Error('root.css export mismatch');",
       "if (typeof mountEffectSurface !== 'function') throw new Error('Effect surface export mismatch');",
       "const identity = { threadId: 'consumer', runId: 'run' };",
@@ -568,7 +568,7 @@ try {
   await writeFile(
     recipesRuntimeProof,
     [
-      "import * as recipes from '@markus41/agent-ui-core/recipes';",
+      "import * as recipes from '@ahling_dev/agent-ui-core/recipes';",
       "if (typeof recipes.defineRecipe !== 'function') throw new Error('recipes export is missing defineRecipe');",
       "if (typeof recipes.getRecipes !== 'function') throw new Error('recipes export is missing getRecipes');",
       "if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== 32) {",
@@ -580,7 +580,7 @@ try {
   runNode([recipesRuntimeProof], consumerDir);
 
   // validate_a2ui_payload's DEFAULT loader is a real dynamic import() of
-  // '@markus41/agent-ui-a2ui' resolved from the REAL path of the file that
+  // '@ahling_dev/agent-ui-a2ui' resolved from the REAL path of the file that
   // calls it (packages/core/dist/mcp-server/validation.js), not from this
   // script -- so the only way to prove it actually resolves is a
   // consumer-shaped node_modules with both packages installed side by side.
@@ -592,7 +592,7 @@ try {
   await writeFile(
     a2uiRuntimeProof,
     [
-      "import { validateA2uiPayload } from '@markus41/agent-ui-core/mcp-server';",
+      "import { validateA2uiPayload } from '@ahling_dev/agent-ui-core/mcp-server';",
       'const valid = await validateA2uiPayload({',
       "  payload: { version: 'v1.0', createSurface: { surfaceId: 'surface-1', catalogId: 'aui://agent-ui/v1' } },",
       '});',
@@ -608,7 +608,7 @@ try {
   );
   runNode([a2uiRuntimeProof], consumerDir);
   console.log(
-    'VERIFIED validate_a2ui_payload resolved the real @markus41/agent-ui-a2ui from a consumer-shaped ' +
+    'VERIFIED validate_a2ui_payload resolved the real @ahling_dev/agent-ui-a2ui from a consumer-shaped ' +
       'node_modules and validated both a real accept and a real reject.',
   );
 

@@ -1,4 +1,4 @@
-# `@markus41/agent-ui-mcp-apps`
+# `@ahling_dev/agent-ui-mcp-apps`
 
 Framework-agnostic implementation of the stable MCP Apps `2026-01-26`
 protocol (SEP-1865): the view-side JSON-RPC bridge over `postMessage`, the
@@ -16,14 +16,14 @@ one topic per page.
 Install the five coordinated packages at the same version:
 
 ```sh
-npm install @markus41/agent-ui-tokens@0.13.2 @markus41/agent-ui-core@0.13.2 @markus41/agent-ui-mcp-apps@0.13.2 @markus41/agent-ui-ag-ui@0.13.2 @markus41/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
 ```
 
 ## Entry points
 
 | Import | Contents | Documentation |
 |---|---|---|
-| `@markus41/agent-ui-mcp-apps` | `McpAppBridge`, the error classes, `MCP_APPS_PROTOCOL_VERSION`, `MCP_APPS_EXTENSION_ID`, `MCP_APP_MIME_TYPE`, and every export below. | [Bridge reference](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/bridge-reference.md) |
+| `@ahling_dev/agent-ui-mcp-apps` | `McpAppBridge`, the error classes, `MCP_APPS_PROTOCOL_VERSION`, `MCP_APPS_EXTENSION_ID`, `MCP_APP_MIME_TYPE`, and every export below. | [Bridge reference](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/bridge-reference.md) |
 | `./bridge` | `McpAppBridge` alone, with `compileJsonSchema` and the app-tool types. | [App tools](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/app-tools.md) |
 | `./protocol` | `cloneJsonValue`, `parseJsonRpcMessage`, `parseInitializeResult`, `parseHostContext`, `mergeHostContext`, the response parsers, `DEFAULT_PROTOCOL_LIMITS`. | [Security](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/security.md) |
 | `./server` | `createUiResource`, `withUiToolMetadata`, the validators, the capability helpers, `buildMcpAppCsp`, `buildIframeAllow`. | [Publishing](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/publishing.md) |
@@ -34,7 +34,7 @@ All are ESM with type declarations.
 ## A view
 
 ```ts
-import { McpAppBridge } from '@markus41/agent-ui-mcp-apps';
+import { McpAppBridge } from '@ahling_dev/agent-ui-mcp-apps';
 
 const app = new McpAppBridge({
   target: window.parent,
@@ -62,7 +62,7 @@ protocol limits before a field is read.
 ## A server
 
 ```ts
-import { createUiResource, withUiToolMetadata, supportsMcpApps } from '@markus41/agent-ui-mcp-apps/server';
+import { createUiResource, withUiToolMetadata, supportsMcpApps } from '@ahling_dev/agent-ui-mcp-apps/server';
 
 if (supportsMcpApps(clientCapabilities)) {
   const { resource, content } = createUiResource({

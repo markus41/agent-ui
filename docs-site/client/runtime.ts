@@ -91,7 +91,7 @@ const store = {
  * stylesheet resolves "system" correctly on its own — no script needed.
  *
  * This page still resolves it itself, for stylesheets published before that
- * fix landed (older `@markus41/agent-ui-tokens` versions a consumer may still
+ * fix landed (older `@ahling_dev/agent-ui-tokens` versions a consumer may still
  * be pinned to) and because this docs site's own theme switch wants an
  * explicit "system" | "light" | "dark" | "truedark" value to reflect in its
  * UI and in storage — the CSS-only fix has no JS-observable state to read

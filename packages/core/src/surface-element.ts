@@ -3,7 +3,7 @@ import { property } from 'lit/decorators.js';
 // The bare specifier, not './dev-warnings.js': the switch has to be ONE object
 // at runtime, and only the package root survives the per-component bundling as
 // a shared module. See the note in index.ts.
-import { devWarningsEnabled, warnDev } from '@markus41/agent-ui-core';
+import { devWarningsEnabled, warnDev } from '@ahling_dev/agent-ui-core';
 import { formatMessage, getLocaleContext, subscribeLocaleContext } from './localization.js';
 import { assertStateCopy, type StateCopy, type SurfaceState } from './states.js';
 

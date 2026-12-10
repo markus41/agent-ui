@@ -1,4 +1,4 @@
-import type { CatalogEntry } from '@markus41/agent-ui-core';
+import type { CatalogEntry } from '@ahling_dev/agent-ui-core';
 import { flattenRecipeMarkup, parseRecipeMarkup } from '../../packages/core/src/recipes/markup.js';
 import type { Recipe } from '../../packages/core/src/recipes/index.js';
 

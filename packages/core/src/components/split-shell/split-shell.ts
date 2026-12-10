@@ -1,6 +1,6 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
@@ -15,13 +15,13 @@ import {
   type ResizeHandle,
   type ResizeEdge,
   // Bare specifier, NOT '../resize-handle/resize-handle.js'. Each component is
-  // bundled separately with '@markus41/agent-ui-core/*' marked external, so a
+  // bundled separately with '@ahling_dev/agent-ui-core/*' marked external, so a
   // relative path is INLINED into split-shell.js -- and then
   // @customElement('aui-resize-handle') runs a second time, throwing "the
   // name has already been used with this registry" the moment both modules
   // load. split-shell is the first component to compose another; this is the
   // rule every later composite follows.
-} from '@markus41/agent-ui-core/components/resize-handle';
+} from '@ahling_dev/agent-ui-core/components/resize-handle';
 import styles from './split-shell.css?inline';
 
 const STATE_COPY = {

@@ -1,6 +1,6 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import {
   MCP_APP_CAPABILITIES,
   MCP_APP_CAPABILITY_SUMMARIES,
@@ -15,7 +15,7 @@ import {
   type McpAppCapability,
   type McpAppHostReport,
   type SupportedMcpAppRenderMode,
-} from '@markus41/agent-ui-mcp-apps';
+} from '@ahling_dev/agent-ui-mcp-apps';
 import { z } from 'zod';
 import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
@@ -56,7 +56,7 @@ import styles from './app-host.css?inline';
  * ### Rendering modes
  *
  * Wave 1 delivers `sandboxed-iframe` and `structured`. `remote-dom` and
- * `safe-html` exist in `McpAppRenderMode` in `@markus41/agent-ui-mcp-apps` as
+ * `safe-html` exist in `McpAppRenderMode` in `@ahling_dev/agent-ui-mcp-apps` as
  * named extension points with no implementation behind them; asking for one
  * here is a prop the schema does not accept, which is the honest refusal.
  *

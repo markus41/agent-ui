@@ -60,7 +60,7 @@ try {
     await writeFile(join(directory, 'trace.json'), JSON.stringify(trace, null, 2));
     await writeFile(join(directory, 'composition.json'), JSON.stringify(composition, null, 2));
     const imports = composition.imports.map((specifier) => {
-      const match = /^@markus41\/agent-ui-core\/components\/([a-z0-9-]+)$/.exec(specifier);
+      const match = /^@ahling_dev\/agent-ui-core\/components\/([a-z0-9-]+)$/.exec(specifier);
       if (!match) throw new Error(`Unsupported component import: ${specifier}`);
       return `import ${JSON.stringify(join(packageRoot, 'dist/components', match[1], `${match[1]}.js`))};`;
     });
@@ -70,7 +70,7 @@ try {
       outfile: join(directory, 'composition.js'), bundle: true, format: 'iife', platform: 'browser', target: 'es2022',
       tsconfigRaw: { compilerOptions: {} },
     });
-    await copyFile(requirePackage.resolve('@markus41/agent-ui-tokens/root.css'), join(directory, 'tokens.css'));
+    await copyFile(requirePackage.resolve('@ahling_dev/agent-ui-tokens/root.css'), join(directory, 'tokens.css'));
     await writeFile(join(directory, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(task.id)}</title><link rel="stylesheet" href="tokens.css"><style>body{margin:0;padding:24px;font-family:var(--aui-font-sans,system-ui);color:var(--aui-text,#f7f9fc);background:var(--aui-surface-base,#060b14)}main{max-width:960px;margin:auto;min-width:0}h1{font-size:20px}button{margin-block:16px}</style><body><main><h1>${escape(task.task)}</h1><button id="before">Before composition</button>${composition.html}<button id="after">After composition</button></main><script src="composition.js"></script></body></html>`);
     const observations = [];
     for (const width of [1280, 420]) {

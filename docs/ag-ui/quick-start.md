@@ -11,13 +11,13 @@ consumer.
 Build the five matching tarballs with `pnpm pack:packages` in the private checkout. In the consuming project, install them together so npm resolves every internal dependency from disk.
 
 ```sh
-npm install /path/to/agent-ui-kit/artifacts/packages/*.tgz
+npm install /path/to/agent-ui/artifacts/packages/*.tgz
 ```
 
 ## The minimal host
 
 ```ts
-import { consumeAgUiEvents, createAgentRunStore } from '@markus41/agent-ui-ag-ui';
+import { consumeAgUiEvents, createAgentRunStore } from '@ahling_dev/agent-ui-ag-ui';
 
 const store = createAgentRunStore();
 const unsubscribe = store.subscribe((snapshot) => {
@@ -84,7 +84,7 @@ A projection turns the snapshot into the props one component accepts, and
 `bindAgentRun` keeps the element in step with the store — three lines.
 
 ```ts
-import { bindAgentRun, toToolCallCardProps } from '@markus41/agent-ui-ag-ui';
+import { bindAgentRun, toToolCallCardProps } from '@ahling_dev/agent-ui-ag-ui';
 
 const card = document.querySelector('aui-tool-call-card')!;
 const stop = bindAgentRun(store, card, (snapshot) => toToolCallCardProps(snapshot, 'tool-1'));

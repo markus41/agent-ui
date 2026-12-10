@@ -6,7 +6,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'lit';
-import { CATALOG_ID, getCatalog, resetCatalog } from '@markus41/agent-ui-core';
+import { CATALOG_ID, getCatalog, resetCatalog } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from '../../../tools/guards/load-real-components.js';
 import { toA2UICatalog } from './catalog.js';
 import { samplePayload } from './payload.js';

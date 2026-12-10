@@ -57,7 +57,7 @@ function buildSurfacePrompt(args: Readonly<Record<string, string>>): string {
     '2. Call `get_component_schema` on the chosen tag. Read `props` for the JSON-schema-like contract, `slots` for supported composition regions, `states` for the copy all five non-ready states owe, and `parts` if the surface needs to style into the shadow tree.',
     `3. Call \`generate_usage\` with that tag, the props the surface needs, and mode ${JSON.stringify(mode)}. It validates the props against the entry's real schema before returning a snippet, so a rejected call means the props themselves are wrong, not the snippet.`,
     '4. If step 3 rejected the props, call `validate_props` directly to see every issue by field path, fix them, and retry step 3.',
-    '5. Import `@markus41/agent-ui-tokens/root.css` once before the component (or call `add_component` to have it added for you), and set an explicit state — never invent a state the schema does not declare.',
+    '5. Import `@ahling_dev/agent-ui-tokens/root.css` once before the component (or call `add_component` to have it added for you), and set an explicit state — never invent a state the schema does not declare.',
   ].join('\n');
 }
 

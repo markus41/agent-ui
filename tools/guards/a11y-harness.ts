@@ -1,5 +1,5 @@
 import { render } from 'lit';
-import type { CatalogEntry } from '@markus41/agent-ui-core';
+import type { CatalogEntry } from '@ahling_dev/agent-ui-core';
 import { previewPayload } from '../preview-payload.js';
 
 /**

@@ -1,24 +1,24 @@
 import { artifactContextSchema, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
 import { html, css, unsafeCSS, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { stateStyles } from '../../state-styles.js';
-import { SurfaceElement, type SurfaceStateCopy } from '@markus41/agent-ui-core/surface-element';
+import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import type { SurfaceState } from '../../states.js';
-import '@markus41/agent-ui-core/components/button';
-import '@markus41/agent-ui-core/components/select';
-import '@markus41/agent-ui-core/components/stat-tile';
+import '@ahling_dev/agent-ui-core/components/button';
+import '@ahling_dev/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/stat-tile';
 import { workbookSchema, validWorkbook, numeric, display, chartUnits, SAMPLE_WORKBOOK, type WorkbookDesign, type WorkbookSheet, type WorkbookChart } from './workbook-model.js';
 import { renderWorkbookPlot } from './workbook-plot.js';
-import { OFFICE_WORKBOOK_CANVAS, OFFICE_WORKBOOK_SERIES, OFFICE_WORKBOOK_THEMES } from '@markus41/agent-ui-tokens';
+import { OFFICE_WORKBOOK_CANVAS, OFFICE_WORKBOOK_SERIES, OFFICE_WORKBOOK_THEMES } from '@ahling_dev/agent-ui-tokens';
 import {
   displayModeProp,
   expandableProp,
   expandRequestedEvent,
   renderExpandControl,
   type DisplayMode,
-} from '@markus41/agent-ui-core/expandable';
+} from '@ahling_dev/agent-ui-core/expandable';
 import { expandControlStyles } from '../../expandable-styles.js';
 import styles from './workbook-builder.css?inline';
 export { workbookSchema } from './workbook-model.js';

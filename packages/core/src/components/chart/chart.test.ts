@@ -18,7 +18,7 @@ import {
   CHART_KINDS,
   type Chart,
 } from './chart.js';
-import { REQUIRED_STATES, assertStateCopy } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, assertStateCopy } from '@ahling_dev/agent-ui-core';
 import { clearLocaleContext, setLocaleContext } from '../../localization.js';
 
 afterEach(() => clearLocaleContext(document));

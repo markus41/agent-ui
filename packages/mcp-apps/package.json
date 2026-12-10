@@ -1,5 +1,5 @@
 {
-  "name": "@markus41/agent-ui-mcp-apps",
+  "name": "@ahling_dev/agent-ui-mcp-apps",
   "version": "0.13.2",
   "description": "Framework-agnostic MCP Apps protocol, bridge, and server metadata helpers for Agent UI Kit surfaces.",
   "license": "Apache-2.0",

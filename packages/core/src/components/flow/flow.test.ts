@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import './flow.js';
 import { FlowEntry, type Flow, type FlowStep } from './flow.js';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import { setLocaleContext } from '../../localization.js';
 
 const STEPS: FlowStep[] = [

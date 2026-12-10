@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import type { CatalogEntry } from '@markus41/agent-ui-core';
+import type { CatalogEntry } from '@ahling_dev/agent-ui-core';
 import { snapshotCatalog } from './catalog-snapshot.js';
 
 function entry(

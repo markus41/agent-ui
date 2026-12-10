@@ -1,11 +1,11 @@
 import { Effect } from 'effect';
-import { CATALOG_ID } from '@markus41/agent-ui-core';
-import { mountControlled } from '@markus41/agent-ui-core/controlled';
-import '@markus41/agent-ui-core/browser/agent-ui-elements';
-import { mountEffectSurface } from '@markus41/agent-ui-a2ui/effect-surface';
-import { consumeEffectStream } from '@markus41/agent-ui-ag-ui/effect-stream';
-import { createAgentRunStore } from '@markus41/agent-ui-ag-ui';
-import { connectMcpApp } from '@markus41/agent-ui-mcp-apps/effect-host';
+import { CATALOG_ID } from '@ahling_dev/agent-ui-core';
+import { mountControlled } from '@ahling_dev/agent-ui-core/controlled';
+import '@ahling_dev/agent-ui-core/browser/agent-ui-elements';
+import { mountEffectSurface } from '@ahling_dev/agent-ui-a2ui/effect-surface';
+import { consumeEffectStream } from '@ahling_dev/agent-ui-ag-ui/effect-stream';
+import { createAgentRunStore } from '@ahling_dev/agent-ui-ag-ui';
+import { connectMcpApp } from '@ahling_dev/agent-ui-mcp-apps/effect-host';
 
 function check(value, message) {
   if (!value) throw new Error(message);

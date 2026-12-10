@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import {
   findFormAssociationDefects,
   FORM_CALLBACKS,

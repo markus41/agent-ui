@@ -1,13 +1,13 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { stateStyles } from '../../state-styles.js';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import type { SurfaceState } from '../../states.js';
-import '@markus41/agent-ui-core/components/button';
-import '@markus41/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/button';
+import '@ahling_dev/agent-ui-core/components/select';
 import { BUSINESS_TASK_STATUSES, SAMPLE_TASK_BOARD, SAMPLE_TASK_OWNERS, businessTaskSchema, taskBoardSchema, taskOwnerSchema, validTaskBoard, validTaskOwners, type BusinessTask, type BusinessTaskStatus, type TaskBoard, type TaskOwner } from './task-model.js';
 import styles from './task-editor.css?inline';
 export { BUSINESS_TASK_STATUSES, businessTaskSchema, taskBoardSchema, taskOwnerSchema } from './task-model.js';

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { z } from 'zod';
-import { getCatalog, CATALOG_ID, type CatalogEntry } from '@markus41/agent-ui-core';
-import { isA2UIEligible } from '@markus41/agent-ui-a2ui';
+import { getCatalog, CATALOG_ID, type CatalogEntry } from '@ahling_dev/agent-ui-core';
+import { isA2UIEligible } from '@ahling_dev/agent-ui-a2ui';
 import {
   findMissingDescriptions,
   findUndescribedProps,

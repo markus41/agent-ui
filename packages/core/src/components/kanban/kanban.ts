@@ -1,10 +1,10 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
-import '@markus41/agent-ui-core/components/work-item-card';
-import { SurfaceElement, type SurfaceStateCopy } from '@markus41/agent-ui-core/surface-element';
+import '@ahling_dev/agent-ui-core/components/work-item-card';
+import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import { formatMessage, getLocaleContext, type LocaleContext } from '../../localization.js';

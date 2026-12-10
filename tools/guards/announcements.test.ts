@@ -26,7 +26,7 @@
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { html } from 'lit';
-import { getCatalog, REQUIRED_STATES, type SurfaceState } from '@markus41/agent-ui-core';
+import { getCatalog, REQUIRED_STATES, type SurfaceState } from '@ahling_dev/agent-ui-core';
 import { SurfaceElement, type SurfaceStateCopy } from '../../packages/core/src/surface-element.js';
 import { loadRealCatalog } from './load-real-components.js';
 import { mountEntry } from './a11y-harness.js';

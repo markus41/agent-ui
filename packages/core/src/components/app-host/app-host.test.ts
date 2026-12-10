@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import './app-host.js';
 import { AppHostEntry, type AppHost } from './app-host.js';
-import { REQUIRED_STATES, assertStateCopy } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, assertStateCopy } from '@ahling_dev/agent-ui-core';
 
 /**
  * Protocol-neutral by construction.

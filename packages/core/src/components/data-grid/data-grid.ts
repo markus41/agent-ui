@@ -1,8 +1,8 @@
 import { LitElement, html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
-import '@markus41/agent-ui-core/components/button';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
+import '@ahling_dev/agent-ui-core/components/button';
 import { z } from 'zod';
 import {
   formatDate,
@@ -18,12 +18,12 @@ import {
   expandRequestedEvent,
   renderExpandControl,
   type DisplayMode,
-} from '@markus41/agent-ui-core/expandable';
+} from '@ahling_dev/agent-ui-core/expandable';
 import { expandControlStyles } from '../../expandable-styles.js';
 import { KeyboardScrollRegionController, scrollRegionStyles } from '../../controllers/scroll-region-controller.js';
 import styles from './data-grid.css?inline';
 import { stateStyles } from '../../state-styles.js';
-import { renderArrivingLayout, renderStateBody } from '@markus41/agent-ui-core/surface-element';
+import { renderArrivingLayout, renderStateBody } from '@ahling_dev/agent-ui-core/surface-element';
 
 /**
  * The silhouette drawn while `loading`: the header rule, then three rows of

@@ -105,7 +105,7 @@ export interface TokenRecord {
  */
 export function importSpecifier(component: CatalogComponentRecord): string {
   const directory = component.modulePath.split('/').at(-2);
-  return `@markus41/agent-ui-core/components/${directory ?? component.tagName.replace(/^aui-/, '')}`;
+  return `@ahling_dev/agent-ui-core/components/${directory ?? component.tagName.replace(/^aui-/, '')}`;
 }
 
 /** The first sentence of an entry's description — its one-line summary. */

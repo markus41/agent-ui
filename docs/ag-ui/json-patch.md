@@ -8,7 +8,7 @@ patch does not fit the document, and where the bounds come from. The code is
 ## The two entry points
 
 ```ts
-import { applyJsonPatch, safeApplyJsonPatch } from '@markus41/agent-ui-ag-ui';
+import { applyJsonPatch, safeApplyJsonPatch } from '@ahling_dev/agent-ui-ag-ui';
 
 const result = safeApplyJsonPatch(document, operations);
 if (!result.success) reportPatchFailure(result.error.operationIndex, result.error.path);

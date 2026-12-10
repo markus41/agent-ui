@@ -1,7 +1,7 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { defineComponent, registerComponent, warnDev } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent, warnDev } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import styles from './collision-resolver.css?inline';
 import { SurfaceElement, type SurfaceStateCopy, renderArrivingLayout } from '../../surface-element.js';

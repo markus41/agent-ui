@@ -34,7 +34,7 @@ export function renderHtmlSnippet(example: Example, props: Readonly<Record<strin
   const tag = example.tagName;
   const attributeBlock = attributes.length ? `\n  ${attributes.join('\n  ')}\n` : '';
   const children = example.acceptsChildren ? '\n  <span>Your content</span>\n' : '';
-  const componentImport = example.componentImport ?? `@markus41/agent-ui-core/components/${tag.replace(/^aui-/, '')}`;
+  const componentImport = example.componentImport ?? `@ahling_dev/agent-ui-core/components/${tag.replace(/^aui-/, '')}`;
   const script = [`import '${componentImport}';`];
   if (assignments.length) script.push('', `const el = document.querySelector('${tag}');`, ...assignments);
   return `<${tag}${attributeBlock}>${children}</${tag}>\n\n<script type="module">\n${script.join('\n')}\n</script>`;

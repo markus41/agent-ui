@@ -16,7 +16,7 @@ import { readString, type JsonObject, type ToolDefinition, type ToolOutcome } fr
 const USAGE_MODES = ['html', 'lit', 'a2ui', 'effect'] as const;
 type UsageMode = (typeof USAGE_MODES)[number];
 
-const TOKENS_IMPORT_SPECIFIER = '@markus41/agent-ui-tokens/root.css';
+const TOKENS_IMPORT_SPECIFIER = '@ahling_dev/agent-ui-tokens/root.css';
 
 const ENTRY_AND_MODE: JsonObject = {
   name: { type: 'string', description: 'The entry name, e.g. "ToolCallCard".' },
@@ -47,7 +47,7 @@ export const SCAFFOLDING_TOOLS: readonly ToolDefinition[] = [
     name: 'add_component',
     title: 'Add a component to a consuming project',
     description:
-      'Plan (default) or apply (apply: true) adding one entry to a project: the import line for entryFile, the @markus41/agent-ui-tokens/root.css stylesheet import if entryFile does not already have one, and the usage snippet. apply performs the writes idempotently, only inside projectDir, and never touches node_modules.',
+      'Plan (default) or apply (apply: true) adding one entry to a project: the import line for entryFile, the @ahling_dev/agent-ui-tokens/root.css stylesheet import if entryFile does not already have one, and the usage snippet. apply performs the writes idempotently, only inside projectDir, and never touches node_modules.',
     inputSchema: {
       type: 'object',
       properties: {

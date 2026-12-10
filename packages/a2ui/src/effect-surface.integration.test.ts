@@ -1,4 +1,4 @@
-import { CATALOG_ID, getCatalog } from '@markus41/agent-ui-core';
+import { CATALOG_ID, getCatalog } from '@ahling_dev/agent-ui-core';
 import { Effect } from 'effect';
 import { html } from 'lit';
 import { z } from 'zod';

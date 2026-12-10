@@ -38,7 +38,7 @@
  * going unmeasured.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { SURFACE_STATES } from '@markus41/agent-ui-core';
+import { SURFACE_STATES } from '@ahling_dev/agent-ui-core';
 import {
   GEOMETRY_DRIFT_BASELINE,
   type GeometryDriftBaselineEntry,

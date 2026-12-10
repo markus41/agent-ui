@@ -5,7 +5,7 @@ import {
   devWarningsEnabled,
   registerComponent,
   warnDev,
-} from '@markus41/agent-ui-core';
+} from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './clipboard.js';
 import { ClipboardEntry, type Clipboard } from './clipboard.js';
 import { setLocaleContext } from '../../localization.js';
 
 async function mount(props: Partial<Clipboard> = {}): Promise<Clipboard> {
   const el = document.createElement('aui-clipboard') as Clipboard;
-  Object.assign(el, { label: 'Install command', value: 'pnpm add @markus41/agent-ui-core', ...props });
+  Object.assign(el, { label: 'Install command', value: 'pnpm add @ahling_dev/agent-ui-core', ...props });
   document.body.append(el);
   await el.updateComplete;
   return el;
@@ -20,7 +20,7 @@ describe('Clipboard element', () => {
   it('renders a labelled plain-text value', async () => {
     const el = await mount();
     expect(el.shadowRoot?.querySelector('.label')?.textContent).toBe('Install command');
-    expect(el.shadowRoot?.querySelector('code')?.textContent).toBe('pnpm add @markus41/agent-ui-core');
+    expect(el.shadowRoot?.querySelector('code')?.textContent).toBe('pnpm add @ahling_dev/agent-ui-core');
     expect(el.shadowRoot?.querySelector('button')?.getAttribute('aria-label')).toBe('Copy Install command');
   });
 
@@ -65,7 +65,7 @@ describe('Clipboard element', () => {
 
   it('does not carry a copied confirmation into a replacement value', async () => {
     const el = await mount({ copied: true });
-    el.value = 'pnpm add @markus41/agent-ui-a2ui';
+    el.value = 'pnpm add @ahling_dev/agent-ui-a2ui';
     await el.updateComplete;
 
     expect(el.copied).toBe(false);
@@ -75,7 +75,7 @@ describe('Clipboard element', () => {
 
   it('preserves an explicit confirmation supplied with a replacement value', async () => {
     const el = await mount();
-    el.value = 'pnpm add @markus41/agent-ui-a2ui';
+    el.value = 'pnpm add @ahling_dev/agent-ui-a2ui';
     el.copied = true;
     await el.updateComplete;
 
@@ -166,7 +166,7 @@ describe('Clipboard catalog entry', () => {
   it('has a useful code-like preview without embedding a secret', () => {
     expect(ClipboardEntry.preview?.props).toMatchObject({
       label: 'Install command',
-      value: 'pnpm add @markus41/agent-ui-core',
+      value: 'pnpm add @ahling_dev/agent-ui-core',
       copied: false,
       disabled: false,
     });

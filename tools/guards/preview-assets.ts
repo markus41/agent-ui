@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CatalogEntry } from '@markus41/agent-ui-core';
+import type { CatalogEntry } from '@ahling_dev/agent-ui-core';
 
 /**
  * A same-origin relative asset reference the way `avatar.ts`'s preview

@@ -5,7 +5,7 @@
  * project graph cyclic. Vitest resolves it at runtime; `tsc -b` never sees it.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { getCatalog, resetCatalog } from '@markus41/agent-ui-core';
+import { getCatalog, resetCatalog } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from '../../../tools/guards/load-real-components.js';
 import { toA2UICatalog } from './catalog.js';
 import { validateA2UICatalog } from './wire.js';

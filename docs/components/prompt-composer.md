@@ -21,8 +21,8 @@ native composer until it upgrades and verifies the change in that host.
 ```
 
 ```ts
-import '@markus41/agent-ui-core/components/prompt-composer';
-import type { PromptComposer } from '@markus41/agent-ui-core/components/prompt-composer';
+import '@ahling_dev/agent-ui-core/components/prompt-composer';
+import type { PromptComposer } from '@ahling_dev/agent-ui-core/components/prompt-composer';
 
 const composer = document.querySelector<PromptComposer>('#composer')!;
 composer.label = 'Message';

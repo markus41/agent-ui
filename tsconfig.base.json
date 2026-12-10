@@ -11,16 +11,16 @@
     "verbatimModuleSyntax": true,
     "baseUrl": ".",
     "paths": {
-      "@markus41/agent-ui-tokens": ["./packages/tokens/src/index.ts"],
-      "@markus41/agent-ui-mcp-apps": ["./packages/mcp-apps/src/index.ts"],
-      "@markus41/agent-ui-core": ["./packages/core/src/index.ts"],
-      "@markus41/agent-ui-core/components/chart": ["./packages/core/src/components/chart/chart.ts"],
-      "@markus41/agent-ui-core/components/data-grid": ["./packages/core/src/components/data-grid/data-grid.ts"],
-      "@markus41/agent-ui-core/components/stat-tile": ["./packages/core/src/components/stat-tile/stat-tile.ts"],
-      "@markus41/agent-ui-core/components/surface-shell": ["./packages/core/src/components/surface-shell/surface-shell.ts"],
-      "@markus41/agent-ui-core/components/tool-call-card": ["./packages/core/src/components/tool-call-card/tool-call-card.ts"],
-      "@markus41/agent-ui-ag-ui": ["./packages/ag-ui/src/index.ts"],
-      "@markus41/agent-ui-a2ui": ["./packages/a2ui/src/index.ts"]
+      "@ahling_dev/agent-ui-tokens": ["./packages/tokens/src/index.ts"],
+      "@ahling_dev/agent-ui-mcp-apps": ["./packages/mcp-apps/src/index.ts"],
+      "@ahling_dev/agent-ui-core": ["./packages/core/src/index.ts"],
+      "@ahling_dev/agent-ui-core/components/chart": ["./packages/core/src/components/chart/chart.ts"],
+      "@ahling_dev/agent-ui-core/components/data-grid": ["./packages/core/src/components/data-grid/data-grid.ts"],
+      "@ahling_dev/agent-ui-core/components/stat-tile": ["./packages/core/src/components/stat-tile/stat-tile.ts"],
+      "@ahling_dev/agent-ui-core/components/surface-shell": ["./packages/core/src/components/surface-shell/surface-shell.ts"],
+      "@ahling_dev/agent-ui-core/components/tool-call-card": ["./packages/core/src/components/tool-call-card/tool-call-card.ts"],
+      "@ahling_dev/agent-ui-ag-ui": ["./packages/ag-ui/src/index.ts"],
+      "@ahling_dev/agent-ui-a2ui": ["./packages/a2ui/src/index.ts"]
     }
   }
 }

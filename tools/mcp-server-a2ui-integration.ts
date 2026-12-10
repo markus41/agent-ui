@@ -4,21 +4,21 @@
  *
  * `packages/core` never depends on `packages/a2ui` — that dependency runs the
  * other way (`packages/a2ui` depends on `packages/core`) — so inside THIS
- * monorepo, `@markus41/agent-ui-a2ui` is never resolvable from
+ * monorepo, `@ahling_dev/agent-ui-a2ui` is never resolvable from
  * `packages/core`'s own module graph, on purpose: Node resolves a dynamic
  * `import()` relative to the REAL path of the file that calls it
  * (`packages/core/dist/mcp-server/validation.js`), not relative to whatever
  * script happens to be calling in from outside, so running this from `tools/`
- * — which DOES have `@markus41/agent-ui-a2ui` as a workspace dependency —
+ * — which DOES have `@ahling_dev/agent-ui-a2ui` as a workspace dependency —
  * would not by itself change what `validation.js` can see.
  *
- * A real consumer that installs both `@markus41/agent-ui-core` and
- * `@markus41/agent-ui-a2ui` gets them side by side under ONE `node_modules/`,
+ * A real consumer that installs both `@ahling_dev/agent-ui-core` and
+ * `@ahling_dev/agent-ui-a2ui` gets them side by side under ONE `node_modules/`,
  * which is exactly what makes the dynamic import resolve there. This script
  * reproduces that physical layout — copying (never symlinking: a symlink
  * keeps resolving from the monorepo's real path, which is the failure this
  * test exists to route around) both packages' built `dist/` plus their
- * `package.json` into a scratch `node_modules/@markus41/` — then drives the
+ * `package.json` into a scratch `node_modules/@ahling_dev/` — then drives the
  * copy exactly as a consumer's own code would.
  *
  * `pnpm verify:packages` (scripts/verify-packages.mts) exercises this same
@@ -48,7 +48,7 @@ function assert(condition: boolean, message: string): void {
 async function main(): Promise<void> {
   const scratch = await mkdtemp(join(tmpdir(), 'mcp-server-a2ui-'));
   try {
-    const scopeDir = join(scratch, 'node_modules', '@markus41');
+    const scopeDir = join(scratch, 'node_modules', '@ahling_dev');
     await mkdir(scopeDir, { recursive: true });
     for (const [pkgDir, moduleName] of [
       ['packages/core', 'agent-ui-core'],
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
       await cp(join(REPO_ROOT, pkgDir, 'dist'), join(dest, 'dist'), { recursive: true });
       await cp(join(REPO_ROOT, pkgDir, 'package.json'), join(dest, 'package.json'));
     }
-    // `zod` and `lit`, `@markus41/agent-ui-a2ui`'s and core's own runtime
+    // `zod` and `lit`, `@ahling_dev/agent-ui-a2ui`'s and core's own runtime
     // dependencies: not a boundary concern like the two scoped packages
     // above, so a plain symlink to the real installed copy is fine here —
     // the failure this script exists to route around is specifically Node
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
     );
 
     console.log(
-      'mcp-server-a2ui-integration: PASSED — validate_a2ui_payload resolved the real @markus41/agent-ui-a2ui ' +
+      'mcp-server-a2ui-integration: PASSED — validate_a2ui_payload resolved the real @ahling_dev/agent-ui-a2ui ' +
         'from a consumer-shaped node_modules and validated both a real accept and a real reject.',
     );
   } finally {

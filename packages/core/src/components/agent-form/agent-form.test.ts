@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import { clearLocaleContext, setLocaleContext } from '../../localization.js';
 import './agent-form.js';
 import { AgentFormEntry, type AgentForm } from './agent-form.js';

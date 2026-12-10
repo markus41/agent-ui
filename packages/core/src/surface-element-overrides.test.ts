@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import type { SurfaceElement } from './surface-element.js';
 import './components/activity-line/activity-line.js';
 import './components/agent-form/agent-form.js';

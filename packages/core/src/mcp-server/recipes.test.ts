@@ -111,7 +111,7 @@ describe('recipe tools — against the real dist/recipes.json', () => {
     expect(a2ui['updateComponents']).toMatchObject({ updateComponents: { surfaceId: 'chat-21' } });
     expect(JSON.stringify(a2ui['updateComponents'])).not.toContain('Chart');
     expect(a2ui['packageVersion']).toBe(realSource().catalog.packageVersion);
-    expect(a2ui['imports']).toContain('@markus41/agent-ui-core/components/stat-tile');
+    expect(a2ui['imports']).toContain('@ahling_dev/agent-ui-core/components/stat-tile');
     const effect = structured(call('render_recipe', { ...args, mode: 'effect' }));
     expect(effect['effect']).toContain('aui-stat-tile');
     expect(effect['effect']).not.toContain('aui-chart');
@@ -151,14 +151,14 @@ describe('recipe tools — against the real dist/recipes.json', () => {
     expect(validationCalls.filter((entry) => entry.name === 'validate_props')).toHaveLength(3);
     expect(validationCalls.filter((entry) => entry.name === 'validate_a2ui_payload')).toHaveLength(2);
     expect(prepared['dependencies']).toEqual(expect.arrayContaining([
-      { name: '@markus41/agent-ui-a2ui', version: realSource().catalog.packageVersion },
+      { name: '@ahling_dev/agent-ui-a2ui', version: realSource().catalog.packageVersion },
     ]));
     const effect = structured(call('prepare_surface', { intent: 'dashboard', mode: 'effect', variant: 'chat-summary' }));
     expect(effect).toMatchObject({
       selection: { status: 'candidate' },
       usage: {
-        imports: ['@markus41/agent-ui-core/controlled'],
-        stylesheets: ['@markus41/agent-ui-tokens/root.css'],
+        imports: ['@ahling_dev/agent-ui-core/controlled'],
+        stylesheets: ['@ahling_dev/agent-ui-tokens/root.css'],
       },
     });
     expect((effect['validation'] as { calls: { name: string }[] }).calls.map((entry) => entry.name))

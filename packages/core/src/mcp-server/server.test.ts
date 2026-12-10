@@ -153,7 +153,7 @@ describe('catalog MCP server — tools', () => {
   it('get_component_schema returns the full contract for a known entry', () => {
     const payload = structured(call('get_component_schema', { tag: 'aui-tool-call-card' }));
     expect(payload['name']).toBe('ToolCallCard');
-    expect(payload['import']).toBe('@markus41/agent-ui-core/components/tool-call-card');
+    expect(payload['import']).toBe('@ahling_dev/agent-ui-core/components/tool-call-card');
 
     const props = payload['props'] as { type: string; properties: Record<string, unknown>; required: string[] };
     expect(props.type).toBe('object');

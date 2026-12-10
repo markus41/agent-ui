@@ -1,13 +1,13 @@
 # Bridge reference
 
-`McpAppBridge`, from `@markus41/agent-ui-mcp-apps`, is the object a view
+`McpAppBridge`, from `@ahling_dev/agent-ui-mcp-apps`, is the object a view
 uses to speak MCP Apps JSON-RPC over `postMessage`. One instance per
 document; it owns the handshake, the request table, capability gating and
 the app-tool server. The core package's `HostBridge` wraps it for the built
 widget and adds nothing to the wire.
 
 ```ts
-import { McpAppBridge } from '@markus41/agent-ui-mcp-apps';
+import { McpAppBridge } from '@ahling_dev/agent-ui-mcp-apps';
 
 const bridge = new McpAppBridge({
   target: window.parent,

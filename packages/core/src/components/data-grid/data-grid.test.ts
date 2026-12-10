@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import './data-grid.js';
 import { DataGridEntry, MAX_RENDERED_ROWS, type DataGrid, type GridColumn, type GridRow } from './data-grid.js';
-import { REQUIRED_STATES, assertStateCopy } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, assertStateCopy } from '@ahling_dev/agent-ui-core';
 import { clearLocaleContext, setLocaleContext } from '../../localization.js';
 
 afterEach(() => clearLocaleContext(document));

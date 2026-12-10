@@ -24,7 +24,7 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@markus41\/agent-ui-core\/components\/([^/]+)$/,
+        find: /^@ahling_dev\/agent-ui-core\/components\/([^/]+)$/,
         replacement: fileURLToPath(
           new URL('./packages/core/src/components/$1/$1.ts', import.meta.url),
         ),

@@ -1,5 +1,5 @@
 {
-  "name": "@markus41/agent-ui-tokens",
+  "name": "@ahling_dev/agent-ui-tokens",
   "version": "0.13.2",
   "description": "Theme, personalization, and host-adapter tokens for Agent UI Kit surfaces.",
   "license": "Apache-2.0",

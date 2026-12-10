@@ -5,7 +5,7 @@
  * contract) — never a hand-maintained parallel description of it.
  */
 
-const TOKEN_IMPORT = "@markus41/agent-ui-tokens/root.css";
+const TOKEN_IMPORT = "@ahling_dev/agent-ui-tokens/root.css";
 
 function sortedComponents(catalog) {
   return [...catalog.components].sort((left, right) => left.tagName.localeCompare(right.tagName));
@@ -13,7 +13,7 @@ function sortedComponents(catalog) {
 
 function componentImportPath(component) {
   const directory = component.tagName.slice('aui-'.length);
-  return `@markus41/agent-ui-core/components/${directory}`;
+  return `@ahling_dev/agent-ui-core/components/${directory}`;
 }
 
 function componentDocsHref(component) {
@@ -158,7 +158,7 @@ export function agentSkillMarkdown(catalog, recipes = []) {
           '## Recipes',
           '',
           'Authored compositions of the entries above — how they go together, not just which one to',
-          `pick. ${recipeList.length} shipped, in \`@markus41/agent-ui-core/recipes\` and`,
+          `pick. ${recipeList.length} shipped, in \`@ahling_dev/agent-ui-core/recipes\` and`,
           '`../../recipes.json` (two directories up from this file, at the package `dist` root):',
           '',
           'Start with `prepare_surface` (intent, mode, optional preferences) for a versioned handoff',
@@ -199,19 +199,19 @@ export function agentsFragmentMarkdown(catalog) {
   const lines = [
     '## Agent UI (Agent UI Kit)',
     '',
-    `Component catalog: \`@markus41/agent-ui-core/catalog.json\` — ${count} components, one entry per`,
+    `Component catalog: \`@ahling_dev/agent-ui-core/catalog.json\` — ${count} components, one entry per`,
     '`<aui-*>` custom element. Generated; never edit it by hand.',
     '',
     'Import pattern: one component per subpath, e.g.',
-    "`import '@markus41/agent-ui-core/components/stat-tile'`. Import",
+    "`import '@ahling_dev/agent-ui-core/components/stat-tile'`. Import",
     `\`${TOKEN_IMPORT}\` first, before any component.`,
     '',
     'Rule: components consume only `--aui-*` custom properties, always with a literal fallback —',
     'never a raw color, duration, or easing anywhere a Agent UI Kit component is styled.',
     '',
     'For which component to pick, read the `agent-ui` skill at',
-    '`node_modules/@markus41/agent-ui-core/dist/skills/agent-ui/SKILL.md` and the index at',
-    '`node_modules/@markus41/agent-ui-core/dist/llms.txt`.',
+    '`node_modules/@ahling_dev/agent-ui-core/dist/skills/agent-ui/SKILL.md` and the index at',
+    '`node_modules/@ahling_dev/agent-ui-core/dist/llms.txt`.',
     '',
   ];
   return `${lines.join('\n')}\n`;

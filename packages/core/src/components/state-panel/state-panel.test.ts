@@ -6,7 +6,7 @@ import {
   type StateField,
   type StatePanel,
 } from './state-panel.js';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import { clearLocaleContext } from '../../localization.js';
 import styles from './state-panel.css?inline';
 

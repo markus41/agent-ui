@@ -1,4 +1,4 @@
-import { CATALOG_ID } from '@markus41/agent-ui-core';
+import { CATALOG_ID } from '@ahling_dev/agent-ui-core';
 import { Deferred, Effect, Fiber } from 'effect';
 import { expect, it, vi } from 'vitest';
 import { mountEffectSurface, type A2UIAgentFunctionCall } from './effect-surface.js';

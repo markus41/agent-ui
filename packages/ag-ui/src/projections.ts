@@ -12,7 +12,7 @@ import type { AgentRunStore, AgentRunUnsubscribe } from './store.js';
  *
  * They are the only place where "what the agent did" becomes "what a person
  * sees", and they are deliberately one-directional and pure: snapshot in,
- * plain data out. Nothing here imports `@markus41/agent-ui-core` — the props
+ * plain data out. Nothing here imports `@ahling_dev/agent-ui-core` — the props
  * types below are framework-owned and structurally match the catalog's Zod
  * schemas, so the package keeps its two runtime dependencies and a host can
  * project a run without ever loading a component. `projections-catalog.test.ts` parses

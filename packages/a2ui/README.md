@@ -1,4 +1,4 @@
-# `@markus41/agent-ui-a2ui`
+# `@ahling_dev/agent-ui-a2ui`
 
 Coordinated A2UI catalog, versioned wire parsing, data binding, action
 mediation, and retained surface runtime for Agent UI Kit.
@@ -8,18 +8,18 @@ mediation, and retained surface runtime for Agent UI Kit.
 Install the five coordinated packages at the same version:
 
 ```sh
-npm install @markus41/agent-ui-tokens@0.13.2 @markus41/agent-ui-core@0.13.2 @markus41/agent-ui-mcp-apps@0.13.2 @markus41/agent-ui-ag-ui@0.13.2 @markus41/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
 ```
 
 ## Quick start
 
 ```ts
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import {
   createA2UIRuntime,
   filterA2UIEligible,
   toA2UICatalog,
-} from '@markus41/agent-ui-a2ui';
+} from '@ahling_dev/agent-ui-a2ui';
 
 const runtime = createA2UIRuntime({
   catalog: toA2UICatalog(filterA2UIEligible(getCatalog())),

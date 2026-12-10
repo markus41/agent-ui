@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './send-card.js';
 import { SendCardEntry, type SendCard } from './send-card.js';
 import type { SendCardRecipient } from './send-model.js';

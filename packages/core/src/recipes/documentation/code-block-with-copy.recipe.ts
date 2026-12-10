@@ -28,7 +28,7 @@ export const recipe = defineRecipe({
       },
       "command": {
         "label": "Copy install command",
-        "value": "pnpm add @markus41/agent-ui-core",
+        "value": "pnpm add @ahling_dev/agent-ui-core",
         "state": "ready"
       },
       },
@@ -40,7 +40,7 @@ export const recipe = defineRecipe({
 </aui-card>`,
       data: {
         root: { state: 'ready', heading: 'Connect the UI library to your agent' },
-        command: { label: 'Copy MCP server command', value: 'npx -p @markus41/agent-ui-core agent-ui-kit-mcp', state: 'ready' },
+        command: { label: 'Copy MCP server command', value: 'npx -p @ahling_dev/agent-ui-core agent-ui-kit-mcp', state: 'ready' },
       },
     },
   ],

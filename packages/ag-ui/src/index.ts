@@ -1,4 +1,4 @@
-export const PACKAGE_NAME = '@markus41/agent-ui-ag-ui';
+export const PACKAGE_NAME = '@ahling_dev/agent-ui-ag-ui';
 export * from './protocol.js';
 export * from './json-patch.js';
 export * from './thinking-shim.js';

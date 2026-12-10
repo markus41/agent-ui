@@ -1,9 +1,9 @@
-import { contrastRatio, meetsAA, toTokenOverrides, type UserPreferences } from '@markus41/agent-ui-tokens';
+import { contrastRatio, meetsAA, toTokenOverrides, type UserPreferences } from '@ahling_dev/agent-ui-tokens';
 import { readString, type JsonObject, type ToolDefinition, type ToolOutcome } from './types.js';
 import type { CatalogSource } from './source.js';
 
 /**
- * `theme_overrides` (`toTokenOverrides` from `@markus41/agent-ui-tokens`,
+ * `theme_overrides` (`toTokenOverrides` from `@ahling_dev/agent-ui-tokens`,
  * already a static dependency of this package) and `contrast_check` (the same
  * package's WCAG helpers). `get_tokens` stays in `tools.ts` — it reads the
  * static token contract, not a live derivation, so it never moved here.

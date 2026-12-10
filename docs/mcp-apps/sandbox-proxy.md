@@ -3,7 +3,7 @@
 A web host must not load a `ui://` document directly. The spec puts an
 intermediate iframe, the sandbox proxy, on another origin between the host
 page and the view, so the view can never be same-origin with the host. The
-`./sandbox` entry of `@markus41/agent-ui-mcp-apps` covers the handshake and
+`./sandbox` entry of `@ahling_dev/agent-ui-mcp-apps` covers the handshake and
 the relay; the host still owns the iframes.
 
 ## The handshake
@@ -22,7 +22,7 @@ to the view.
 ## Host side
 
 ```ts
-import { createSandboxResourceReadyNotification, parseSandboxProxyReady } from '@markus41/agent-ui-mcp-apps/sandbox';
+import { createSandboxResourceReadyNotification, parseSandboxProxyReady } from '@ahling_dev/agent-ui-mcp-apps/sandbox';
 
 window.addEventListener('message', (event) => {
   if (event.source !== proxy.contentWindow) return;
@@ -44,7 +44,7 @@ at most 512 characters).
 ## Proxy side
 
 ```ts
-import { parseSandboxResourceReady, SandboxRelay } from '@markus41/agent-ui-mcp-apps/sandbox';
+import { parseSandboxResourceReady, SandboxRelay } from '@ahling_dev/agent-ui-mcp-apps/sandbox';
 
 const resource = parseSandboxResourceReady(event.data);
 if (resource) {

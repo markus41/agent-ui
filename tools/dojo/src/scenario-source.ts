@@ -18,7 +18,7 @@
  * which Node 24 type-strips) so the build and the browser bundle read the SAME
  * constants rather than two copies that drift. That only works while every
  * statement here is erasable TypeScript with no runtime import, so keep it that
- * way: a single `import { x } from '@markus41/...'` here would drag Lit and the
+ * way: a single `import { x } from '@ahling_dev/...'` here would drag Lit and the
  * DOM into a build script.
  *
  * ### Absence is a state, not a failure

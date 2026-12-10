@@ -53,10 +53,10 @@ async function emitStarter() {
   const core = join(repoRoot, 'packages/core/dist');
   await buildExample(join(outDir, 'starter'), {
     alias: {
-      '@markus41/agent-ui-core/components/select': join(core, 'components/select/select.js'),
-      '@markus41/agent-ui-core/components/stat-tile': join(core, 'components/stat-tile/stat-tile.js'),
-      '@markus41/agent-ui-core': join(core, 'index.js'),
-      '@markus41/agent-ui-tokens/root.css': join(repoRoot, 'packages/tokens/dist/root.css'),
+      '@ahling_dev/agent-ui-core/components/select': join(core, 'components/select/select.js'),
+      '@ahling_dev/agent-ui-core/components/stat-tile': join(core, 'components/stat-tile/stat-tile.js'),
+      '@ahling_dev/agent-ui-core': join(core, 'index.js'),
+      '@ahling_dev/agent-ui-tokens/root.css': join(repoRoot, 'packages/tokens/dist/root.css'),
     },
     nodePaths: [join(repoRoot, 'packages/core/node_modules')],
     minify: true,

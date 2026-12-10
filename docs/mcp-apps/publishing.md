@@ -53,7 +53,7 @@ a legal `ui://` URI fails at build time rather than at a consumer's first
 ## Registering with a server
 
 ```ts
-import { createUiResource, withUiToolMetadata } from '@markus41/agent-ui-mcp-apps/server';
+import { createUiResource, withUiToolMetadata } from '@ahling_dev/agent-ui-mcp-apps/server';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile('artifacts/widgets/metric-tile.html', 'utf8');

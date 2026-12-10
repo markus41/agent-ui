@@ -77,7 +77,7 @@ const sourceComponentResolver: Plugin = {
   name: 'source-component-registry',
   setup(buildContext) {
     buildContext.onResolve(
-      { filter: /^@markus41\/agent-ui-core\/components\/[^/]+$/ },
+      { filter: /^@ahling_dev\/agent-ui-core\/components\/[^/]+$/ },
       (args) => {
         const component = args.path.slice(args.path.lastIndexOf('/') + 1);
         const sourcePath = join(COMPONENTS_DIR, component, `${component}.ts`);
@@ -154,14 +154,14 @@ function findComponentDirs(): string[] {
  */
 function buildRuntimeSource(componentDirs: string[]): string {
   const componentImports = componentDirs.map(
-    (dir) => `import '@markus41/agent-ui-core/components/${dir}';`,
+    (dir) => `import '@ahling_dev/agent-ui-core/components/${dir}';`,
   );
 
   return [
     "import { html, nothing, render } from 'lit';",
-    "import { getCatalog } from '@markus41/agent-ui-core';",
+    "import { getCatalog } from '@ahling_dev/agent-ui-core';",
     "import { previewPayload } from '../preview-payload.js';",
-    "import { toTokenOverrides } from '@markus41/agent-ui-tokens';",
+    "import { toTokenOverrides } from '@ahling_dev/agent-ui-tokens';",
     ...componentImports,
     '',
     'function readQuery() {',

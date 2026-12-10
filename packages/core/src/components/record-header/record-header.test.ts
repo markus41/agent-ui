@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './record-header.js';
 import { RecordHeaderEntry, type RecordHeader } from './record-header.js';
 import styles from './record-header.css?inline';

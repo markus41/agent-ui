@@ -22,11 +22,11 @@ file belongs. Anything generated is rebuilt from source and never committed.
 
 | Directory | Package | Ships |
 |---|---|---|
-| `packages/tokens` | `@markus41/agent-ui-tokens` | The `--aui-*` token cascade (`root.css`), the token contract and host adapters. |
-| `packages/core` | `@markus41/agent-ui-core` | The Lit component catalog. One component is one folder plus one manifest entry. |
-| `packages/ag-ui` | `@markus41/agent-ui-ag-ui` | The versioned AG-UI event boundary, reducer and host state store. |
-| `packages/a2ui` | `@markus41/agent-ui-a2ui` | The declarative A2UI catalog, payload, wire and secure surface runtime. |
-| `packages/mcp-apps` | `@markus41/agent-ui-mcp-apps` | MCP Apps negotiation, the postMessage bridge, and `ui://` resource helpers. |
+| `packages/tokens` | `@ahling_dev/agent-ui-tokens` | The `--aui-*` token cascade (`root.css`), the token contract and host adapters. |
+| `packages/core` | `@ahling_dev/agent-ui-core` | The Lit component catalog. One component is one folder plus one manifest entry. |
+| `packages/ag-ui` | `@ahling_dev/agent-ui-ag-ui` | The versioned AG-UI event boundary, reducer and host state store. |
+| `packages/a2ui` | `@ahling_dev/agent-ui-a2ui` | The declarative A2UI catalog, payload, wire and secure surface runtime. |
+| `packages/mcp-apps` | `@ahling_dev/agent-ui-mcp-apps` | MCP Apps negotiation, the postMessage bridge, and `ui://` resource helpers. |
 
 Each package publishes only `dist` plus its `package.json` and `README.md`.
 

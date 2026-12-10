@@ -8,7 +8,7 @@ is [`store.ts`](../../packages/ag-ui/src/store.ts).
 ## Creating a store
 
 ```ts
-import { createAgentRunStore } from '@markus41/agent-ui-ag-ui';
+import { createAgentRunStore } from '@ahling_dev/agent-ui-ag-ui';
 
 const store = createAgentRunStore({
   onListenerError: (error) => reportDiagnostic(error),
@@ -55,7 +55,7 @@ Rendering usually depends on part of a snapshot. `subscribeAgentRunSelector`
 notifies only when the selected value changes, using `Object.is` by default.
 
 ```ts
-import { subscribeAgentRunSelector } from '@markus41/agent-ui-ag-ui';
+import { subscribeAgentRunSelector } from '@ahling_dev/agent-ui-ag-ui';
 
 const stop = subscribeAgentRunSelector(
   store,
@@ -180,7 +180,7 @@ directly configured card and a declarative one, and asserts they agree.
 ## Reconnect an Effect run
 
 Open `openEffectRunSession(store, { threadId, runId })` from
-`@markus41/agent-ui-ag-ui/effect-stream` in a host-owned Effect scope. Give the
+`@ahling_dev/agent-ui-ag-ui/effect-stream` in a host-owned Effect scope. Give the
 session exclusive write access to the store while it owns the run. Each
 `session.connect({ response, threadId, runId, replay })` accepts an HTTP
 response that the host has opened and authenticated for that identity.

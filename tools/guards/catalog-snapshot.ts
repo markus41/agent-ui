@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CatalogEntry } from '@markus41/agent-ui-core';
+import type { CatalogEntry } from '@ahling_dev/agent-ui-core';
 import { REPO_ROOT } from './source-scan.js';
 
 /**

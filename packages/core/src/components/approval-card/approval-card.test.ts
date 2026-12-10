@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './approval-card.js';
 import { ApprovalCardEntry, type ApprovalCard } from './approval-card.js';
 import styles from './approval-card.css?inline';

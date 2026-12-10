@@ -6,7 +6,7 @@
 // (`vitest.config.ts`) — a relative import here would read an entirely
 // separate, permanently-empty registry instance instead of the one
 // `tools/guards/load-real-components.ts` actually populates.
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import { SURFACE_STATES, type SurfaceState } from '../states.js';
 import { flattenRecipeMarkup, parseRecipeMarkup, tagsOf, type RecipeNode } from './markup.js';
 import { generateRecipeEffect } from './effect.js';

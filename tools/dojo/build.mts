@@ -28,7 +28,7 @@
  * reintroduces a blank page with an empty console.
  *
  * `nodePaths` points at `tools/node_modules`, which pnpm has already linked all
- * five `@markus41` workspace packages plus `lit` and `zod` into — so the bundle
+ * five `@ahling_dev` workspace packages plus `lit` and `zod` into — so the bundle
  * uses the SAME lit instance the built components do. Two lit copies would mean
  * the A2UI tab's `render()` could not update templates the catalog built.
  */
@@ -214,7 +214,7 @@ async function main() {
      * discover — specifically `tsconfig.base.json`'s `paths`.
      *
      * Without it, a `.ts` file under `tools/dojo/` has `tools/tsconfig.json`
-     * applied, which extends the base and maps `@markus41/agent-ui-core` to
+     * applied, which extends the base and maps `@ahling_dev/agent-ui-core` to
      * `packages/core/src/index.ts`. The 81 component modules are pre-built
      * `.js`, so the same bare specifier resolves through `nodePaths` to
      * `packages/core/dist/index.js`. BOTH copies then land in one bundle, each

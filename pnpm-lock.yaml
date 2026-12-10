@@ -65,7 +65,7 @@ importers:
 
   packages/a2ui:
     dependencies:
-      '@markus41/agent-ui-core':
+      '@ahling_dev/agent-ui-core':
         specifier: 0.13.2
         version: link:../core
       effect:
@@ -92,10 +92,10 @@ importers:
 
   packages/core:
     dependencies:
-      '@markus41/agent-ui-mcp-apps':
+      '@ahling_dev/agent-ui-mcp-apps':
         specifier: 0.13.2
         version: link:../mcp-apps
-      '@markus41/agent-ui-tokens':
+      '@ahling_dev/agent-ui-tokens':
         specifier: 0.13.2
         version: link:../tokens
       effect:
@@ -118,19 +118,19 @@ importers:
 
   tools:
     dependencies:
-      '@markus41/agent-ui-a2ui':
+      '@ahling_dev/agent-ui-a2ui':
         specifier: workspace:*
         version: link:../packages/a2ui
-      '@markus41/agent-ui-ag-ui':
+      '@ahling_dev/agent-ui-ag-ui':
         specifier: workspace:*
         version: link:../packages/ag-ui
-      '@markus41/agent-ui-core':
+      '@ahling_dev/agent-ui-core':
         specifier: workspace:*
         version: link:../packages/core
-      '@markus41/agent-ui-mcp-apps':
+      '@ahling_dev/agent-ui-mcp-apps':
         specifier: workspace:*
         version: link:../packages/mcp-apps
-      '@markus41/agent-ui-tokens':
+      '@ahling_dev/agent-ui-tokens':
         specifier: workspace:*
         version: link:../packages/tokens
       lit:

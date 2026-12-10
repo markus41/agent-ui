@@ -21,7 +21,7 @@ The full field list is on [Host context](host-context.md).
 
 ## The adapter
 
-`@markus41/agent-ui-tokens/adapters/mcp-apps.css` is scoped to
+`@ahling_dev/agent-ui-tokens/adapters/mcp-apps.css` is scoped to
 `[data-host='mcp-apps']`, which the built document sets on the shell, and
 reads only the spec's standardized `McpUiStyleVariableKey` names. The
 complete name set is checked in at `fixtures/mcp-apps/style-variable-keys.json`

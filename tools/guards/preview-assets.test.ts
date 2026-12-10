@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './load-real-components.js';
 import { missingPreviewAssets } from './preview-assets.js';
 import { PREVIEW_ASSETS_DIR } from '../visual/page.js';

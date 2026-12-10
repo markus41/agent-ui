@@ -1,6 +1,6 @@
 # Support and compatibility
 
-The five packages share a version and are published to npm under `@markus41/agent-ui-*`. See [the license](LICENSE) and [security reporting](SECURITY.md).
+The five packages share a version and are published to npm under `@ahling_dev/agent-ui-*`. See [the license](LICENSE) and [security reporting](SECURITY.md).
 
 ## Telemetry and network
 

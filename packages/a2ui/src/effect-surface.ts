@@ -1,4 +1,4 @@
-import { CATALOG_ID } from '@markus41/agent-ui-core';
+import { CATALOG_ID } from '@ahling_dev/agent-ui-core';
 import { Data, Effect, type Scope } from 'effect';
 import { apply, createSurface, dispose, surfaceRevision, surfaceSnapshot, type SurfaceOptions } from './browser/runtime.js';
 import type { A2UIActionEnvelope } from './protocol.js';

@@ -21,7 +21,7 @@ Read the manifest and serve each file for `resources/read`:
 
 ```ts
 import { readFile } from 'node:fs/promises';
-import { createUiResource, withUiToolMetadata } from '@markus41/agent-ui-mcp-apps/server';
+import { createUiResource, withUiToolMetadata } from '@ahling_dev/agent-ui-mcp-apps/server';
 
 const manifest = JSON.parse(await readFile('artifacts/widgets/manifest.json', 'utf8'));
 const byUri = new Map(manifest.widgets.map((w) => [w.resource.uri, w]));

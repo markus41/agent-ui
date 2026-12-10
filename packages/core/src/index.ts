@@ -1,4 +1,4 @@
-export const PACKAGE_NAME = '@markus41/agent-ui-core';
+export const PACKAGE_NAME = '@ahling_dev/agent-ui-core';
 export * from './states.js';
 export * from './manifest.js';
 export * from './localization.js';
@@ -41,19 +41,19 @@ export * from './dev-warnings.js';
 
 // Deliberately does NOT re-export components/* here. This package has no
 // "sideEffects": false, so a barrel re-exported from this entry point would
-// make every consumer of @markus41/agent-ui-core -- even one that only wants
+// make every consumer of @ahling_dev/agent-ui-core -- even one that only wants
 // `defineComponent` or a type -- pull in every registered component's Lit
 // element as an unremovable side effect, defeating tree-shaking and
 // silently busting the 12KB-per-component bundle budget
 // (tools/guards/bundle-budget.test.ts already bundles each component's file
 // directly, bypassing this entry point, for exactly that reason). The
-// catalog-wide consumer this library anticipates (@markus41/agent-ui-a2ui,
+// catalog-wide consumer this library anticipates (@ahling_dev/agent-ui-a2ui,
 // spec §8) lives in its own package, not a subpath of this one. See
 // tools/guards/load-real-components.ts for how the guard suite sees every
 // registered component without this package ever loading them all itself.
 //
 // A consumer that wants ONE component imports it by its own subpath --
-// `@markus41/agent-ui-core/components/data-grid` -- which is a
+// `@ahling_dev/agent-ui-core/components/data-grid` -- which is a
 // separate entry point and so pulls in that component alone. That is the
 // supported way to take a single element: it is the barrel, not the
 // per-component import, that would cost every consumer everything.

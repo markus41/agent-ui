@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { contrastRatio, compositeOver, meetsNonTextAA } from '@markus41/agent-ui-tokens';
+import { contrastRatio, compositeOver, meetsNonTextAA } from '@ahling_dev/agent-ui-tokens';
 import { readText, unwrapCssLayers } from './source-scan.js';
 
 /**

@@ -133,11 +133,11 @@ export const COMPONENTS = [
   'wrap',
 ];
 export const PACKAGES = [
-  { directory: 'packages/tokens', name: '@markus41/agent-ui-tokens' },
-  { directory: 'packages/mcp-apps', name: '@markus41/agent-ui-mcp-apps' },
-  { directory: 'packages/core', name: '@markus41/agent-ui-core' },
-  { directory: 'packages/ag-ui', name: '@markus41/agent-ui-ag-ui' },
-  { directory: 'packages/a2ui', name: '@markus41/agent-ui-a2ui' },
+  { directory: 'packages/tokens', name: '@ahling_dev/agent-ui-tokens' },
+  { directory: 'packages/mcp-apps', name: '@ahling_dev/agent-ui-mcp-apps' },
+  { directory: 'packages/core', name: '@ahling_dev/agent-ui-core' },
+  { directory: 'packages/ag-ui', name: '@ahling_dev/agent-ui-ag-ui' },
+  { directory: 'packages/a2ui', name: '@ahling_dev/agent-ui-a2ui' },
 ];
 
 export function tarballName(packageName) {

@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect, beforeAll } from 'vitest';
-import { CATALOG_ID, resetCatalog } from '@markus41/agent-ui-core';
+import { CATALOG_ID, resetCatalog } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './load-real-components.js';
 import { REPO_ROOT } from './source-scan.js';
 import { getRecipes, RECIPE_MODULES } from '../../packages/core/src/recipes/index.js';

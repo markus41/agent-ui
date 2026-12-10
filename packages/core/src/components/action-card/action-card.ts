@@ -5,7 +5,7 @@ import {
   devWarningsEnabled,
   registerComponent,
   warnDev,
-} from '@markus41/agent-ui-core';
+} from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { formatMessage, getLocaleContext, subscribeLocaleContext } from '../../localization.js';
 import styles from './action-card.css?inline';

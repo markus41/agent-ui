@@ -4,7 +4,7 @@ import {
   type JsonValue,
   type LogLevel,
   type MessageEventLike,
-} from '@markus41/agent-ui-mcp-apps';
+} from '@ahling_dev/agent-ui-mcp-apps';
 import {
   hostContextPatchFromBridge,
   mergeHostContext,
@@ -20,7 +20,7 @@ import { widgetTools } from './embedded/widget-connection.js';
 
 /**
  * The embedded widget's transport, folded onto `McpAppBridge` from
- * @markus41/agent-ui-mcp-apps. Everything above it still holds only our own
+ * @ahling_dev/agent-ui-mcp-apps. Everything above it still holds only our own
  * types (see host-protocol.ts): this is the one file in the core package that
  * imports the protocol package, and its public surface exposes none of it.
  * Injecting target and source rather than reaching for window keeps this
@@ -66,7 +66,7 @@ import { widgetTools } from './embedded/widget-connection.js';
 // mirror is enforced by a host-bridge test that compares the wire message
 // against packages/core/package.json, so a release bump cannot drift it again
 // (the 0.2.1 bump did, silently).
-const APP_INFO = { name: '@markus41/agent-ui-core', version: '0.13.2' } as const;
+const APP_INFO = { name: '@ahling_dev/agent-ui-core', version: '0.13.2' } as const;
 
 /**
  * Every mode the shell can lay out: widget-entry.ts reflects `data-display-mode`

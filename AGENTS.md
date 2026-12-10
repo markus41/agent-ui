@@ -1,9 +1,9 @@
-# agent-ui-kit
+# agent-ui
 
 This repository owns the shared Lit catalog, `--aui-*` tokens, protocol
 boundaries, generators, guards, and package releases. Product composition,
 backend services, identity, consent records, and persistence belong to consumers,
-which install the matching private tarballs. See [boundaries](docs/contributing/boundaries.md).
+which install the matching published packages. See [boundaries](docs/contributing/boundaries.md).
 
 ## Contracts
 
@@ -19,7 +19,7 @@ which install the matching private tarballs. See [boundaries](docs/contributing/
 - Shipped consumer skills, `AGENTS.fragment.md`, and machine docs are generated
   package interfaces, not repository instructions. Preserve their generators and
   compatibility checks. Package READMEs, licenses, and protocol guides ship too.
-- Build `dist/` and `artifacts/` locally. All packages are private. Preserve LICENSE in every tarball.
+- Build `dist/` and `artifacts/` locally. Packages publish publicly to npm under `@ahling_dev`. Preserve LICENSE and NOTICE in every tarball.
 
 ## Development
 

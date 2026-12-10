@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './answer-card.js';
 import { AnswerCardEntry, type AnswerCard, type AnswerSource } from './answer-card.js';
 import { setLocaleContext } from '../../localization.js';

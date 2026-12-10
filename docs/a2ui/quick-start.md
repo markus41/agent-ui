@@ -13,9 +13,9 @@ Importing a component's subpath registers it; `getCatalog()` returns every
 registered entry, and `toA2UICatalog` keys them by catalog name.
 
 ```ts
-import { CATALOG_ID, getCatalog } from '@markus41/agent-ui-core';
-import '@markus41/agent-ui-core/components/button';
-import { createA2UIRuntime, toA2UICatalog } from '@markus41/agent-ui-a2ui';
+import { CATALOG_ID, getCatalog } from '@ahling_dev/agent-ui-core';
+import '@ahling_dev/agent-ui-core/components/button';
+import { createA2UIRuntime, toA2UICatalog } from '@ahling_dev/agent-ui-a2ui';
 
 const runtime = createA2UIRuntime({
   catalog: toA2UICatalog(getCatalog()),

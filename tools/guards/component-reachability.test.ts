@@ -36,7 +36,7 @@ function declaredComponents(): string[] {
  * keeps paying for.
  *
  *   Missing from (3): every guard passes, the component ships inside the
- *   tarball, and `@markus41/agent-ui-core/components/<name>` resolves to
+ *   tarball, and `@ahling_dev/agent-ui-core/components/<name>` resolves to
  *   nothing.
  *
  *   Missing from (2): worse. `tsc` still emits `<name>.d.ts`, so the import
@@ -233,7 +233,7 @@ describe('the reconciler itself', () => {
 /**
  * The composite rule.
  *
- * Each component is bundled on its own with `@markus41/agent-ui-core/*` marked
+ * Each component is bundled on its own with `@ahling_dev/agent-ui-core/*` marked
  * external. A RELATIVE import of a sibling component therefore gets INLINED
  * into the importer's bundle, so `@customElement('aui-x')` runs once in
  * `x.js` and again inside the importer -- and the second call throws
@@ -270,7 +270,7 @@ describe('a component composes a sibling by bare specifier, never a relative pat
       offenders,
       'a relative path inlines the sibling and double-defines its custom ' +
         'element; use the package bare specifier instead, e.g. ' +
-        "import '@markus41/agent-ui-core/components/avatar';",
+        "import '@ahling_dev/agent-ui-core/components/avatar';",
     ).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 import { css, html, nothing, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { getLocaleContext, formatMessage } from '../../localization.js';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';

@@ -29,7 +29,7 @@ locked axis cannot be set by either, because the value is dropped before any
 token is derived.
 
 ```ts
-import { resolvePreferences, toTokenOverrides } from '@markus41/agent-ui-tokens';
+import { resolvePreferences, toTokenOverrides } from '@ahling_dev/agent-ui-tokens';
 
 const prefs = resolvePreferences(
   { accent: '#3dd6d0', density: 'compact', textScale: 1.25, motion: 'reduced' },

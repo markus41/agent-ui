@@ -6,7 +6,7 @@
  * typechecked, which is why its assertions stay simple and value-based.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { CATALOG_ID, getCatalog, resetCatalog } from '@markus41/agent-ui-core';
+import { CATALOG_ID, getCatalog, resetCatalog } from '@ahling_dev/agent-ui-core';
 import { render as renderLit } from '../../core/node_modules/lit/index.js';
 import { loadRealCatalog } from '../../../tools/guards/load-real-components.js';
 import { filterA2UIEligible, toA2UICatalog, toA2UICatalogDefinition } from './catalog.js';

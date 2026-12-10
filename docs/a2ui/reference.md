@@ -1,14 +1,14 @@
 # Reference
 
 You know which page describes the behaviour and now want the exact signature.
-This is every public export of `@markus41/agent-ui-a2ui`, one line each. The
+This is every public export of `@ahling_dev/agent-ui-a2ui`, one line each. The
 package is ESM-only. Its [Effect host](effect.md) is available at the `/effect-surface` subpath.
 
 ## Constants
 
 | Export | Value | Meaning |
 |---|---|---|
-| `PACKAGE_NAME` | `'@markus41/agent-ui-a2ui'` | The package's own name. |
+| `PACKAGE_NAME` | `'@ahling_dev/agent-ui-a2ui'` | The package's own name. |
 | `DEFAULT_A2UI_PROTOCOL_VERSION` | `'v0.9'` | The production protocol line. |
 | `SUPPORTED_A2UI_PROTOCOL_VERSIONS` | `['v0.9', 'v0.9.1', 'v1.0', '1.0']` | Every version the parser understands. |
 | `A2UI_NAMED_CHILD_SLOTS` | `['primary', 'secondary', 'evidence', 'actions', 'free-text']` | Component keys treated as child slots, not props. |

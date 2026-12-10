@@ -62,6 +62,6 @@ Operating:
 
 Protocol source: the
 [MCP Apps `2026-01-26` specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
-(SEP-1865). Package references: [`@markus41/agent-ui-mcp-apps`](../../packages/mcp-apps/README.md),
-[`@markus41/agent-ui-core`](../../packages/core/README.md),
-[`@markus41/agent-ui-tokens`](../../packages/tokens/README.md).
+(SEP-1865). Package references: [`@ahling_dev/agent-ui-mcp-apps`](../../packages/mcp-apps/README.md),
+[`@ahling_dev/agent-ui-core`](../../packages/core/README.md),
+[`@ahling_dev/agent-ui-tokens`](../../packages/tokens/README.md).

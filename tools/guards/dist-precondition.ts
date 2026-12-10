@@ -11,7 +11,7 @@ import { REPO_ROOT } from './source-scan.js';
  * been built: some assert at runtime and can check for themselves
  * (`bundle-budget.test.ts:119` already does, with the message this file
  * reuses); others — `scaffolding-containment.test.ts`, `widget-csp.test.ts`,
- * and every guard that imports a component by its bare `@markus41/agent-ui-core`
+ * and every guard that imports a component by its bare `@ahling_dev/agent-ui-core`
  * specifier rather than the `/components/<name>` subpath this repo's own
  * `vitest.config.ts` aliases to source — fail at COLLECTION, because the
  * import itself resolves through the package's `exports` map straight to a

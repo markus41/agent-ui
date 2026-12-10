@@ -1,6 +1,6 @@
 import { LitElement, html, svg, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import {
   formatDate,
@@ -16,13 +16,13 @@ import {
   expandRequestedEvent,
   renderExpandControl,
   type DisplayMode,
-} from '@markus41/agent-ui-core/expandable';
+} from '@ahling_dev/agent-ui-core/expandable';
 import { expandControlStyles } from '../../expandable-styles.js';
 import styles from './chart.css?inline';
 import { RovingTabindexController } from '../../controllers/roving-tabindex-controller.js';
 import { stateStyles } from '../../state-styles.js';
 import { renderArrivingLayout, renderStateBody } from '../../surface-element.js';
-import '@markus41/agent-ui-core/components/button';
+import '@ahling_dev/agent-ui-core/components/button';
 
 /**
  * The silhouette drawn while `loading`: the header line, the plot area as

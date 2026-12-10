@@ -58,7 +58,7 @@ width. [Token cascade](../tokens/cascade.md)
 
 ## Apply the theme and the current state
 
-Load `@markus41/agent-ui-tokens/root.css` once. Set `data-theme` on the host
+Load `@ahling_dev/agent-ui-tokens/root.css` once. Set `data-theme` on the host
 root and use public `--aui-*` tokens for layout, color, and text. The
 starter writes the theme to the document root. Keep component and recipe
 choices tied to the task. Read theme and supported density preferences

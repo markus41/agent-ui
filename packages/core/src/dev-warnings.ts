@@ -32,7 +32,7 @@
  * ### Turning it on
  *
  * ```ts
- * import { enableDevWarnings } from '@markus41/agent-ui-core';
+ * import { enableDevWarnings } from '@ahling_dev/agent-ui-core';
  * if (import.meta.env?.DEV) enableDevWarnings();
  * ```
  *

@@ -1,19 +1,19 @@
 import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import { formatMessage } from '../../localization.js';
 import { LocaleController } from '../../locale-controller.js';
 // Bare specifiers, NOT relative paths. Each component is bundled separately
-// with @markus41/agent-ui-core/* external, so a relative import is INLINED and
+// with @ahling_dev/agent-ui-core/* external, so a relative import is INLINED and
 // @customElement runs a second time — "the name has already been used with
 // this registry" — which breaks the build for every component, not just this
 // one. split-shell.ts learned this the same way.
-import '@markus41/agent-ui-core/components/avatar';
-import '@markus41/agent-ui-core/components/tag';
-import '@markus41/agent-ui-core/components/status-pill';
+import '@ahling_dev/agent-ui-core/components/avatar';
+import '@ahling_dev/agent-ui-core/components/tag';
+import '@ahling_dev/agent-ui-core/components/status-pill';
 import styles from './members-table.css?inline';
 
 const STATE_COPY = {

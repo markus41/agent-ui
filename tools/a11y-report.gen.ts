@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { describe, it } from 'vitest';
 import axe from 'axe-core';
-import { getCatalog, SURFACE_STATES } from '@markus41/agent-ui-core';
+import { getCatalog, SURFACE_STATES } from '@ahling_dev/agent-ui-core';
 import { loadRealCatalog } from './guards/load-real-components.js';
 import { mountEntry, DISABLED_AXE_RULES } from './guards/a11y-harness.js';
 import { entryVariants } from './guards/variants.js';

@@ -12,7 +12,7 @@
  * markup.
  *
  * No jsdom, no linkedom, no new dependency: this file ships inside the
- * published `@markus41/agent-ui-core` package (see `./index.ts`), and a
+ * published `@ahling_dev/agent-ui-core` package (see `./index.ts`), and a
  * runtime DOM dependency there would break every consumer that does not
  * already have one installed. `packages/core/src/index.ts` already documents
  * the same constraint for the rest of this package.

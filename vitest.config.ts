@@ -23,7 +23,7 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: '@markus41/agent-ui-core/surface-element',
+        find: '@ahling_dev/agent-ui-core/surface-element',
         replacement: fileURLToPath(
           new URL('./packages/core/src/surface-element.ts', import.meta.url),
         ),
@@ -34,7 +34,7 @@ export default defineConfig({
          *
          * A composite component must import its sibling by the package's bare
          * specifier, not a relative path: each component is bundled separately
-         * with `@markus41/agent-ui-core/*` external, so a relative path gets
+         * with `@ahling_dev/agent-ui-core/*` external, so a relative path gets
          * inlined and `@customElement('aui-x')` then runs twice — the build
          * dies with "already been used with this registry"
          * (`tools/guards/component-reachability.test.ts` forbids it).
@@ -50,7 +50,7 @@ export default defineConfig({
          * is a nested entry point, not `<name>/<name>.ts`, and must fall
          * through to normal resolution.
          */
-        find: /^@markus41\/agent-ui-core\/components\/([^/]+)$/,
+        find: /^@ahling_dev\/agent-ui-core\/components\/([^/]+)$/,
         replacement: fileURLToPath(
           new URL('./packages/core/src/components/$1/$1.ts', import.meta.url),
         ),

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render } from 'lit';
 import './surface-shell.js';
 import { SurfaceShellEntry } from './surface-shell.js';
-import { REQUIRED_STATES, assertStateCopy } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, assertStateCopy } from '@ahling_dev/agent-ui-core';
 
 async function mount(attrs: Record<string, string> = {}) {
   const el = document.createElement('aui-surface-shell');

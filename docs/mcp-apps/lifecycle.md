@@ -28,7 +28,7 @@ sequenceDiagram
 | Step | Wire | The widget |
 |---|---|---|
 | Load | The document's inline module calls `startWidget()`. | Sets deterministic locale defaults (`lang="en-US"`, `dir="ltr"`, `data-aui-time-zone="UTC"`) so the first paint is never undefined, then connects. |
-| Handshake | `ui/initialize` with `appInfo: { name: '@markus41/agent-ui-core', version }`, `appCapabilities: { availableDisplayModes: ['inline', 'fullscreen', 'pip'] }`, `protocolVersion: '2026-01-26'`. | Correlated by id, bounded by a 60 s timeout. The result must carry the exact protocol version, a `hostInfo` name and version, and a `hostCapabilities` object; anything else rejects. |
+| Handshake | `ui/initialize` with `appInfo: { name: '@ahling_dev/agent-ui-core', version }`, `appCapabilities: { availableDisplayModes: ['inline', 'fullscreen', 'pip'] }`, `protocolVersion: '2026-01-26'`. | Correlated by id, bounded by a 60 s timeout. The result must carry the exact protocol version, a `hostInfo` name and version, and a `hostCapabilities` object; anything else rejects. |
 | Initialized | `ui/notifications/initialized`, only after a valid result. | Applies the whole `hostContext` ([Host context](host-context.md)) and re-issues the last size measured before the handshake, because a conformant host honours only reports made after it. |
 | Size | `ui/notifications/size-changed { width, height }` from a `ResizeObserver` on the root. | Deduped; an unchanged size is never re-sent, since hosts resize the frame on every notification. |
 | Streaming input | `ui/notifications/tool-input-partial { arguments }`, zero or more. | `state="streaming"` on the first fragment; fragments coalesced through a 50 ms window and dispatched as `aui-tool-input` with `partial: true`. |

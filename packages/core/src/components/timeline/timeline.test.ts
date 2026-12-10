@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import './timeline.js';
 import { TimelineEntryDefinition, type Timeline, type TimelineEntry } from './timeline.js';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import { clearLocaleContext, setLocaleContext } from '../../localization.js';
 
 afterEach(() => clearLocaleContext(document));

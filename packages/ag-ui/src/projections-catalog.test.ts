@@ -20,7 +20,7 @@ import {
  * Schema, so the props contract only exists as the Zod schema on each built
  * component entry. This file therefore loads the BUILT modules under
  * `packages/core/dist/components/<name>/<name>.js` by absolute path at
- * runtime: a dynamic, non-literal import keeps `@markus41/agent-ui-core` out
+ * runtime: a dynamic, non-literal import keeps `@ahling_dev/agent-ui-core` out
  * of the ag-ui type graph and out of its dependencies, while still checking
  * the shipped schema rather than a copy of it. `pnpm test` and `pnpm gate`
  * both run `build:packages` before Vitest, so the dist is present and is the

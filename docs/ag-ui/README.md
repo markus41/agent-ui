@@ -1,7 +1,7 @@
 # Streaming runs: AG-UI
 
 AG-UI (Agent-User Interaction protocol) is how an agent tells a host what is
-happening while a run is in flight. `@markus41/agent-ui-ag-ui` accepts those
+happening while a run is in flight. `@ahling_dev/agent-ui-ag-ui` accepts those
 events at one boundary, validates them, and folds them into a single immutable
 run snapshot that a surface can render. The official `@ag-ui/core` software
 development kit (SDK) is exact-pinned and confined to one file, so SDK types

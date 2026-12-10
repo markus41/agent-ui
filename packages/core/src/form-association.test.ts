@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, beforeAll, afterAll } from 'vitest';
 // into the PACKAGE ROOT's registry, and importing the source module directly
 // would read a second, empty one. Same reason `index.ts` gives for its own
 // bare import.
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import {
   installFormInternals,
   internalsOf,

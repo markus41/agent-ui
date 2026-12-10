@@ -312,9 +312,9 @@ function projectVariant(source: CatalogSource, recipe: RecipeRecord, variant: Re
     variant: variant.name,
     catalogId: source.catalog.catalogId,
     packageVersion: source.catalog.packageVersion,
-    stylesheet: '@markus41/agent-ui-tokens/root.css',
-    stylesheets: ['@markus41/agent-ui-tokens/root.css'],
-    imports: mode === 'effect' ? ['@markus41/agent-ui-core/controlled']
+    stylesheet: '@ahling_dev/agent-ui-tokens/root.css',
+    stylesheets: ['@ahling_dev/agent-ui-tokens/root.css'],
+    imports: mode === 'effect' ? ['@ahling_dev/agent-ui-core/controlled']
       : source.catalog.components.filter((entry) => recipe.uses.includes(entry.tagName)).map(importSpecifier).sort(),
   };
   // Older packages project only the first variant. Never silently substitute
@@ -403,7 +403,7 @@ function preparedSurface({ source, mode, name, recipe, variant, candidates, pref
   preferences: JsonObject; metadata: JsonObject; usage: JsonObject; theme: JsonObject;
 }): ToolOutcome {
   const nodes = flattenRecipeMarkup(parseRecipeMarkup(variant.html));
-  const packages = ['@markus41/agent-ui-core', '@markus41/agent-ui-tokens', ...(mode === 'a2ui' ? ['@markus41/agent-ui-a2ui'] : [])];
+  const packages = ['@ahling_dev/agent-ui-core', '@ahling_dev/agent-ui-tokens', ...(mode === 'a2ui' ? ['@ahling_dev/agent-ui-a2ui'] : [])];
   return { ok: true, payload: {
     ...metadata, status: 'prepared',
     selection: {

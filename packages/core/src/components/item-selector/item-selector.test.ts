@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './item-selector.js';
 import { ItemSelectorEntry, type ItemSelector, type ItemSelectorOption } from './item-selector.js';
 

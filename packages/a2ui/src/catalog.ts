@@ -4,7 +4,7 @@ import type {
   CatalogPersonalizationSchema,
   CatalogPropsSchema,
   RenderFn,
-} from '@markus41/agent-ui-core';
+} from '@ahling_dev/agent-ui-core';
 
 export type A2UIRenderContext = {
   readonly surfaceId: string;
@@ -179,7 +179,7 @@ export function toA2UICatalog<
 
 /**
  * True only for an entry explicitly marked `a2uiEligibility: 'a2ui-eligible'`.
- * An entry that says nothing reads as `'controlled-only'`, `@markus41/agent-ui-core`'s
+ * An entry that says nothing reads as `'controlled-only'`, `@ahling_dev/agent-ui-core`'s
  * `DEFAULT_A2UI_ELIGIBILITY` — which reads as false here, not as "not yet
  * decided."
  *
@@ -187,7 +187,7 @@ export function toA2UICatalog<
  * that is deliberate rather than an oversight: `packages/core/dist/browser/agent-ui-elements.js`
  * re-exports exactly `CATALOG_ID` and `getCatalog` from core (see
  * `scripts/build-packages.mts`'s hand-maintained list), and this package's own
- * Blazor runtime bundle externalizes every `@markus41/agent-ui-core` import to
+ * Blazor runtime bundle externalizes every `@ahling_dev/agent-ui-core` import to
  * that same file. A value import of `DEFAULT_A2UI_ELIGIBILITY` would resolve
  * fine for every OTHER consumer of this package and then fail exactly one
  * build — `pnpm verify:nuget` — with "does not provide an export named

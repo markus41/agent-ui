@@ -4,7 +4,7 @@ import {
   createAgentRunStore,
   readSseResponse,
   type AgentRunStore,
-} from '@markus41/agent-ui-ag-ui';
+} from '@ahling_dev/agent-ui-ag-ui';
 
 const id = Schema.NonEmptyString.check(Schema.isMaxLength(256));
 const partSchema = Schema.Union([

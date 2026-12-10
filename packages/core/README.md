@@ -1,4 +1,4 @@
-# `@markus41/agent-ui-core`
+# `@ahling_dev/agent-ui-core`
 
 Coordinated Lit web components and the protocol-neutral Agent UI Kit
 catalog. Each component is an independently importable custom-element entry
@@ -9,14 +9,14 @@ point.
 Install the five coordinated packages at the same version:
 
 ```sh
-npm install @markus41/agent-ui-tokens@0.13.2 @markus41/agent-ui-core@0.13.2 @markus41/agent-ui-mcp-apps@0.13.2 @markus41/agent-ui-ag-ui@0.13.2 @markus41/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
 ```
 
 ## Quick start
 
 ```ts
-import '@markus41/agent-ui-tokens/root.css';
-import '@markus41/agent-ui-core/components/stat-tile';
+import '@ahling_dev/agent-ui-tokens/root.css';
+import '@ahling_dev/agent-ui-core/components/stat-tile';
 
 document.body.innerHTML = `
   <main class="aui-ui-root">
@@ -35,7 +35,7 @@ This package also carries a read-only Model Context Protocol server, so a
 coding agent can pick a component before writing any of it:
 
 ```sh
-node ./node_modules/@markus41/agent-ui-core/dist/mcp-server/cli.js
+node ./node_modules/@ahling_dev/agent-ui-core/dist/mcp-server/cli.js
 ```
 
 Run this from the project that installed the matching packages. An editor or
@@ -45,7 +45,7 @@ Five tools — `list_components`, `get_component_schema`,
 `get_component_examples`, `search_components`, `get_tokens` — and the catalog,
 `llms.txt` and the agent skill as `catalog://` resources. It reads only the
 `dist/` it shipped in, makes no network call, and writes nothing. The same
-server is importable as `@markus41/agent-ui-core/mcp-server` for a host that
+server is importable as `@ahling_dev/agent-ui-core/mcp-server` for a host that
 owns its own transport. Full reference:
 [catalog server](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/catalog-server.md).
 
@@ -58,7 +58,7 @@ documents from `artifacts/widgets/manifest.json` with their MCP server.
 
 Only `components/surface-shell/` is protocol-aware. `host-protocol.ts` maps
 wire shapes onto the framework's own `HostContext` and `HostMessage` types;
-`host-bridge.ts` is the only file that imports `@markus41/agent-ui-mcp-apps`,
+`host-bridge.ts` is the only file that imports `@ahling_dev/agent-ui-mcp-apps`,
 declared as an exact coordinated dependency (`0.13.2`). The document's
 bootstrap, `startWidget()` from `components/surface-shell/embedded/widget-entry`,
 applies host context to the shell, binds `structuredContent` onto the slotted
@@ -78,7 +78,7 @@ Editors and web-component tooling discover the elements through the
 standard `package.json#customElements` field. The generated
 `custom-elements.json` includes typed properties and attributes, typed custom
 events, slots, CSS parts, designed states, and the semantic tokens each element
-consumes; it is also exported as `@markus41/agent-ui-core/custom-elements.json`.
+consumes; it is also exported as `@ahling_dev/agent-ui-core/custom-elements.json`.
 
 The documentation, one topic per page, is under [`docs/components/`](https://github.com/markus41/agent-ui/blob/main/docs/components/README.md).
 

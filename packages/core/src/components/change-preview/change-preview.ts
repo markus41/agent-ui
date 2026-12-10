@@ -2,16 +2,16 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
-import '@markus41/agent-ui-core/components/diff-view';
-import '@markus41/agent-ui-core/components/data-grid';
-import '@markus41/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/diff-view';
+import '@ahling_dev/agent-ui-core/components/data-grid';
+import '@ahling_dev/agent-ui-core/components/select';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import { formatMessage, getLocaleContext } from '../../localization.js';
-import type { GridColumn, GridRow } from '@markus41/agent-ui-core/components/data-grid';
+import type { GridColumn, GridRow } from '@ahling_dev/agent-ui-core/components/data-grid';
 import styles from './change-preview.css?inline';
 
 const STATE_COPY = {

@@ -1,6 +1,6 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
@@ -205,7 +205,7 @@ export const ClipboardEntry = defineComponent({
   preview: {
     props: {
       label: 'Install command',
-      value: 'pnpm add @markus41/agent-ui-core',
+      value: 'pnpm add @ahling_dev/agent-ui-core',
       copied: false,
       disabled: false,
       state: 'ready',

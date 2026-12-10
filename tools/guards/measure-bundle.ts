@@ -48,7 +48,7 @@ export const BLOCK_BUDGET_BYTES = 20 * 1024;
  * The entries that get `BLOCK_BUDGET_BYTES`. Adding a name here is a claim that
  * the entry composes other catalog entries rather than being a primitive, and
  * `bundle-budget.test.ts` holds it to that claim in both directions: a name
- * here that does not import from `@markus41/agent-ui-core/components/` fails,
+ * here that does not import from `@ahling_dev/agent-ui-core/components/` fails,
  * and so does one that already fits the primitive budget -- an entry that no
  * longer needs the allowance must give it back, or the list rots into a place
  * people put things to make the guard quiet.
@@ -80,7 +80,7 @@ export function budgetFor(componentDir: string): number {
  *
  * The same correction the `/components/*` entry above makes, one level out.
  * `packages/core/dist/components/app-host/app-host.js` ends in
- * `from"@markus41/agent-ui-mcp-apps"`: the policy layer is a peer module the
+ * `from"@ahling_dev/agent-ui-mcp-apps"`: the policy layer is a peer module the
  * consumer loads once, exactly like `lit`, and inlining it here charged
  * app-host 2 KB gzipped for bytes no consumer downloads twice. That is a
  * mismeasurement, not an allowance — the number this guard prints is supposed
@@ -92,9 +92,9 @@ export function budgetFor(componentDir: string): number {
  * fails rather than quietly discounting a component.
  */
 export const SIBLING_PACKAGES: readonly string[] = [
-  '@markus41/agent-ui-core/expandable',
-  '@markus41/agent-ui-core/surface-element',
-  '@markus41/agent-ui-mcp-apps',
+  '@ahling_dev/agent-ui-core/expandable',
+  '@ahling_dev/agent-ui-core/surface-element',
+  '@ahling_dev/agent-ui-mcp-apps',
 ];
 
 export async function measureComponent(entryPath: string): Promise<number> {
@@ -125,7 +125,7 @@ export async function measureComponent(entryPath: string): Promise<number> {
     // root: the core runtime (defineComponent, registerComponent) is part of
     // every component's own closure and keeps being counted, so the budget
     // still fails closed on growth in the code a component actually ships.
-    external: ['lit', 'lit/*', 'zod', '@markus41/agent-ui-core/components/*', ...SIBLING_PACKAGES],
+    external: ['lit', 'lit/*', 'zod', '@ahling_dev/agent-ui-core/components/*', ...SIBLING_PACKAGES],
   });
   const output = result.outputFiles?.[0];
   if (!output) throw new Error(`esbuild produced no output for ${entryPath}`);

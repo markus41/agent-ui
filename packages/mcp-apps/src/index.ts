@@ -1,4 +1,4 @@
-export const PACKAGE_NAME = '@markus41/agent-ui-mcp-apps';
+export const PACKAGE_NAME = '@ahling_dev/agent-ui-mcp-apps';
 export * from './types.js';
 export * from './protocol.js';
 export * from './bridge.js';

@@ -1,5 +1,5 @@
 {
-  "name": "@markus41/agent-ui-core",
+  "name": "@ahling_dev/agent-ui-core",
   "version": "0.13.2",
   "description": "Lit components and catalog contracts for Agent UI Kit surfaces.",
   "license": "Apache-2.0",
@@ -599,8 +599,8 @@
     }
   },
   "dependencies": {
-    "@markus41/agent-ui-mcp-apps": "0.13.2",
-    "@markus41/agent-ui-tokens": "0.13.2",
+    "@ahling_dev/agent-ui-mcp-apps": "0.13.2",
+    "@ahling_dev/agent-ui-tokens": "0.13.2",
     "lit": "^3.2.0",
     "zod": "^3.23.0",
     "effect": "4.1.7"

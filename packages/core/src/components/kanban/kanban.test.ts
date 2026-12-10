@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES, assertStateCopy } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES, assertStateCopy } from '@ahling_dev/agent-ui-core';
 import { clearLocaleContext } from '../../localization.js';
 import './kanban.js';
 import { KanbanEntry, type Kanban, type KanbanColumn } from './kanban.js';

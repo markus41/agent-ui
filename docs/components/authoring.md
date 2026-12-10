@@ -57,7 +57,7 @@ agree, in both directions.
 | 3 | the `exports` map in `packages/core/package.json` | what a consumer can import | by hand |
 
 Missing from (3), the component ships in the tarball and
-`@markus41/agent-ui-core/components/<name>` resolves to nothing. Missing from
+`@ahling_dev/agent-ui-core/components/<name>` resolves to nothing. Missing from
 (2) is worse: `tsc` still emits the declaration file, so the import
 type-checks and the editor offers full completion for a component that has no
 JavaScript at runtime. The lists stay explicit on purpose — deriving the
@@ -71,7 +71,7 @@ component.
   and the `.state` markup for free. The generator's scaffold extends
   `LitElement` directly and hand-rolls its state block, which is also valid.
 - Compose a sibling component by its **bare specifier**
-  (`@markus41/agent-ui-core/components/badge`), never a relative path. Each
+  (`@ahling_dev/agent-ui-core/components/badge`), never a relative path. Each
   component is bundled separately with siblings external; a relative path
   inlines the sibling and `@customElement` then runs twice, which fails the
   build with a duplicate-registration error.
@@ -137,7 +137,7 @@ switch, the deferral past the update, the detached-element case, and the
 plainly.
 
 ```ts
-import { hasAriaLabel, warnDev } from '@markus41/agent-ui-core';
+import { hasAriaLabel, warnDev } from '@ahling_dev/agent-ui-core';
 
 protected override reportCompositionDefects(): void {
   if (this.heading.trim() === '' && !hasAriaLabel(this)) {

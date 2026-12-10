@@ -1,6 +1,6 @@
 # Design tokens
 
-`@markus41/agent-ui-tokens` is the design-token layer every Agent UI Kit agent surface
+`@ahling_dev/agent-ui-tokens` is the design-token layer every Agent UI Kit agent surface
 resolves against. It ships one stylesheet, `root.css`, that declares the
 complete `--aui-*` vocabulary — 100 tokens, each with a literal default — plus
 two optional host adapters, and a small TypeScript surface for contrast and

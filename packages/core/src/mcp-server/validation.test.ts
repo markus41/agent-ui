@@ -94,7 +94,7 @@ describe('validate_a2ui_payload — with an injected loader (unit)', () => {
     const outcome = await validateA2uiPayload({ payload: {} }, failingLoader);
     expect(outcome.ok).toBe(false);
     expect(!outcome.ok && outcome.invalidParams).toBe(false);
-    expect(!outcome.ok && outcome.message).toContain('@markus41/agent-ui-a2ui');
+    expect(!outcome.ok && outcome.message).toContain('@ahling_dev/agent-ui-a2ui');
   });
 
   it('requires "payload", as invalid params', async () => {
@@ -104,19 +104,19 @@ describe('validate_a2ui_payload — with an injected loader (unit)', () => {
 });
 
 describe('validate_a2ui_payload — through the server, with the DEFAULT loader', () => {
-  it('names @markus41/agent-ui-a2ui when it is not resolvable from here', async () => {
+  it('names @ahling_dev/agent-ui-a2ui when it is not resolvable from here', async () => {
     // `packages/core` never depends on `packages/a2ui` (the dependency runs
     // the other way — see `validation.ts`'s doc comment), so from THIS test's
     // own module resolution the package genuinely is not installed, and this
     // proves the wrapper's real (non-injected) failure path end to end. The
     // opposite case — the package IS resolvable, because a consumer installed
     // both — is proven by `tools/mcp-server-a2ui-integration.ts`, run from a
-    // place in the workspace that actually has `@markus41/agent-ui-a2ui` in
+    // place in the workspace that actually has `@ahling_dev/agent-ui-a2ui` in
     // its own dependency graph.
     const { call } = serverAsync();
     const response = await call('validate_a2ui_payload', { payload: { version: 'v1.0' } });
     expect(response.error).toBeUndefined();
     expect(response.result?.['isError']).toBe(true);
-    expect(JSON.stringify(response.result?.['content'])).toContain('@markus41/agent-ui-a2ui');
+    expect(JSON.stringify(response.result?.['content'])).toContain('@ahling_dev/agent-ui-a2ui');
   });
 });

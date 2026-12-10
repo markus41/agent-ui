@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { TOKEN_DEFAULTS } from '@markus41/agent-ui-tokens';
+import { TOKEN_DEFAULTS } from '@ahling_dev/agent-ui-tokens';
 import { collectFiles, REPO_ROOT } from './source-scan.js';
 
 /**

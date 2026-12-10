@@ -1,4 +1,4 @@
-import { CATALOG_ID, getCatalog } from '@markus41/agent-ui-core';
+import { CATALOG_ID, getCatalog } from '@ahling_dev/agent-ui-core';
 import { nothing, render } from 'lit';
 import { toA2UICatalog } from '../catalog.js';
 import {

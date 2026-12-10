@@ -1,4 +1,4 @@
-# @markus41/agent-ui-ag-ui
+# @ahling_dev/agent-ui-ag-ui
 
 Protocol-isolated AG-UI ingestion for host applications. The package pins the
 official `@ag-ui/core` protocol boundary, then exposes Agent UI Kit-owned view models
@@ -10,13 +10,13 @@ SDK types.
 Install the five coordinated packages at the same version:
 
 ```sh
-npm install @markus41/agent-ui-tokens@0.13.2 @markus41/agent-ui-core@0.13.2 @markus41/agent-ui-mcp-apps@0.13.2 @markus41/agent-ui-ag-ui@0.13.2 @markus41/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
 ```
 
 ## Quick start
 
 ```ts
-import { consumeAgUiEvents, createAgentRunStore } from '@markus41/agent-ui-ag-ui';
+import { consumeAgUiEvents, createAgentRunStore } from '@ahling_dev/agent-ui-ag-ui';
 
 const store = createAgentRunStore();
 const unsubscribe = store.subscribe((run) => render(run));
@@ -37,7 +37,7 @@ language, and keeps its raw arguments collapsed, so a payload never reaches a
 transcript.
 
 ```ts
-import { bindAgentRun, toToolCallCardProps } from '@markus41/agent-ui-ag-ui';
+import { bindAgentRun, toToolCallCardProps } from '@ahling_dev/agent-ui-ag-ui';
 
 const stop = bindAgentRun(store, card, (run) => toToolCallCardProps(run, 'tool-1'));
 ```

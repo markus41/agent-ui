@@ -371,7 +371,7 @@ function getTokens(source: CatalogSource, args: JsonObject): ToolOutcome {
   return {
     ok: true,
     payload: {
-      stylesheet: '@markus41/agent-ui-tokens/root.css',
+      stylesheet: '@ahling_dev/agent-ui-tokens/root.css',
       usage:
         'Import the stylesheet once, before any component. Components read only --aui-* custom properties and always declare a literal fallback, so an unmapped host degrades visibly rather than silently.',
       count: tokens.length,

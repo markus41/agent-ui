@@ -29,7 +29,7 @@ Three structural rules are enforced while building it, independently of the
 baseline:
 
 - Every package must expose a typed package root (`.`).
-- `@markus41/agent-ui-core` must expose `./components/<name>` for every
+- `@ahling_dev/agent-ui-core` must expose `./components/<name>` for every
   component in `COMPONENTS`.
 - A declaration graph may not escape its own package directory. A public type
   that reaches a file outside the package would not ship in the tarball.

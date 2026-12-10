@@ -1,4 +1,4 @@
-import { createMcpAppHostPlan, MCP_APPS_PROTOCOL_VERSION } from '@markus41/agent-ui-mcp-apps';
+import { createMcpAppHostPlan, MCP_APPS_PROTOCOL_VERSION } from '@ahling_dev/agent-ui-mcp-apps';
 import { reviewQueueView, views } from '../../examples/mcp-workspace/views.mjs';
 import { teams } from '../../examples/mcp-workspace/reviews.mjs';
 import { embeddedWorkdayView, workdayPanes, workdayPaneTool, workdayResponse } from '../../examples/mcp-workspace/embedded-workday.mjs';

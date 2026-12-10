@@ -14,7 +14,7 @@ mkdir document-review
 cd document-review
 cp ../agent-ui/examples/first-component/{index.html,main.js,review-queue.mjs,workspace.css,build.mjs} .
 npm init -y
-npm install @markus41/agent-ui-tokens@0.13.2 @markus41/agent-ui-core@0.13.2 @markus41/agent-ui-mcp-apps@0.13.2 @markus41/agent-ui-ag-ui@0.13.2 @markus41/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
 npm install --save-dev esbuild@0.24.2
 node build.mjs
 ```
@@ -26,8 +26,8 @@ Open `dist/index.html` in Chromium. The queue starts at **12** for **Operations*
 Import the token stylesheet and each component you render. For example:
 
 ```js
-import '@markus41/agent-ui-tokens/root.css';
-import '@markus41/agent-ui-core/components/stat-tile';
+import '@ahling_dev/agent-ui-tokens/root.css';
+import '@ahling_dev/agent-ui-core/components/stat-tile';
 ```
 
 ```html
@@ -47,10 +47,10 @@ Each component is its own entry point. Importing the subpath registers that
 one custom element and pulls in that component alone.
 
 ```ts
-import '@markus41/agent-ui-core/components/data-grid';
+import '@ahling_dev/agent-ui-core/components/data-grid';
 ```
 
-The package root (`@markus41/agent-ui-core`) deliberately does **not** re-export
+The package root (`@ahling_dev/agent-ui-core`) deliberately does **not** re-export
 `components/*`. A barrel there would make every consumer — including one that
 only wants `defineComponent` or a type — load every registered element as an
 unremovable side effect, defeating tree-shaking and the per-component
@@ -145,8 +145,8 @@ nothing over the array type itself, so none is exported for them.) Import
 the type from the component's subpath alongside the value you build:
 
 ```ts
-import '@markus41/agent-ui-core/components/data-grid';
-import type { DataGridColumn, DataGridRow } from '@markus41/agent-ui-core/components/data-grid';
+import '@ahling_dev/agent-ui-core/components/data-grid';
+import type { DataGridColumn, DataGridRow } from '@ahling_dev/agent-ui-core/components/data-grid';
 
 const columns: DataGridColumn[] = [{ key: 'customer', label: 'Customer', kind: 'text' }];
 const rows: DataGridRow[] = [{ customer: 'Northwind Traders' }];
@@ -344,7 +344,7 @@ screen, so it names the symptom and not the cause. Switch on development
 warnings and the cause is printed once, to `console.warn`.
 
 ```ts
-import { enableDevWarnings } from '@markus41/agent-ui-core';
+import { enableDevWarnings } from '@ahling_dev/agent-ui-core';
 
 if (import.meta.env?.DEV) enableDevWarnings();
 ```
@@ -384,26 +384,26 @@ with no configuration. The generated manifest (schema version 2.1.0) carries
 typed properties and their real attribute names, typed custom events, slots,
 CSS Shadow Parts, the designed states with their copy, and the semantic tokens
 each element consumes. The same file is importable as
-`@markus41/agent-ui-core/custom-elements.json`.
+`@ahling_dev/agent-ui-core/custom-elements.json`.
 
 Two more generated files feed editors that read the [VS Code custom data
 format](https://github.com/microsoft/vscode-custom-data) instead: `<aui-*>`
 tag and attribute completion (`html-custom-data.json`) and `--aui-*` custom
 property completion plus `::part()` names (`css-custom-data.json`), both
-importable the same way (`@markus41/agent-ui-core/html-custom-data.json`,
-`@markus41/agent-ui-core/css-custom-data.json`). Point VS Code at the copies
+importable the same way (`@ahling_dev/agent-ui-core/html-custom-data.json`,
+`@ahling_dev/agent-ui-core/css-custom-data.json`). Point VS Code at the copies
 installed in `node_modules`:
 
 ```json
 {
-  "html.customData": ["./node_modules/@markus41/agent-ui-core/dist/html-custom-data.json"],
-  "css.customData": ["./node_modules/@markus41/agent-ui-core/dist/css-custom-data.json"]
+  "html.customData": ["./node_modules/@ahling_dev/agent-ui-core/dist/html-custom-data.json"],
+  "css.customData": ["./node_modules/@ahling_dev/agent-ui-core/dist/css-custom-data.json"]
 }
 ```
 
 ## LLM-facing surfaces
 
-For an agent, not an editor: `@markus41/agent-ui-core` ships
+For an agent, not an editor: `@ahling_dev/agent-ui-core` ships
 `dist/llms.txt` (one line per component — description, import path, docs
 link, and `whenToUse`/`doNotUse`/`alternatives` where the catalog sets them),
 the `agent-ui` skill at `dist/skills/agent-ui/SKILL.md` (how to pick an

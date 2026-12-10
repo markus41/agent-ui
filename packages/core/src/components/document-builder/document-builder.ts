@@ -1,22 +1,22 @@
 import { artifactContextSchema, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
 import { html, css, unsafeCSS, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
-import { SurfaceElement, type SurfaceStateCopy } from '@markus41/agent-ui-core/surface-element';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
+import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import '@markus41/agent-ui-core/components/button';
-import '@markus41/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/button';
+import '@ahling_dev/agent-ui-core/components/select';
 import { z } from 'zod';
 import { documentSchema, validDocument, SAMPLE_DOCUMENT, type DocumentDraft } from './document-model.js';
-import { OFFICE_DOCUMENT_THEMES } from '@markus41/agent-ui-tokens';
+import { OFFICE_DOCUMENT_THEMES } from '@ahling_dev/agent-ui-tokens';
 import {
   displayModeProp,
   expandableProp,
   expandRequestedEvent,
   renderExpandControl,
   type DisplayMode,
-} from '@markus41/agent-ui-core/expandable';
+} from '@ahling_dev/agent-ui-core/expandable';
 import { expandControlStyles } from '../../expandable-styles.js';
 import styles from './document-builder.css?inline';
 export { documentSchema } from './document-model.js';

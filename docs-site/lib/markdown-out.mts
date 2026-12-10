@@ -33,7 +33,7 @@ function fence(lang, code) {
 export function componentMarkdown(component, model, links) {
   const lines = [];
   lines.push(`# ${component.name} (\`${component.tagName}\`)`, '');
-  lines.push(`> Package: \`@markus41/agent-ui-core@${model.packageVersion}\` · catalog \`${model.catalogId}\` (schema ${model.schemaVersion}) · status: ${component.status ?? 'stable'}${component.deprecated ? ` · deprecated since ${component.deprecated.since}, replaced by ${component.deprecated.replacedBy}, removed after ${component.deprecated.removeAfter}` : ''}`);
+  lines.push(`> Package: \`@ahling_dev/agent-ui-core@${model.packageVersion}\` · catalog \`${model.catalogId}\` (schema ${model.schemaVersion}) · status: ${component.status ?? 'stable'}${component.deprecated ? ` · deprecated since ${component.deprecated.since}, replaced by ${component.deprecated.replacedBy}, removed after ${component.deprecated.removeAfter}` : ''}`);
   lines.push(`> Page: ${links.html} · Playground: ${links.playground} · Schema: ${links.catalogJson} (entry \`${component.name}\`)`, '');
   lines.push(component.description, '');
 
@@ -48,7 +48,7 @@ export function componentMarkdown(component, model, links) {
   lines.push('## Usage', '');
   lines.push('Import the token stylesheet once, then the component module. Components read only `--aui-*` custom properties and fall back to literal values without it.', '');
   lines.push('### Controlled (HTML and typed properties)', '');
-  lines.push(fence('html', `<link rel="stylesheet" href="node_modules/@markus41/agent-ui-tokens/root.css">\n${htmlSnippet(component)}`));
+  lines.push(fence('html', `<link rel="stylesheet" href="node_modules/@ahling_dev/agent-ui-tokens/root.css">\n${htmlSnippet(component)}`));
   lines.push('### Declarative (A2UI)', '');
   lines.push(`The A2UI component name is \`${component.name}\`; props carry the same names and schema as the properties below. See the A2UI docs for the payload envelope.`, '');
   lines.push('### Effect host', '', fence('ts', controlledSnippet(component)));
@@ -83,7 +83,7 @@ export function componentMarkdown(component, model, links) {
   lines.push('## Machine surfaces', '');
   lines.push(`- Catalog entry with JSON schema: ${links.catalogJson}`);
   lines.push(`- Custom elements manifest: ${links.customElements}`);
-  lines.push(`- Module: \`@markus41/agent-ui-core/components/${component.tagName.replace(/^aui-/, '')}\` (\`${component.modulePath}\`)`);
+  lines.push(`- Module: \`@ahling_dev/agent-ui-core/components/${component.tagName.replace(/^aui-/, '')}\` (\`${component.modulePath}\`)`);
   lines.push('');
   return lines.join('\n');
 }
@@ -91,7 +91,7 @@ export function componentMarkdown(component, model, links) {
 /** The Markdown twin of the catalog index. */
 export function catalogIndexMarkdown(model, hrefFor) {
   const lines = [`# Component catalog (${model.components.length})`, ''];
-  lines.push(`> \`@markus41/agent-ui-core@${model.packageVersion}\` · catalog \`${model.catalogId}\` · schema ${model.schemaVersion}. Each entry has a Markdown page (facts and usage) beside its HTML page (live example and controls).`, '');
+  lines.push(`> \`@ahling_dev/agent-ui-core@${model.packageVersion}\` · catalog \`${model.catalogId}\` · schema ${model.schemaVersion}. Each entry has a Markdown page (facts and usage) beside its HTML page (live example and controls).`, '');
   const groups = model.categories ?? [{ label: 'Components', blurb: '', components: model.components }];
   for (const group of groups) {
     lines.push(`## ${group.label} (${group.components.length})`, '');
@@ -108,7 +108,7 @@ export function catalogIndexMarkdown(model, hrefFor) {
 /** The Markdown twin of the tokens page: every token and its default. */
 export function tokensMarkdown(defaults, model) {
   const lines = ['# Design tokens (`--aui-*`)', ''];
-  lines.push(`> \`@markus41/agent-ui-tokens@${model.packageVersion}\`. Import \`root.css\` once; override on a boundary element, never on \`:root\` alone. Every component call site carries a literal fallback equal to the default below.`, '');
+  lines.push(`> \`@ahling_dev/agent-ui-tokens@${model.packageVersion}\`. Import \`root.css\` once; override on a boundary element, never on \`:root\` alone. Every component call site carries a literal fallback equal to the default below.`, '');
   lines.push('| Token | Default |', '| --- | --- |');
   for (const [name, value] of Object.entries(defaults)) lines.push(`| \`${name}\` | \`${cell(value)}\` |`);
   lines.push('');

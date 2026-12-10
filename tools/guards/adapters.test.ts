@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AUI_TOKENS, TOKEN_DEFAULTS } from '@markus41/agent-ui-tokens';
+import { AUI_TOKENS, TOKEN_DEFAULTS } from '@ahling_dev/agent-ui-tokens';
 import { readText, findCssDeclarations, unwrapCssLayers } from './source-scan.js';
 
 const adapters = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearLocaleContext, getLocaleContext } from '@markus41/agent-ui-core';
+import { clearLocaleContext, getLocaleContext } from '@ahling_dev/agent-ui-core';
 import {
   DEFAULT_STAGE,
   applyStage,

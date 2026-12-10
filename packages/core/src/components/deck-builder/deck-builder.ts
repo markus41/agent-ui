@@ -1,12 +1,12 @@
 import { artifactContextSchema, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
 import { html, css, unsafeCSS, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
-import { SurfaceElement, type SurfaceStateCopy } from '@markus41/agent-ui-core/surface-element';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
+import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import '@markus41/agent-ui-core/components/button';
-import '@markus41/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/button';
+import '@ahling_dev/agent-ui-core/components/select';
 import { z } from 'zod';
 import { deckSchema, validDeck, SAMPLE_DECK, type DeckDraft } from './deck-model.js';
 import {
@@ -15,7 +15,7 @@ import {
   expandRequestedEvent,
   renderExpandControl,
   type DisplayMode,
-} from '@markus41/agent-ui-core/expandable';
+} from '@ahling_dev/agent-ui-core/expandable';
 import { expandControlStyles } from '../../expandable-styles.js';
 import styles from './deck-builder.css?inline';
 

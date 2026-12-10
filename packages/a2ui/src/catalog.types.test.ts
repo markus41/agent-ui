@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { z } from 'zod';
-import { defineComponent } from '@markus41/agent-ui-core';
+import { defineComponent } from '@ahling_dev/agent-ui-core';
 import { toA2UICatalog, toA2UICatalogDefinition } from './catalog.js';
 
 const source = defineComponent({

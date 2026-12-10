@@ -1,12 +1,12 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SurfaceElement, stateMark, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import { formatMessage, getLocaleContext } from '../../localization.js';
-import '@markus41/agent-ui-core/components/status-pill';
+import '@ahling_dev/agent-ui-core/components/status-pill';
 import styles from './decision-log.css?inline';
 
 const STATE_COPY = {

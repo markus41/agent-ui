@@ -7,8 +7,8 @@
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { render } from 'lit';
-import { CATALOG_ID, getCatalog, resetCatalog } from '@markus41/agent-ui-core';
-import { createA2UIRuntime, toA2UICatalog } from '@markus41/agent-ui-a2ui';
+import { CATALOG_ID, getCatalog, resetCatalog } from '@ahling_dev/agent-ui-core';
+import { createA2UIRuntime, toA2UICatalog } from '@ahling_dev/agent-ui-a2ui';
 import { loadRealCatalog } from './load-real-components.js';
 import { getRecipes } from '../../packages/core/src/recipes/index.js';
 import { mountRecipe, mountedTagSet } from './recipe-harness.js';
@@ -16,7 +16,7 @@ import { flattenRecipeMarkup, parseRecipeMarkup } from '../../packages/core/src/
 
 /**
  * Guard 2 of 5: a recipe's `a2ui` payload resolves and renders through the
- * REAL A2UI runtime (`@markus41/agent-ui-a2ui`) with zero errors, and the
+ * REAL A2UI runtime (`@ahling_dev/agent-ui-a2ui`) with zero errors, and the
  * set of custom-element tags that runtime actually mounts equals the set the
  * html variant declares. `packages/a2ui` depends on `packages/core`, so this
  * lives here in `tools/guards`, never inside `packages/core` itself

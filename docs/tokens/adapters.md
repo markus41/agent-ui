@@ -12,9 +12,9 @@ in.
 Adapters are separate exports and load after `root.css`:
 
 ```ts
-import '@markus41/agent-ui-tokens/root.css';
-import '@markus41/agent-ui-tokens/adapters/a2ui.css';
-import '@markus41/agent-ui-tokens/adapters/mcp-apps.css';
+import '@ahling_dev/agent-ui-tokens/root.css';
+import '@ahling_dev/agent-ui-tokens/adapters/a2ui.css';
+import '@ahling_dev/agent-ui-tokens/adapters/mcp-apps.css';
 ```
 
 Each is scoped to a `data-host` attribute and to that attribute combined with

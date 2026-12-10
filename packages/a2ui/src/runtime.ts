@@ -1,4 +1,4 @@
-import { CATALOG_ID } from '@markus41/agent-ui-core';
+import { CATALOG_ID } from '@ahling_dev/agent-ui-core';
 import type { A2UIComponentDefinition, A2UIRenderContext } from './catalog.js';
 import { validateA2UICatalog } from './wire.js';
 import {

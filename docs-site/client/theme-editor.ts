@@ -46,7 +46,7 @@ function presetMarkup({ name, base, raised, accent }: Preset, index: number) {
 function themeCss(root: HTMLElement) {
   const computed = getComputedStyle(root);
   const declarations = tokens.map(({ name }) => `  ${name}: ${computed.getPropertyValue(name).trim()};`).join('\n');
-  return `/* Load after @markus41/agent-ui-tokens/root.css. */\n:root {\n  color-scheme: ${computed.colorScheme};\n${declarations}\n}`;
+  return `/* Load after @ahling_dev/agent-ui-tokens/root.css. */\n:root {\n  color-scheme: ${computed.colorScheme};\n${declarations}\n}`;
 }
 
 type EditorOptions = {

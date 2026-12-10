@@ -1,11 +1,11 @@
 import { render } from 'lit';
 import { Effect, Fiber } from 'effect';
-import { CATALOG_ID, getCatalog } from '@markus41/agent-ui-core';
-import { mountControlled } from '@markus41/agent-ui-core/controlled';
-import '@markus41/agent-ui-core/components/stack';
-import '@markus41/agent-ui-core/components/select';
-import '@markus41/agent-ui-core/components/stat-tile';
-import { createA2UIRuntime, toA2UICatalog } from '@markus41/agent-ui-a2ui';
+import { CATALOG_ID, getCatalog } from '@ahling_dev/agent-ui-core';
+import { mountControlled } from '@ahling_dev/agent-ui-core/controlled';
+import '@ahling_dev/agent-ui-core/components/stack';
+import '@ahling_dev/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/stat-tile';
+import { createA2UIRuntime, toA2UICatalog } from '@ahling_dev/agent-ui-a2ui';
 
 const queues = [
   { value: 'operations', label: 'Operations', count: 12 },

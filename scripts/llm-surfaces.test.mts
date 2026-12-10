@@ -46,7 +46,7 @@ test('llmsTxt: one line per entry, optional fields read defensively, determinist
   assert.match(withGuidance, /whenToUse: When showing exactly one probe\./);
   assert.match(withGuidance, /doNotUse: When showing more than one probe\./);
   assert.match(withGuidance, /alternatives: aui-other-probe/);
-  assert.match(withGuidance, /import: @markus41\/agent-ui-core\/components\/probe-card/);
+  assert.match(withGuidance, /import: @ahling_dev\/agent-ui-core\/components\/probe-card/);
   assert.match(withGuidance, /docs: docs-site\/dist\/components\/aui-probe-card\.html/);
 
   const withoutGuidance = text.split('\n').find((line) => line.includes('aui-other-probe:'));

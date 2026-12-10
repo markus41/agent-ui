@@ -8,20 +8,20 @@
  * person would change, not a mock of it.
  */
 
-import '@markus41/agent-ui-core/components/surface-shell';
-import '@markus41/agent-ui-core/components/data-grid';
-import '@markus41/agent-ui-core/components/tool-call-card';
-import '@markus41/agent-ui-core/components/stat-tile';
-import '@markus41/agent-ui-core/components/chart';
+import '@ahling_dev/agent-ui-core/components/surface-shell';
+import '@ahling_dev/agent-ui-core/components/data-grid';
+import '@ahling_dev/agent-ui-core/components/tool-call-card';
+import '@ahling_dev/agent-ui-core/components/stat-tile';
+import '@ahling_dev/agent-ui-core/components/chart';
 import type {
   DataGrid,
   GridColumn,
   GridRow,
-} from '@markus41/agent-ui-core/components/data-grid';
-import type { ToolCallCard } from '@markus41/agent-ui-core/components/tool-call-card';
-import type { StatTile } from '@markus41/agent-ui-core/components/stat-tile';
-import type { Chart } from '@markus41/agent-ui-core/components/chart';
-import { toTokenOverrides, type UserPreferences } from '@markus41/agent-ui-tokens';
+} from '@ahling_dev/agent-ui-core/components/data-grid';
+import type { ToolCallCard } from '@ahling_dev/agent-ui-core/components/tool-call-card';
+import type { StatTile } from '@ahling_dev/agent-ui-core/components/stat-tile';
+import type { Chart } from '@ahling_dev/agent-ui-core/components/chart';
+import { toTokenOverrides, type UserPreferences } from '@ahling_dev/agent-ui-tokens';
 
 const QUARTERS = ['Q3 24', 'Q4 24', 'Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26', 'Q2 26'];
 

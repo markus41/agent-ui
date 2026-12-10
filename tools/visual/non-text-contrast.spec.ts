@@ -38,7 +38,7 @@ import {
   NON_TEXT_CONTRAST_BOUNDARY_TOKENS,
   NON_TEXT_CONTRAST_EXEMPT_TOKEN,
 } from './layout-rules.js';
-import { contrastRatio, compositeOver } from '@markus41/agent-ui-tokens';
+import { contrastRatio, compositeOver } from '@ahling_dev/agent-ui-tokens';
 
 const harness = await startHarness('non-text-contrast');
 const PAGE_URL = harness.pageUrl;

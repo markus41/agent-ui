@@ -21,7 +21,7 @@ import { activeAssistantText } from './selectors.js';
  * check in `stateKind` (`timeline.ts:171-173`) fails the WHOLE component, so a
  * schema-valid projection can still replace the entire run with an error
  * block. The built element is loaded by absolute path through a non-literal
- * dynamic import, which keeps `@markus41/agent-ui-core` out of this package's
+ * dynamic import, which keeps `@ahling_dev/agent-ui-core` out of this package's
  * type graph. Run `pnpm build:packages` before invoking Vitest directly.
  */
 

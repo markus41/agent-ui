@@ -39,7 +39,7 @@ Marked external, and therefore **not** counted:
 
 - `lit` and `lit/*`
 - `zod`
-- `@markus41/agent-ui-core/components/*` — sibling components
+- `@ahling_dev/agent-ui-core/components/*` — sibling components
 
 Siblings are external for the same reason the reachability guard mandates bare
 specifiers: at run time a sibling loads as its own module and is not inlined.
@@ -86,7 +86,7 @@ In order of preference:
    exemption.
 5. Only then consider `BLOCKS`, and only if the entry really composes other
    catalog entries. The guard holds the list honest in both directions: a name
-   that does not import from `@markus41/agent-ui-core/components/` fails, and so
+   that does not import from `@ahling_dev/agent-ui-core/components/` fails, and so
    does one that already fits the primitive budget — an entry that no longer
    needs the allowance must give it back.
 

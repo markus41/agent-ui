@@ -1,7 +1,7 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
-import { defineComponent, formatDate, formatMessage, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, formatDate, formatMessage, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { LocaleController } from '../../locale-controller.js';
 import { stateStyles } from '../../state-styles.js';

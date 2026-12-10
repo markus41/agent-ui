@@ -22,7 +22,7 @@
  * Latency is applied by delaying the DISPATCH, not by delaying the render: a
  * simulator that renders instantly and then waits is measuring nothing.
  */
-import type { SurfaceState } from '@markus41/agent-ui-core';
+import type { SurfaceState } from '@ahling_dev/agent-ui-core';
 
 export const SIMULATION_HOLDS = ['none', 'loading', 'streaming', 'error', 'offline'] as const;
 export type SimulationHold = (typeof SIMULATION_HOLDS)[number];

@@ -1,7 +1,7 @@
 # Reference
 
 For anyone who already knows what they want and needs the exact name. Every
-public export of `@markus41/agent-ui-ag-ui` appears once, grouped by the module
+public export of `@ahling_dev/agent-ui-ag-ui` appears once, grouped by the module
 it comes from; all of them are re-exported from the package root. Behaviour
 lives on the topic pages linked at the bottom.
 
@@ -9,7 +9,7 @@ lives on the topic pages linked at the bottom.
 
 | Export | Signature | Purpose |
 |---|---|---|
-| `PACKAGE_NAME` | `'@markus41/agent-ui-ag-ui'` | The package's own name, for diagnostics. |
+| `PACKAGE_NAME` | `'@ahling_dev/agent-ui-ag-ui'` | The package's own name, for diagnostics. |
 
 ## Protocol values
 

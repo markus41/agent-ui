@@ -2,7 +2,7 @@ import { Effect, FileSystem } from 'effect';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
 import * as NodeRuntime from '@effect/platform-node-shared/NodeRuntime';
 import { fileURLToPath } from 'node:url';
-import { toReasoningPanelProps, toToolCallCardProps, toTranscriptEntries } from '@markus41/agent-ui-ag-ui';
+import { toReasoningPanelProps, toToolCallCardProps, toTranscriptEntries } from '@ahling_dev/agent-ui-ag-ui';
 import { replayUiMessages } from './ui-message.mts';
 
 const program = Effect.gen(function* () {

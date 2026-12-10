@@ -12,7 +12,7 @@ import { join } from 'node:path';
  * there rather than a true no-op) that import goes through vite-node's SSR
  * module resolution, which does not give the same one-instance-per-file
  * guarantee a real Node process gives a component's bare, self-referencing
- * `@markus41/agent-ui-core/components/<sibling>` import — so two components
+ * `@ahling_dev/agent-ui-core/components/<sibling>` import — so two components
  * that compose each other can define the same custom element tag twice and
  * throw. A real child process is the only thing that proves what
  * `agent-ui-kit-mcp` ACTUALLY does when installed and run, which is never

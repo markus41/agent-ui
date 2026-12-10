@@ -1,19 +1,19 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { defineComponent, registerComponent } from '@markus41/agent-ui-core';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
-import '@markus41/agent-ui-core/components/tree-view';
-import '@markus41/agent-ui-core/components/field';
-import '@markus41/agent-ui-core/components/text-input';
-import '@markus41/agent-ui-core/components/select';
-import '@markus41/agent-ui-core/components/checkbox';
-import '@markus41/agent-ui-core/components/radio-group';
+import '@ahling_dev/agent-ui-core/components/tree-view';
+import '@ahling_dev/agent-ui-core/components/field';
+import '@ahling_dev/agent-ui-core/components/text-input';
+import '@ahling_dev/agent-ui-core/components/select';
+import '@ahling_dev/agent-ui-core/components/checkbox';
+import '@ahling_dev/agent-ui-core/components/radio-group';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import { formatMessage, getLocaleContext } from '../../localization.js';
-import { treeNodePath, treeNodeSchema, validTreeNodes, type TreeNode } from '@markus41/agent-ui-core/components/tree-view';
+import { treeNodePath, treeNodeSchema, validTreeNodes, type TreeNode } from '@ahling_dev/agent-ui-core/components/tree-view';
 import styles from './filing-destination.css?inline';
 
 const STATE_COPY = {

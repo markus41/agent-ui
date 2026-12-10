@@ -17,10 +17,10 @@ async function bundle(consumer, contents) {
 
 async function widget(consumer) {
   const entry = join(consumer, 'widget-server.mjs');
-  await writeFile(entry, "export { buildWidgetHtml } from '@markus41/agent-ui-core/components/surface-shell/embedded/build-widget';\n" +
-    "export { createUiResource } from '@markus41/agent-ui-mcp-apps/server';\n");
+  await writeFile(entry, "export { buildWidgetHtml } from '@ahling_dev/agent-ui-core/components/surface-shell/embedded/build-widget';\n" +
+    "export { createUiResource } from '@ahling_dev/agent-ui-mcp-apps/server';\n");
   const { buildWidgetHtml, createUiResource } = await import(pathToFileURL(entry).href);
-  const script = await bundle(consumer, `import { startWidget } from '@markus41/agent-ui-core/components/surface-shell/embedded/widget-entry';
+  const script = await bundle(consumer, `import { startWidget } from '@ahling_dev/agent-ui-core/components/surface-shell/embedded/widget-entry';
     globalThis.startWidget = startWidget;`);
   return createUiResource({ uri: 'ui://agent-ui-kit/consumer', name: 'Consumer', text: buildWidgetHtml(script) }).content;
 }

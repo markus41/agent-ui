@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './decision-log.js';
 import { DecisionLogEntry, SAMPLE_DECISIONS, type DecisionLog } from './decision-log.js';
 import { clearLocaleContext, setLocaleContext } from '../../localization.js';

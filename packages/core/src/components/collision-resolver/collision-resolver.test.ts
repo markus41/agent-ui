@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import './collision-resolver.js';
 import { CollisionResolver, CollisionResolverEntry } from './collision-resolver.js';
-import { disableDevWarnings, enableDevWarnings } from '@markus41/agent-ui-core';
+import { disableDevWarnings, enableDevWarnings } from '@ahling_dev/agent-ui-core';
 
 async function mount(props: Partial<CollisionResolver> = {}): Promise<CollisionResolver> {
   const el = document.createElement('aui-collision-resolver') as CollisionResolver;

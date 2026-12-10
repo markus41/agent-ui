@@ -1,7 +1,7 @@
 # Declarative mode: A2UI
 
 A2UI is the declarative delivery mode of this framework, shipped as
-[`@markus41/agent-ui-a2ui`](../../packages/a2ui/README.md). The agent does not
+[`@ahling_dev/agent-ui-a2ui`](../../packages/a2ui/README.md). The agent does not
 call component APIs; it sends JSON messages — `createSurface`,
 `updateComponents`, `updateDataModel`, `deleteSurface` — and a host-owned
 runtime renders them through the same Lit catalog the controlled mode uses. A

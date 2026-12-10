@@ -26,7 +26,7 @@
  * changes what the tool-call card shows. That is the pattern the audit found
  * unexercisable behind one hardcoded `Sample surface content` placeholder.
  */
-import { APPROVAL_STATE_KEY, selectPendingApprovals } from '@markus41/agent-ui-ag-ui';
+import { APPROVAL_STATE_KEY, selectPendingApprovals } from '@ahling_dev/agent-ui-ag-ui';
 import {
   activeTaskId,
   bindAgentRun,
@@ -37,7 +37,7 @@ import {
   toTranscriptEntries,
   type AgentRunUnsubscribe,
   type AgentRunViewModel,
-} from '@markus41/agent-ui-ag-ui';
+} from '@ahling_dev/agent-ui-ag-ui';
 import { BUILTIN_RUN } from './builtin.js';
 import { EventLog, button, el, logEvents, safeJson, setText, surface } from './dom.js';
 import type { FixtureExportInput } from './fixture-export.js';

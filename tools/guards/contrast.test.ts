@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   toTokenOverrides, resolvePreferences, meetsAA, TOKEN_DEFAULTS,
   type UserPreferences,
-} from '@markus41/agent-ui-tokens';
+} from '@ahling_dev/agent-ui-tokens';
 
 /** A spread of accents across hue and lightness, including hostile mid-greys. */
 const ACCENTS = [

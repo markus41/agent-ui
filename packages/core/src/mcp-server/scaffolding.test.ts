@@ -41,7 +41,7 @@ describe('generate_usage', () => {
     const { call, structured } = serverAsync();
 
     const html = structured(await call('generate_usage', { tag: 'aui-stat-tile', mode: 'html' }));
-    expect(html['import']).toBe('@markus41/agent-ui-core/components/stat-tile');
+    expect(html['import']).toBe('@ahling_dev/agent-ui-core/components/stat-tile');
     expect(html['snippet']).toContain('<aui-stat-tile');
 
     const lit = structured(await call('generate_usage', { tag: 'aui-stat-tile', mode: 'lit' }));
@@ -102,8 +102,8 @@ describe('add_component', () => {
     const payload = structured(await call('add_component', { projectDir, tag: 'aui-badge', mode: 'html' }));
     expect(payload['applied']).toBe(false);
     const plannedWrites = payload['plannedWrites'] as { importLine: string; tokensImportLine?: string; snippet: string };
-    expect(plannedWrites.importLine).toBe("import '@markus41/agent-ui-core/components/badge';");
-    expect(plannedWrites.tokensImportLine).toBe("import '@markus41/agent-ui-tokens/root.css';");
+    expect(plannedWrites.importLine).toBe("import '@ahling_dev/agent-ui-core/components/badge';");
+    expect(plannedWrites.tokensImportLine).toBe("import '@ahling_dev/agent-ui-tokens/root.css';");
     expect(plannedWrites.snippet).toContain('<aui-badge');
   });
 
@@ -116,8 +116,8 @@ describe('add_component', () => {
     expect(first['applied']).toBe(true);
     const filePath = join(projectDir, entryFile);
     const firstText = readFileSync(filePath, 'utf8');
-    expect(firstText).toContain("import '@markus41/agent-ui-tokens/root.css';");
-    expect(firstText).toContain("import '@markus41/agent-ui-core/components/badge';");
+    expect(firstText).toContain("import '@ahling_dev/agent-ui-tokens/root.css';");
+    expect(firstText).toContain("import '@ahling_dev/agent-ui-core/components/badge';");
     expect(firstText).toContain('<aui-badge');
 
     const second = structured(await call('add_component', { projectDir, tag: 'aui-badge', mode: 'html', apply: true, entryFile }));
@@ -125,8 +125,8 @@ describe('add_component', () => {
     const secondText = readFileSync(filePath, 'utf8');
     // Idempotent: the tokens and component imports are not duplicated, and
     // the marked block is replaced in place rather than appended again.
-    expect(secondText.match(/@markus41\/agent-ui-tokens\/root\.css/g)?.length).toBe(1);
-    expect(secondText.match(/@markus41\/agent-ui-core\/components\/badge/g)?.length).toBe(1);
+    expect(secondText.match(/@ahling_dev\/agent-ui-tokens\/root\.css/g)?.length).toBe(1);
+    expect(secondText.match(/@ahling_dev\/agent-ui-core\/components\/badge/g)?.length).toBe(1);
     expect(secondText.match(/agent-ui-kit:add_component/g)?.length).toBe(2);
   });
 

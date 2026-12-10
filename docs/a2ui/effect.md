@@ -1,6 +1,6 @@
 # Scoped A2UI surfaces
 
-Import `mountEffectSurface` from `@markus41/agent-ui-a2ui/effect-surface`. Register the component modules used by the surface in the same catalog instance. Pass a mount element, surface ID and action callback. Actions default to denied. The host snapshots limits, accepted versions and allowed actions at mount.
+Import `mountEffectSurface` from `@ahling_dev/agent-ui-a2ui/effect-surface`. Register the component modules used by the surface in the same catalog instance. Pass a mount element, surface ID and action callback. Actions default to denied. The host snapshots limits, accepted versions and allowed actions at mount.
 
 Use `apply` for objects and `applyJson` for bounded JSON input. Check `accepted`, `renderable` and `errors`. Closing the scope removes the surface and interrupts running action callbacks. See the [Effect host guide](../effect/README.md).
 

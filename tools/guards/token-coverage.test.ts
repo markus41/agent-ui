@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { AUI_TOKENS } from '@markus41/agent-ui-tokens';
+import { AUI_TOKENS } from '@ahling_dev/agent-ui-tokens';
 import { catalogStyleSources, stripVarExpressions } from './source-scan.js';
 
 const componentFiles = catalogStyleSources();

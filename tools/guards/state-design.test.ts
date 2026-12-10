@@ -3,7 +3,7 @@
  *  an inline `<svg>` glyph, and happy-dom drops comment nodes inside `<svg>`. */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { getCatalog, REQUIRED_STATES } from '@markus41/agent-ui-core';
+import { getCatalog, REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import { SurfaceElement, type SurfaceStateCopy } from '../../packages/core/src/surface-element.js';
 import { stateStyles } from '../../packages/core/src/state-styles.js';
 import { loadRealCatalog } from './load-real-components.js';

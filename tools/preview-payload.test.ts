@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import type { CatalogEntry } from '@markus41/agent-ui-core';
-import { samplePayload } from '@markus41/agent-ui-a2ui';
+import type { CatalogEntry } from '@ahling_dev/agent-ui-core';
+import { samplePayload } from '@ahling_dev/agent-ui-a2ui';
 import { previewPayload } from './preview-payload.js';
 
 type PreviewEntry = Pick<CatalogEntry, 'props' | 'preview'>;

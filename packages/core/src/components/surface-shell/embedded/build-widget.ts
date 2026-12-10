@@ -13,7 +13,7 @@ import {
 // browser-delivered component and depends on the consumer's own bundler.
 // `createRequire(...).resolve` is used (rather than a hardcoded relative
 // path into packages/tokens/src) so this goes through
-// @markus41/agent-ui-tokens's declared package.json "exports" map, the same
+// @ahling_dev/agent-ui-tokens's declared package.json "exports" map, the same
 // public surface a real consumer would resolve through, instead of reaching
 // into the sibling package's internals. Read once at module scope -- "build
 // time" in a repo with no separate build step -- rather than duplicating
@@ -39,10 +39,10 @@ function stripCssComments(css: string): string {
 }
 
 const rootCss = stripCssComments(
-  readFileSync(require.resolve('@markus41/agent-ui-tokens/root.css'), 'utf8'),
+  readFileSync(require.resolve('@ahling_dev/agent-ui-tokens/root.css'), 'utf8'),
 );
 const mcpAppsCss = stripCssComments(
-  readFileSync(require.resolve('@markus41/agent-ui-tokens/adapters/mcp-apps.css'), 'utf8'),
+  readFileSync(require.resolve('@ahling_dev/agent-ui-tokens/adapters/mcp-apps.css'), 'utf8'),
 );
 
 /**

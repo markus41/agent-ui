@@ -6,11 +6,11 @@ import {
   toA2UICatalog,
   type A2UIRuntimeOptions,
   type A2UIRuntimeSnapshot,
-} from '@markus41/agent-ui-a2ui';
-import { ToolCallCardEntry } from '@markus41/agent-ui-core/components/tool-call-card';
-import { HonestStateEntry } from '@markus41/agent-ui-core/components/honest-state';
-import { ListRowEntry } from '@markus41/agent-ui-core/components/list-row';
-import { DialogEntry } from '@markus41/agent-ui-core/components/dialog';
+} from '@ahling_dev/agent-ui-a2ui';
+import { ToolCallCardEntry } from '@ahling_dev/agent-ui-core/components/tool-call-card';
+import { HonestStateEntry } from '@ahling_dev/agent-ui-core/components/honest-state';
+import { ListRowEntry } from '@ahling_dev/agent-ui-core/components/list-row';
+import { DialogEntry } from '@ahling_dev/agent-ui-core/components/dialog';
 
 /**
  * Golden replay for A2UI, the declarative twin of

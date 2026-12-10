@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { z } from 'zod';
-import { getCatalog } from '@markus41/agent-ui-core';
+import { getCatalog } from '@ahling_dev/agent-ui-core';
 import { findMissingPersonalization, findUndescribedPersonalizationProps } from './manifest-predicates.js';
 import { loadRealCatalog } from './load-real-components.js';
 
