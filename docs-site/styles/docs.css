@@ -2048,6 +2048,13 @@ td .prop-kind {
     inline-size: 100%;
   }
 
+  .playground-bar select,
+  [data-playground-host] .example-variant select,
+  [data-playground-host] .stage-deck select {
+    block-size: 44px;
+    min-block-size: 44px;
+  }
+
   .controls-actions {
     display: grid;
   }
