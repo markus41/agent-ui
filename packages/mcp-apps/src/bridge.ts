@@ -5,6 +5,7 @@ import {
   validateContentBlock,
   validateToolName,
 } from './wire-validation.js';
+import { readMcpMessage } from './message-intake.js';
 import {
   cloneJsonObject,
   cloneJsonValue,
@@ -15,7 +16,6 @@ import {
   parseHostContext,
   parseHostActionResult,
   parseInitializeResult,
-  parseJsonRpcMessage,
   parseReadResourceResult,
   type JsonRpcFailure,
   type JsonRpcRequest,
@@ -661,30 +661,18 @@ export class McpAppBridge {
     this.#listening = false;
   }
 
-  #originAllowed(origin: string): boolean {
-    const allowed = this.#options.allowedOrigins;
-    if (allowed === undefined) return true;
-    try {
-      return typeof allowed === 'function' ? allowed(origin) : allowed.includes(origin);
-    } catch {
-      return false;
-    }
-  }
-
   #receiveEvent(event: MessageEventLike): void {
-    let data: unknown;
-    try {
-      if (event.source !== this.#expectedSource || !this.#originAllowed(event.origin)) return;
-      data = event.data;
-    } catch (error) {
-      this.#emitProtocolError(new ProtocolError('MessageEvent could not be authenticated.', { cause: error }));
+    const intake = readMcpMessage(event, this.#expectedSource, this.#options.allowedOrigins, this.#options.protocolLimits);
+    if (intake.kind === 'unreadable') {
+      this.#emitProtocolError(new ProtocolError('MessageEvent could not be authenticated.', { cause: intake.cause }));
       return;
     }
-    const message = parseJsonRpcMessage(data, this.#options.protocolLimits);
-    if (!message) {
-      this.#emitProtocolError(new ProtocolError('Host sent malformed JSON-RPC.'), data);
+    if (intake.kind === 'malformed') {
+      this.#emitProtocolError(new ProtocolError('Host sent malformed JSON-RPC.'), intake.data);
       return;
     }
+    if (intake.kind === 'ignored') return;
+    const { message } = intake;
     if (message.kind === 'success' || message.kind === 'failure') {
       this.#receiveResponse(message);
       return;

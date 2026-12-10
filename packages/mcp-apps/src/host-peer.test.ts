@@ -190,6 +190,26 @@ describe('McpAppHostPeer through SandboxRelay', () => {
     }
   });
 
+  it('contains unreadable events and checks the sender before reading the payload', async () => {
+    const { host, view, relay, hostInbox, proxyAtHost } = fixture();
+    const readPayload = vi.fn(() => { throw new Error('Unreadable payload'); });
+
+    try {
+      await view.connect();
+      await host.waitUntilInitialized();
+      hostInbox.deliver({ source: {}, origin: proxyOrigin, get data() { return readPayload(); } });
+      expect(readPayload).not.toHaveBeenCalled();
+
+      hostInbox.deliver({ source: proxyAtHost, origin: proxyOrigin, get data() { return readPayload(); } });
+      expect(readPayload).toHaveBeenCalledTimes(1);
+      await expect(view.ping()).resolves.toBeUndefined();
+    } finally {
+      host.destroy();
+      relay.destroy();
+      view.destroy();
+    }
+  });
+
   it('enforces source, origin, message limits, and grants against raw requests', async () => {
     const callTool = vi.fn(() => result);
     const openLink = vi.fn(() => ({}));
