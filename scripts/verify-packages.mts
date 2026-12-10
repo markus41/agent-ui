@@ -1,7 +1,7 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
 import { verifyStarter } from './consumer/verify-starter.mts';
 import { createHash } from 'node:crypto';
-import { constants as FS } from 'node:fs';
+import { constants as FS, existsSync, readdirSync } from 'node:fs';
 import {
   access,
   cp,
@@ -42,6 +42,33 @@ const repositoryHomepage = 'https://github.com/markus41/agent-ui#readme';
 const repositoryIssues = 'https://github.com/markus41/agent-ui/issues';
 const supportUrl = 'https://github.com/markus41/agent-ui/blob/main/SUPPORT.md';
 const upgradingUrl = 'https://github.com/markus41/agent-ui/blob/main/UPGRADING.md';
+
+/** Packed packages that must declare effect as a peer and never as a dependency. */
+const EFFECT_PEER_PACKAGES = new Set([
+  "@ahling_dev/agent-ui-core",
+  "@ahling_dev/agent-ui-mcp-apps",
+  "@ahling_dev/agent-ui-ag-ui",
+  "@ahling_dev/agent-ui-a2ui",
+]);
+
+/** Every installed directory of `name`, at any depth, hoisted or nested. */
+function findPackageCopies(modulesDir: string, name: string): string[] {
+  if (!existsSync(modulesDir)) return [];
+  return readdirSync(modulesDir, { withFileTypes: true }).flatMap((entry) => {
+    if (!entry.isDirectory() || entry.name.startsWith('.')) return [];
+    const dir = join(modulesDir, entry.name);
+    if (entry.name.startsWith('@')) {
+      return readdirSync(dir, { withFileTypes: true }).filter((inner) => inner.isDirectory())
+        .flatMap((inner) => copiesUnder(join(dir, inner.name), `${entry.name}/${inner.name}`, name));
+    }
+    return copiesUnder(dir, entry.name, name);
+  });
+}
+
+function copiesUnder(dir: string, installedAs: string, name: string): string[] {
+  const own = installedAs === name ? [dir] : [];
+  return [...own, ...findPackageCopies(join(dir, 'node_modules'), name)];
+}
 
 function fail(message) {
   throw new Error(`Package verification failed: ${message}`);
@@ -391,12 +418,23 @@ try {
   );
   const tarballs = PACKAGES.map((pkg) => join(artifactDir, tarballName(pkg.name)));
   runNpm(
-    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs, `esbuild@${rootPackageJson.devDependencies.esbuild}`],
+    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs, `esbuild@${rootPackageJson.devDependencies.esbuild}`, `effect@${rootPackageJson.devDependencies.effect}`],
     consumerDir,
   );
   for (const pkg of PACKAGES) {
     const installed = await lstat(join(consumerDir, 'node_modules', ...pkg.name.split('/')));
     if (installed.isSymbolicLink()) fail(`${pkg.name} consumer resolved a workspace symlink`);
+    // A direct effect dependency at the host's exact version would dedupe and
+    // hide from the copy count below, so read the packed declaration itself.
+    const packed = JSON.parse(await readFile(join(consumerDir, 'node_modules', ...pkg.name.split('/'), 'package.json'), 'utf8'));
+    if (packed.dependencies?.effect !== undefined) fail(`${pkg.name} declares effect as a dependency instead of a peer`);
+    const usesEffect = packed.peerDependencies?.effect !== undefined;
+    if (EFFECT_PEER_PACKAGES.has(pkg.name) !== usesEffect) fail(`${pkg.name} effect peer declaration differs from the expected set`);
+  }
+  // Effect is a peer: the consumer's own copy must be the only one anywhere in the tree.
+  const effectCopies = findPackageCopies(join(consumerDir, 'node_modules'), 'effect');
+  if (effectCopies.length !== 1) {
+    fail(`consumer resolved ${effectCopies.length} effect copies instead of the host's one peer: ${effectCopies.join(', ')}`);
   }
 
   // Follow only the standard package.json discovery field, exactly as an IDE does.

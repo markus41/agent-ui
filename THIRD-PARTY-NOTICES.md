@@ -103,7 +103,7 @@ MIT License
     SOFTWARE
 ```
 
-## effect 4.1.7
+## effect 4.2.0
 
 License: MIT
 

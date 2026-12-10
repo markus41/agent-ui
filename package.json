@@ -40,12 +40,12 @@
     "docs:site": "pnpm docs:build --showcase && pnpm docs:program && node tools/dojo/build.mts && node scripts/assemble-docs.mts"
   },
   "devDependencies": {
-    "@effect/platform-node-shared": "4.1.7",
+    "@effect/platform-node-shared": "4.2.0",
     "@playwright/test": "1.62.1",
     "@types/jsdom": "30.0.0",
     "@types/node": "22.20.1",
     "axe-core": "4.13.0",
-    "effect": "4.1.7",
+    "effect": "4.2.0",
     "esbuild": "0.24.2",
     "happy-dom": "15.11.7",
     "jsdom": "30.0.1",
