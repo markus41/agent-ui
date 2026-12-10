@@ -77,6 +77,45 @@ describe('Combobox', () => {
     expect(picker.shadowRoot?.activeElement).toBe(input);
   });
 
+  it('invalidates an outstanding search as soon as the host changes the query', async () => {
+    const { picker, input } = await mount();
+    input.focus();
+    type(input, 'archive');
+    picker.query = 'draft';
+    picker.query = 'archive';
+    picker.result = { kind: 'ready', requestId: 1, query: 'archive', options };
+    await picker.updateComplete;
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+
+    type(input, 'design');
+    picker.result = { kind: 'ready', requestId: 2, query: 'design', options };
+    await picker.updateComplete;
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('keeps the accepted choices when the host supplies a malformed matching result', async () => {
+    const { picker, input } = await mount();
+    input.focus();
+    Reflect.set(picker, 'result', { kind: 'ready', requestId: 0, query: 'design', options: null });
+    await picker.updateComplete;
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(picker.shadowRoot?.querySelectorAll('[role="option"]')).toHaveLength(options.length);
+  });
+
+  it('returns the exact nonblank option key supplied by the host', async () => {
+    const { picker, input } = await mount();
+    const selections: unknown[] = [];
+    picker.addEventListener('aui-combobox-option-selected', (event) => { if (event instanceof CustomEvent) selections.push(event.detail); });
+    picker.result = ComboboxEntry.props.parse({ label: 'Project', state: 'ready', result: {
+      kind: 'ready', requestId: 0, query: 'design', options: [{ value: ' archive ', label: 'Archive' }],
+    } }).result;
+    input.focus();
+    await picker.updateComplete;
+    key(input, 'ArrowDown');
+    key(input, 'Enter');
+    expect(selections).toEqual([{ value: ' archive ', label: 'Archive', query: 'design' }]);
+  });
+
   it('keeps the draft usable through pending, empty and failed lookups', async () => {
     const { picker, input } = await mount();
     input.focus();

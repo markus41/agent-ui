@@ -4,7 +4,7 @@ export const COMBOBOX_QUERY_LIMIT = 256;
 
 export const requestIdSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const optionSchema = z.object({
-  value: z.string().trim().min(1).max(256).describe('Opaque choice key.'),
+  value: z.string().min(1).max(256).refine((value) => value.trim().length > 0).describe('Opaque choice key.'),
   label: z.string().trim().min(1).max(256).describe('Visible and accessible option name.'),
   disabled: z.boolean().optional().describe('Whether this option is unavailable.'),
 });

@@ -395,7 +395,7 @@
         },
         "./components/combobox": {
           "declaration": "dist/components/combobox/combobox.d.ts",
-          "sha256": "79c4677c169ca91a04939927947b54055386e1e5f4cb29876c35dc6852d72e47",
+          "sha256": "e15fbf153fa4c6c7aee50d19d4ff8e68f61af7a53a5aed3bb703e070df0c8e7a",
           "files": [
             "dist/components/combobox/combobox-model.d.ts",
             "dist/components/combobox/combobox.d.ts",
@@ -1310,7 +1310,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "0ef6df4e92aa8ab7fbc05035ee7d6373313435abc26caa3330ed2786001d0228",
+          "sha256": "c62020f61a0525b3281d4c8c3a9459b453d01bf5d41bc17fde268f5a60bef802",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",

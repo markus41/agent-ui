@@ -31,7 +31,6 @@ export class Combobox extends SurfaceElement {
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
 
   @property({ type: String }) accessor label = '';
-  @property({ type: String }) accessor query = '';
   @property({ attribute: false }) accessor result: ComboboxResult | undefined;
   @property({ type: Boolean }) accessor disabled = false;
 
@@ -41,7 +40,22 @@ export class Combobox extends SurfaceElement {
 
   private acceptedResult: ComboboxResult | undefined;
   private requestedQuery: string | undefined;
+  private queryText = '';
   private composing = false;
+
+  get query(): string {
+    return this.queryText;
+  }
+
+  @property({ type: String })
+  set query(value: string) {
+    const query = value ?? '';
+    if (query === this.queryText) return;
+    this.queryText = query;
+    this.requestedQuery = undefined;
+    this.acceptedResult = undefined;
+    this.activeValue = undefined;
+  }
 
   protected override get stateKind(): SurfaceState {
     return this.requireNonBlank(super.stateKind, this.label ?? '');
@@ -57,7 +71,12 @@ export class Combobox extends SurfaceElement {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (!changed.has('result')) return;
-    if (this.result === undefined || this.matchesRequest(this.result)) this.acceptedResult = this.result;
+    if (this.result === undefined) {
+      this.acceptedResult = undefined;
+      return;
+    }
+    const result = resultSchema.safeParse(this.result);
+    if (result.success && this.matchesRequest(result.data)) this.acceptedResult = result.data;
   }
 
   override focus(options?: FocusOptions): void {
@@ -73,7 +92,8 @@ export class Combobox extends SurfaceElement {
   }
 
   private matchesRequest(result: ComboboxResult | undefined): boolean {
-    return result?.requestId === this.requestId && result.query === this.query;
+    const awaitingQuery = this.requestId === 0 ? this.query : this.requestedQuery;
+    return result?.requestId === this.requestId && result.query === awaitingQuery;
   }
 
   private get options(): readonly ComboboxOption[] {
@@ -194,8 +214,8 @@ export class Combobox extends SurfaceElement {
   private renderOption(option: ComboboxOption, index: number, active: boolean): TemplateResult {
     return html`<li id=${`option-${index}`} part="option" role="option"
       aria-selected=${String(active)} aria-disabled=${option.disabled ? 'true' : nothing}
-      @mousedown=${(event: MouseEvent) => event.preventDefault()}
-      @click=${() => this.choose(option)} dir="auto">${option.label}</li>`;
+      @mousedown=${(event: MouseEvent) => { event.preventDefault(); }}
+      @click=${() => { this.choose(option); }} dir="auto">${option.label}</li>`;
   }
 }
 
