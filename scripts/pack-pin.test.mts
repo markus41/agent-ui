@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { Effect, FileSystem, type Scope } from 'effect';
+import { Effect, FileSystem } from 'effect';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
 import { PACK_PIN_SCHEMA, readSourceState, writtenPackPin } from './pack-pin.mts';
 
@@ -13,7 +13,7 @@ const tempDirectory = Effect.gen(function* () {
   return { fs, dir };
 });
 
-function runFixture<E>(effect: Effect.Effect<void, E, FileSystem.FileSystem | Scope.Scope>) {
+function runFixture<E>(effect: Effect.Effect<void, E, Effect.Services<typeof tempDirectory>>) {
   return Effect.runPromise(effect.pipe(Effect.scoped, Effect.provide(NodeFileSystem.layer)));
 }
 
