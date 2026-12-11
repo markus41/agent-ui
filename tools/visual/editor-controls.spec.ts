@@ -149,9 +149,11 @@ test('Disclosure uses native keyboard operation and keeps projected values', asy
   await expect(disclosure).toHaveAttribute('data-open-event', 'false');
   await expect(input).toBeHidden();
   await trigger.press('Enter');
+  await expect(disclosure).toHaveAttribute('data-open-event', 'true');
   await expect(input).toHaveValue('Keep this draft');
 
   await trigger.press('Enter');
+  await expect(disclosure).toHaveAttribute('data-open-event', 'false');
   await expect(input).toBeHidden();
   await disclosure.evaluate((element) => {
     element.addEventListener('aui-disclosure-toggled', () => {
