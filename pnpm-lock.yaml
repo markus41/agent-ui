@@ -51,8 +51,8 @@ importers:
         specifier: 11.16.0
         version: 11.16.0
       pnpm:
-        specifier: 10.17.1
-        version: 10.17.1
+        specifier: 10.34.5
+        version: 10.34.5
       tsx:
         specifier: 4.23.12
         version: 4.23.12
@@ -1302,8 +1302,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  pnpm@10.17.1:
-    resolution: {integrity: sha512-F8Vg/KSGeulHOjiZrYSogzSRTzeb5G1FXL+S5c9LOdNJhdRS0lg7rxmWf6dstcF7yeJFUp0LmHRXIapyAOyveg==}
+  pnpm@10.34.5:
+    resolution: {integrity: sha512-pO4F8vc2WCVb1qiYWcBlpFwopX2u+uLIk6Fo7itzFow3uR6D5X6mdlStA/AwMXRkMOi84442LgQmBfuKvIAZLg==}
     engines: {node: '>=18.12'}
     hasBin: true
 
@@ -2526,7 +2526,7 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.2
 
-  pnpm@10.17.1: {}
+  pnpm@10.34.5: {}
 
   points-on-curve@0.2.0: {}
 
