@@ -310,11 +310,13 @@ export async function checkPackageBoundaries(
 
   for (const { directory, name } of packages) {
     const src = join(root, directory, 'src');
-    const srcStats = await stat(src).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') return null; // no src/ yet
+    const srcStats = await stat(src).catch((error: unknown) => {
+      if (error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return null; // no src/ yet
+      }
       throw error; // unreadable trees must not pass the gate silently
     });
-    if (srcStats !== null && srcStats.isDirectory()) {
+    if (srcStats?.isDirectory()) {
       const files: string[] = [];
       await collectFiles(src, files); // propagation: a failed scan fails the gate
       for (const file of files) {
