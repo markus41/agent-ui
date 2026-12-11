@@ -56,19 +56,17 @@ browser.
 
 ## Built-document smoke (`pnpm smoke:widgets`)
 
-Builds the widgets and loads one from `file://` under the default CSP in
-Chromium:
+The `verify-packages` CI job runs this suite in Chromium. The suite builds
+the widgets, loads them under the host CSP, and exercises a sandboxed app host.
+For local runs, install Playwright Chromium or point
+`AUI_CHROMIUM_EXECUTABLE` to an existing Chromium executable.
 
 | Test | Proves |
 |---|---|
 | Manifest points at a real document | `ui://aui/<id>`, the MCP App MIME type, a doctype on disk. |
 | Runs from `file://` with no console errors | The state region renders with `role="status"` under the real policy. |
 | A tool result binds | `structuredContent` reaches the slotted component's properties and never its `innerHTML`. |
-
-It is deliberately not part of the visual suite: it records no baseline, and
-folding it in would make `pnpm visual` depend on the widget build. It is not
-run in CI; run it before a release that changes the embedded mode. An image
-with its own Chromium sets `AUI_CHROMIUM_EXECUTABLE`.
+| Data Grid reports its rows | A flexible-height host can size to the rows. A fixed-height host keeps the scroll cap. |
 
 ## Visual (`pnpm visual`, CI's visual matrix)
 

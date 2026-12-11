@@ -223,3 +223,67 @@ async function exerciseRecipeApp(page: Page) {
   await deliver(valid);
   await expect(meter).toBeVisible();
 }
+
+test('a content-sized DataGrid reports its rows beyond the initial viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 590, height: 80 });
+  await page.goto(await withHostCsp('data-grid.html'));
+  await page.waitForFunction(() => customElements.get('aui-data-grid') !== undefined);
+
+  // The page loads from a file, whose opaque origin cannot be a postMessage target, so the host's messages are dispatched directly.
+  await page.evaluate(() => {
+    window.dispatchEvent(new MessageEvent('message', { source: window, data: {
+      jsonrpc: '2.0',
+      method: 'ui/notifications/host-context-changed',
+      params: { displayMode: 'inline', containerDimensions: { width: 590, maxHeight: 2000 } },
+    } }));
+    window.dispatchEvent(new MessageEvent('message', { source: window, data: {
+      jsonrpc: '2.0',
+      method: 'ui/notifications/tool-result',
+      params: {
+        content: [],
+        structuredContent: {
+          state: 'ready',
+          label: 'Review queue',
+          columns: [{ key: 'name', label: 'Document' }],
+          rows: [{ name: 'Field guide' }, { name: 'Retention plan' }, { name: 'Release notes' }],
+        },
+      },
+    } }));
+  });
+
+  const grid = page.locator('aui-data-grid');
+  await expect(grid.getByText('Release notes')).toBeVisible();
+  const heights = await grid.evaluate(element => {
+    const scroll = element.shadowRoot?.querySelector('.scroll');
+    if (!scroll) throw new Error('The Data Grid has no scroll area.');
+    return { scroller: scroll.clientHeight, rows: scroll.scrollHeight, body: document.body.scrollHeight };
+  });
+  expect(heights.scroller).toBe(heights.rows);
+  expect(heights.body).toBeGreaterThan(80);
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new MessageEvent('message', { source: window, data: {
+      jsonrpc: '2.0',
+      method: 'ui/notifications/host-context-changed',
+      params: { displayMode: 'inline', containerDimensions: { width: 590, maxHeight: 100 } },
+    } }));
+  });
+  await expect.poll(() => grid.evaluate(element => {
+    const scroll = element.shadowRoot?.querySelector('.scroll');
+    if (!scroll) throw new Error('The Data Grid has no scroll area.');
+    return scroll.clientHeight <= 100 && scroll.scrollHeight > scroll.clientHeight;
+  })).toBe(true);
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new MessageEvent('message', { source: window, data: {
+      jsonrpc: '2.0',
+      method: 'ui/notifications/host-context-changed',
+      params: { displayMode: 'inline', containerDimensions: { width: 590, height: 80 } },
+    } }));
+  });
+  await expect.poll(() => grid.evaluate(element => {
+    const scroll = element.shadowRoot?.querySelector('.scroll');
+    if (!scroll) throw new Error('The Data Grid has no scroll area.');
+    return scroll.clientHeight;
+  })).toBe(48);
+});
