@@ -1,6 +1,7 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
 import { PACKAGES, REPO_ROOT } from './package-config.mts';
 
 /**
@@ -13,15 +14,27 @@ import { PACKAGES, REPO_ROOT } from './package-config.mts';
  *   core                      may import tokens and mcp-apps only
  *   a2ui                      may import core only
  *
- * This guard enforces that direction over the `src/` tree of every package
- * (`packages/<name>/src`, all `.ts` and `.tsx` files):
- * - `@ahling_dev/agent-ui-...` specifiers are checked against BOUNDARY_MATRIX.
- * - Relative specifiers that resolve into another package directory are
- *   checked the same way, so the direction cannot be bypassed by path.
+ * The guard enforces that direction, deny-by-default, over:
+ * - the `src/` tree of every package (`packages/<name>/src`, all
+ *   `.ts` and `.tsx` files), parsed with the TypeScript compiler:
+ *   static imports, side-effect imports, export-from, literal dynamic
+ *   `import()`, and literal `require` / `require.resolve` calls.
+ *   Comments and string contents cannot create or hide edges.
+ * - each package manifest's published dependency edges
+ *   (`dependencies`, `peerDependencies`, `optionalDependencies`), so a
+ *   forbidden edge cannot exist only in package.json.
  *
- * Static check (no type resolution): it reads import/export specifier
- * text. Adding a new edge means a new manifest dependency and a reviewed
- * BOUNDARY_MATRIX change in the same PR.
+ * Known, documented limits:
+ * - Non-literal `import()` arguments are resolved at call time and are
+ *   not checkable statically; the guard counts them in its summary. One
+ *   intentional instance exists: `defaultA2uiLoader` in
+ *   `packages/core/src/mcp-server/validation.ts`, whose design note
+ *   explains why core must never declare a build-time dependency on
+ *   `packages/a2ui` (consumer-side, opt-in, call-time only).
+ * - `createRequire(...)` results are tracked only at their call sites.
+ *
+ * A new edge means a manifest dependency plus a reviewed BOUNDARY_MATRIX
+ * change in the same PR.
  */
 
 export interface BoundaryPackage {
@@ -30,9 +43,9 @@ export interface BoundaryPackage {
 }
 
 export interface BoundaryViolation {
-  /** Path relative to the checked root. */
+  /** Path relative to the checked root (a manifest edge has no line). */
   file: string;
-  line: number;
+  line: number | null;
   specifier: string;
   fromPackage: string;
   toPackage: string;
@@ -41,7 +54,15 @@ export interface BoundaryViolation {
 export interface BoundaryCheckResult {
   violations: BoundaryViolation[];
   filesScanned: number;
-  crossPackageImports: number;
+  /** Counted cross-package edges: source + manifest. */
+  edges: number;
+  /**
+   * The deduplicated topology of counted cross-package edges,
+   * `"<from> -> <to>"`, sorted. Pins the direction in the fixture.
+   */
+  edgePairs: string[];
+  /** Counted non-literal dynamic imports (not statically checkable). */
+  uncheckedDynamicImports: number;
 }
 
 /**
@@ -68,31 +89,92 @@ export function packageForSpecifier(specifier: string): string | null {
   return name.startsWith(PACKAGE_PREFIX) && name !== PACKAGE_PREFIX ? name : null;
 }
 
-function lineAt(text: string, index: number): number {
-  let line = 1;
-  for (let i = 0; i < index; i += 1) if (text[i] === '\n') line += 1;
-  return line;
+function isLiteral(node: ts.Node): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral {
+  return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 }
 
-const SPECIFIER_PATTERNS: Array<{ re: RegExp; group: 1 | 2 }> = [
-  // import { a } from 'x' / import type ... / export ... from 'x' (multi-line safe)
-  { re: /(?:^|[\n;])\s*(?:import|export)[^;]*?from\s+['"]([^'"]+)['"]/g, group: 1 },
-  // side-effect import 'x'
-  { re: /(?:^|[\n;])\s*import\s+['"]([^'"]+)['"]/g, group: 1 },
-  // dynamic import('x')
-  { re: /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g, group: 1 },
-];
+/**
+ * A dynamic `import()` call. Written against the public API: TS 5.9's
+ * runtime exports `isImportCall`, but its declaration file does not, so the
+ * check uses the stable `SyntaxKind.ImportKeyword` the runtime guard wraps.
+ */
+function isImportCall(node: ts.Node): node is ts.CallExpression {
+  return ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword;
+}
 
-function specifiersIn(text: string): Array<{ specifier: string; line: number }> {
-  const found: Array<{ specifier: string; line: number }> = [];
-  for (const { re, group } of SPECIFIER_PATTERNS) {
-    re.lastIndex = 0;
-    let match: RegExpExecArray | null;
-    while ((match = re.exec(text)) !== null) {
-      found.push({ specifier: match[group] as string, line: lineAt(text, match.index) });
-    }
+function requireCallee(node: ts.CallExpression): boolean {
+  const { expression } = node;
+  if (ts.isIdentifier(expression)) return expression.text === 'require';
+  if (
+    ts.isPropertyAccessExpression(expression) &&
+    ts.isIdentifier(expression.expression) &&
+    expression.expression.text === 'require' &&
+    expression.name.text === 'resolve'
+  ) {
+    return true;
   }
-  return found;
+  return false;
+}
+
+interface Edge {
+  specifier: string;
+  line: number;
+}
+
+function edgesInSourceFile(sourceFile: ts.SourceFile): Edge[] {
+  const edges: Edge[] = [];
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isImportDeclaration(node) &&
+      node.moduleSpecifier &&
+      isLiteral(node.moduleSpecifier)
+    ) {
+      edges.push({ specifier: node.moduleSpecifier.text, line: lineOf(sourceFile, node) });
+    } else if (
+      ts.isExportDeclaration(node) &&
+      node.moduleSpecifier &&
+      isLiteral(node.moduleSpecifier)
+    ) {
+      edges.push({ specifier: node.moduleSpecifier.text, line: lineOf(sourceFile, node) });
+    } else if (
+      ts.isImportEqualsDeclaration(node) &&
+      ts.isExternalModuleReference(node.moduleReference) &&
+      isLiteral(node.moduleReference.expression)
+    ) {
+      edges.push({ specifier: node.moduleReference.expression.text, line: lineOf(sourceFile, node) });
+    } else if (isImportCall(node)) {
+      const arg = node.arguments[0];
+      if (arg && isLiteral(arg)) {
+        edges.push({ specifier: arg.text, line: lineOf(sourceFile, node) });
+      }
+    } else if (ts.isCallExpression(node) && requireCallee(node)) {
+      const arg = node.arguments[0];
+      if (arg && isLiteral(arg)) {
+        edges.push({ specifier: arg.text, line: lineOf(sourceFile, node) });
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return edges;
+}
+
+/** Count of non-literal dynamic imports in a source file. */
+function uncheckedDynamicImportsIn(sourceFile: ts.SourceFile): number {
+  let count = 0;
+  const visit = (node: ts.Node): void => {
+    if (isImportCall(node)) {
+      const arg = node.arguments[0];
+      if (!(arg && isLiteral(arg))) count += 1;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return count;
+}
+
+function lineOf(sourceFile: ts.SourceFile, node: ts.Node): number {
+  return sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1;
 }
 
 async function collectFiles(directory: string, out: string[]): Promise<void> {
@@ -117,61 +199,146 @@ function packageDirectoryOf(absolute: string, root: string, packages: BoundaryPa
   return null;
 }
 
+function packageNameForDirectory(
+  base: string,
+  root: string,
+  packages: BoundaryPackage[],
+): string | null {
+  return packages.find(({ directory }) => resolve(root, directory) === base)?.name ?? null;
+}
+
+function relativePath(file: string, root: string): string {
+  return file.slice(root.length + sep.length).split(sep).join('/');
+}
+
+interface EdgeTarget {
+  target: string | null;
+  /** Non-literal dynamic import: not statically checkable. */
+  unchecked?: boolean;
+}
+
+function targetForSpecifier(
+  specifier: string,
+  file: string,
+  root: string,
+  fromDirectory: string,
+  packages: BoundaryPackage[],
+): EdgeTarget {
+  if (specifier.startsWith(PACKAGE_PREFIX)) {
+    return { target: packageForSpecifier(specifier) };
+  }
+  if (specifier.startsWith('./') || specifier.startsWith('../')) {
+    const base = packageDirectoryOf(resolve(dirname(file), specifier), root, packages);
+    if (base !== null && base !== resolve(root, fromDirectory)) {
+      return { target: packageNameForDirectory(base, root, packages) };
+    }
+    return { target: null };
+  }
+  // baseUrl bare paths (tsconfig.base.json sets baseUrl to the repo root):
+  // `packages/<name>/...` names a package without its import specifier.
+  if (specifier.startsWith('packages/')) {
+    const base = packageDirectoryOf(resolve(root, specifier), root, packages);
+    if (base !== null && base !== resolve(root, fromDirectory)) {
+      return { target: packageNameForDirectory(base, root, packages) };
+    }
+  }
+  return { target: null };
+}
+
+async function manifestDependencyEdges(
+  root: string,
+  from: BoundaryPackage,
+): Promise<Array<{ specifier: string; target: string }>> {
+  // A missing or unparseable manifest is a gate failure, not an empty edge
+  // set: a forbidden edge must not be able to hide in a manifest the guard
+  // silently skips.
+  const manifest = JSON.parse(
+    await readFile(join(root, from.directory, 'package.json'), 'utf8'),
+  ) as {
+    dependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+    optionalDependencies?: Record<string, string>;
+  };
+  const edges: Array<{ specifier: string; target: string }> = [];
+  for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies'] as const) {
+    for (const dep of Object.keys(manifest[field] ?? {})) {
+      const target = packageForSpecifier(dep);
+      if (target !== null) edges.push({ specifier: dep, target });
+    }
+  }
+  return edges;
+}
+
 export async function checkPackageBoundaries(
   root: string = REPO_ROOT,
   packages: BoundaryPackage[] = PACKAGES,
 ): Promise<BoundaryCheckResult> {
   const violations: BoundaryViolation[] = [];
+  const edgePairSet = new Set<string>();
   let filesScanned = 0;
-  let crossPackageImports = 0;
+  let edges = 0;
+  let uncheckedDynamicImports = 0;
+
+  const record = (
+    file: string,
+    line: number | null,
+    specifier: string,
+    fromName: string,
+    target: string,
+  ): void => {
+    edges += 1;
+    edgePairSet.add(`${fromName} -> ${target}`);
+    const allowed = BOUNDARY_MATRIX[fromName] ?? [];
+    if (!allowed.includes(target)) {
+      violations.push({ file, line, specifier, fromPackage: fromName, toPackage: target });
+    }
+  };
 
   for (const { directory, name } of packages) {
     const src = join(root, directory, 'src');
+    const srcStats = await stat(src).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return null; // no src/ yet
+      throw error; // unreadable trees must not pass the gate silently
+    });
+    if (srcStats === null || !srcStats.isDirectory()) continue;
+
     const files: string[] = [];
-    try {
-      await collectFiles(src, files);
-    } catch {
-      continue; // package has no src/ yet
-    }
+    await collectFiles(src, files); // propagation: a failed scan fails the gate
     for (const file of files) {
       filesScanned += 1;
       const text = await readFile(file, 'utf8');
-      for (const { specifier, line } of specifiersIn(text)) {
-        let target: string | null = null;
-        if (specifier.startsWith(PACKAGE_PREFIX)) {
-          target = packageForSpecifier(specifier);
-        } else if (specifier.startsWith('./') || specifier.startsWith('../')) {
-          const resolved = resolve(dirname(file), specifier);
-          const base = packageDirectoryOf(resolved, root, packages);
-          if (base !== null && base !== resolve(root, directory)) {
-            target = packages.find(({ directory: d }) => resolve(root, d) === base)?.name ?? null;
-          }
-        }
+      const scriptKind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+      const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true, scriptKind);
+      uncheckedDynamicImports += uncheckedDynamicImportsIn(sourceFile);
+      for (const { specifier, line } of edgesInSourceFile(sourceFile)) {
+        const { target } = targetForSpecifier(specifier, file, root, directory, packages);
         if (target === null || target === name) continue;
-        crossPackageImports += 1;
-        const allowed = BOUNDARY_MATRIX[name] ?? [];
-        if (!allowed.includes(target)) {
-          violations.push({
-            file: file.slice(root.length + sep.length).split(sep).join('/'),
-            line,
-            specifier,
-            fromPackage: name,
-            toPackage: target,
-          });
-        }
+        record(relativePath(file, root), line, specifier, name, target);
       }
+    }
+
+    for (const { specifier, target } of await manifestDependencyEdges(root, { directory, name })) {
+      if (target === name) continue;
+      record(`${directory}/package.json`, null, specifier, name, target);
     }
   }
 
-  return { violations, filesScanned, crossPackageImports };
+  return {
+    violations,
+    filesScanned,
+    edges,
+    edgePairs: [...edgePairSet].sort(),
+    uncheckedDynamicImports,
+  };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const result = await checkPackageBoundaries();
   if (result.violations.length > 0) {
     for (const v of result.violations) {
+      const location = v.line === null ? v.file : `${v.file}:${v.line}`;
       const allowed = (BOUNDARY_MATRIX[v.fromPackage] ?? []).join(', ') || 'none (leaf package)';
-      console.error(`package boundary violation: ${v.file}:${v.line} imports '${v.specifier}'`);
+      console.error(`package boundary violation: ${location} imports '${v.specifier}'`);
       console.error(`  ${v.fromPackage} may import only: ${allowed}`);
     }
     console.error(
@@ -181,6 +348,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1);
   }
   console.log(
-    `PACKAGE-BOUNDARIES-OK files=${result.filesScanned} crossPackageImports=${result.crossPackageImports}`,
+    `PACKAGE-BOUNDARIES-OK files=${result.filesScanned} edges=${result.edges} ` +
+      `uncheckedDynamicImports=${result.uncheckedDynamicImports}`,
   );
 }
