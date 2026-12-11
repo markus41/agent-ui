@@ -17,12 +17,15 @@ import { PACKAGES, REPO_ROOT } from './package-config.mts';
  * The guard enforces that direction, deny-by-default, over:
  * - the `src/` tree of every package (`packages/<name>/src`, all
  *   `.ts` and `.tsx` files), parsed with the TypeScript compiler:
- *   static imports, side-effect imports, export-from, literal dynamic
- *   `import()`, and literal `require` / `require.resolve` calls.
+ *   static imports, side-effect imports, export-from,
+ *   `import x = require(...)`, literal dynamic `import()`, type-position
+ *   `import(...)` (including `typeof import(...)`), and literal
+ *   `require` / `require.resolve` calls.
  *   Comments and string contents cannot create or hide edges.
  * - each package manifest's published dependency edges
  *   (`dependencies`, `peerDependencies`, `optionalDependencies`), so a
- *   forbidden edge cannot exist only in package.json.
+ *   forbidden edge cannot exist only in package.json. The manifest is
+ *   checked even when `src/` is absent or empty.
  *
  * Known, documented limits:
  * - Non-literal `import()` arguments are resolved at call time and are
@@ -121,8 +124,22 @@ interface Edge {
   line: number;
 }
 
-function edgesInSourceFile(sourceFile: ts.SourceFile): Edge[] {
+interface ScanSummary {
+  edges: Edge[];
+  /** Non-literal dynamic imports, not statically checkable. */
+  unchecked: number;
+}
+
+/**
+ * Every import/export form that can create a module edge, in one pass:
+ * static and side-effect imports, `export ... from`, `import x = require(...)`,
+ * literal dynamic `import()`, type-position `import(...)` (including
+ * `typeof import(...)`), and literal `require` / `require.resolve` calls.
+ * Non-literal dynamic import arguments are counted, not resolved.
+ */
+function scanSourceFile(sourceFile: ts.SourceFile): ScanSummary {
   const edges: Edge[] = [];
+  let unchecked = 0;
   const visit = (node: ts.Node): void => {
     if (
       ts.isImportDeclaration(node) &&
@@ -146,6 +163,17 @@ function edgesInSourceFile(sourceFile: ts.SourceFile): Edge[] {
       const arg = node.arguments[0];
       if (arg && isLiteral(arg)) {
         edges.push({ specifier: arg.text, line: lineOf(sourceFile, node) });
+      } else {
+        unchecked += 1;
+      }
+    } else if (ts.isImportTypeNode(node)) {
+      // Type-position import(): the parsed argument is a LiteralType whose
+      // `literal` is the module specifier (TS 5.9 AST).
+      const arg = node.argument;
+      if (ts.isLiteralTypeNode(arg) && isLiteral(arg.literal)) {
+        edges.push({ specifier: arg.literal.text, line: lineOf(sourceFile, node) });
+      } else {
+        unchecked += 1;
       }
     } else if (ts.isCallExpression(node) && requireCallee(node)) {
       const arg = node.arguments[0];
@@ -156,21 +184,7 @@ function edgesInSourceFile(sourceFile: ts.SourceFile): Edge[] {
     ts.forEachChild(node, visit);
   };
   visit(sourceFile);
-  return edges;
-}
-
-/** Count of non-literal dynamic imports in a source file. */
-function uncheckedDynamicImportsIn(sourceFile: ts.SourceFile): number {
-  let count = 0;
-  const visit = (node: ts.Node): void => {
-    if (isImportCall(node)) {
-      const arg = node.arguments[0];
-      if (!(arg && isLiteral(arg))) count += 1;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
-  return count;
+  return { edges, unchecked };
 }
 
 function lineOf(sourceFile: ts.SourceFile, node: ts.Node): number {
@@ -300,23 +314,27 @@ export async function checkPackageBoundaries(
       if (error.code === 'ENOENT') return null; // no src/ yet
       throw error; // unreadable trees must not pass the gate silently
     });
-    if (srcStats === null || !srcStats.isDirectory()) continue;
-
-    const files: string[] = [];
-    await collectFiles(src, files); // propagation: a failed scan fails the gate
-    for (const file of files) {
-      filesScanned += 1;
-      const text = await readFile(file, 'utf8');
-      const scriptKind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-      const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true, scriptKind);
-      uncheckedDynamicImports += uncheckedDynamicImportsIn(sourceFile);
-      for (const { specifier, line } of edgesInSourceFile(sourceFile)) {
-        const { target } = targetForSpecifier(specifier, file, root, directory, packages);
-        if (target === null || target === name) continue;
-        record(relativePath(file, root), line, specifier, name, target);
+    if (srcStats !== null && srcStats.isDirectory()) {
+      const files: string[] = [];
+      await collectFiles(src, files); // propagation: a failed scan fails the gate
+      for (const file of files) {
+        filesScanned += 1;
+        const text = await readFile(file, 'utf8');
+        const scriptKind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+        const sourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true, scriptKind);
+        const { edges: fileEdges, unchecked } = scanSourceFile(sourceFile);
+        uncheckedDynamicImports += unchecked;
+        for (const { specifier, line } of fileEdges) {
+          const { target } = targetForSpecifier(specifier, file, root, directory, packages);
+          if (target === null || target === name) continue;
+          record(relativePath(file, root), line, specifier, name, target);
+        }
       }
     }
 
+    // Manifest edges are checked regardless of src/ presence: a forbidden
+    // dependency must not be able to hide in a package whose source
+    // directory is absent or empty.
     for (const { specifier, target } of await manifestDependencyEdges(root, { directory, name })) {
       if (target === name) continue;
       record(`${directory}/package.json`, null, specifier, name, target);

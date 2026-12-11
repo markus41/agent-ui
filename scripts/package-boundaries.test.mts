@@ -85,6 +85,10 @@ await test('reverse, skipping and manifest-only imports are reported with a loca
       'packages/a2ui/src/index.ts':
         `import { skipped } from '${NAMES.tokens}';\nimport { sibling } from '${NAMES['ag-ui']}';\nexport const f = 6;\n`,
       'packages/ag-ui/src/index.ts': `export const leaf = 1;\n`,
+      // Type-position import in a leaf: `typeof import(...)` parses as an
+      // ImportTypeNode, not a call expression, and is checked the same way.
+      'packages/ag-ui/src/type-position.ts':
+        `export type Core = typeof import('${NAMES.core}');\n`,
     },
     {
       // A forbidden edge that exists only in a manifest, not in source.
@@ -101,6 +105,7 @@ await test('reverse, skipping and manifest-only imports are reported with a loca
         `${NAMES.a2ui} -> ${NAMES.tokens}`,
         `${NAMES.core} -> ${NAMES.a2ui}`,
         `${NAMES.core} -> ${NAMES.a2ui}`,
+        `${NAMES['ag-ui']} -> ${NAMES.core}`,
         `${NAMES['mcp-apps']} -> ${NAMES['ag-ui']}`,
         `${NAMES['mcp-apps']} -> ${NAMES.core}`,
         `${NAMES.tokens} -> ${NAMES.core}`,
@@ -119,15 +124,17 @@ await test('reverse, skipping and manifest-only imports are reported with a loca
       }
     }
     // The topology counts allowed edges too, deduplicated.
+    // The topology counts allowed edges too, deduplicated and sorted.
     assert.deepEqual(result.edgePairs, [
       `${NAMES.a2ui} -> ${NAMES['ag-ui']}`,
       `${NAMES.a2ui} -> ${NAMES.tokens}`,
       `${NAMES.core} -> ${NAMES.a2ui}`,
       `${NAMES.core} -> ${NAMES['mcp-apps']}`,
+      `${NAMES['ag-ui']} -> ${NAMES.core}`,
       `${NAMES['mcp-apps']} -> ${NAMES['ag-ui']}`,
       `${NAMES['mcp-apps']} -> ${NAMES.core}`,
       `${NAMES.tokens} -> ${NAMES.core}`,
-    ]);
+    ].sort());
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -185,6 +192,27 @@ await test('comments and string contents cannot create or hide edges', async () 
     const result = await checkPackageBoundaries(root, PACKAGES);
     assert.deepEqual(result.violations, []);
     assert.deepEqual(result.edgePairs, []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+await test('a package without src/ still gets its manifest checked', async () => {
+  const root = await makeTree(
+    {
+      // mcp-apps deliberately has no src/ directory at all.
+      'packages/tokens/src/index.ts': `export const leaf = 1;\n`,
+    },
+    { 'packages/mcp-apps': { [NAMES['ag-ui']]: '*' } },
+  );
+  try {
+    const result = await checkPackageBoundaries(root, PACKAGES);
+    assert.deepEqual(
+      result.violations.map((v) => `${v.file} ${v.fromPackage} -> ${v.toPackage}`),
+      [`packages/mcp-apps/package.json ${NAMES['mcp-apps']} -> ${NAMES['ag-ui']}`],
+    );
+    assert.equal(result.filesScanned, 1);
+    assert.deepEqual(result.edgePairs, [`${NAMES['mcp-apps']} -> ${NAMES['ag-ui']}`]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
