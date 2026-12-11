@@ -17,6 +17,7 @@ export type ButtonIconPlacement = (typeof BUTTON_ICON_PLACEMENTS)[number];
 const MAX_ACCESSIBLE_LABEL_LENGTH = 300;
 const MAX_CONTROLS_LENGTH = 256;
 const ID_REFERENCE_LIST = /^[A-Za-z][\w:.-]*(?:\s+[A-Za-z][\w:.-]*)*$/;
+const lastCanActivate = new WeakMap<Button, boolean>();
 
 const STATE_COPY = {
   loading: { title: 'Loading this control' },
@@ -191,7 +192,6 @@ export class Button extends SurfaceElement {
 
   @state() private accessor toolbarTabStop = true;
   private toolbarOwner: HTMLElement | undefined;
-  private lastCanActivate: boolean | undefined;
 
   /** Whether the action this control started is still running. */
   @property({ type: Boolean, reflect: true }) accessor busy = false;
@@ -255,14 +255,15 @@ export class Button extends SurfaceElement {
     // fallback (see tools/guards/palette-contract.test.ts).
     this.setAttribute('data-palette', this.tone);
     const canActivate = this.canActivate;
+    const previousCanActivate = lastCanActivate.get(this);
     if (
-      this.lastCanActivate !== undefined &&
-      this.lastCanActivate !== canActivate &&
+      previousCanActivate !== undefined &&
+      previousCanActivate !== canActivate &&
       this.toolbarOwner
     ) {
       this.dispatchEvent(new CustomEvent('aui-toolbar-item-availability', { bubbles: true }));
     }
-    this.lastCanActivate = canActivate;
+    lastCanActivate.set(this, canActivate);
   }
 
   override focus(options?: FocusOptions): void {

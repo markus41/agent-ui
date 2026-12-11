@@ -18,6 +18,8 @@ const STATE_COPY = {
   offline: { title: 'Actions are unavailable offline', action: 'Reconnect' },
 } as const satisfies SurfaceStateCopy;
 
+const availabilityListeners = new WeakMap<Toolbar, () => void>();
+
 @customElement('aui-toolbar')
 export class Toolbar extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
@@ -42,12 +44,20 @@ export class Toolbar extends SurfaceElement {
       attributes: true,
       attributeFilter: ['busy', 'disabled', 'hidden', 'state'],
     });
-    this.addEventListener('aui-toolbar-item-availability', this.onItemAvailability);
+    const onItemAvailability = (): void => {
+      this.syncButtons();
+    };
+    availabilityListeners.set(this, onItemAvailability);
+    this.addEventListener('aui-toolbar-item-availability', onItemAvailability);
     this.syncButtons();
   }
 
   override disconnectedCallback(): void {
-    this.removeEventListener('aui-toolbar-item-availability', this.onItemAvailability);
+    const onItemAvailability = availabilityListeners.get(this);
+    if (onItemAvailability) {
+      this.removeEventListener('aui-toolbar-item-availability', onItemAvailability);
+      availabilityListeners.delete(this);
+    }
     this.observer.disconnect();
     this.restoreDeparted([]);
     this.active = undefined;
@@ -80,10 +90,6 @@ export class Toolbar extends SurfaceElement {
       item instanceof Button && item.parentElement === this,
     );
   }
-
-  private readonly onItemAvailability = (): void => {
-    this.syncButtons();
-  };
 
   private readonly onFocusIn = (event: FocusEvent): void => {
     const button = this.directButton(event);
