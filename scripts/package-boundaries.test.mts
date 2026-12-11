@@ -98,32 +98,25 @@ await test('reverse, skipping and manifest-only imports are reported with a loca
   );
   try {
     const result = await checkPackageBoundaries(root, PACKAGES);
+    // Every violation is pinned by exact file AND line (manifest edges have
+    // no line): an off-by-one or constant line in the scanner fails this.
     assert.deepEqual(
-      result.violations.map((v) => `${v.fromPackage} -> ${v.toPackage}`).sort(),
+      result.violations
+        .map((v) => `${v.file}:${v.line === null ? 'manifest' : v.line} ${v.fromPackage} -> ${v.toPackage}`)
+        .sort(),
       [
-        `${NAMES.a2ui} -> ${NAMES['ag-ui']}`,
-        `${NAMES.a2ui} -> ${NAMES.tokens}`,
-        `${NAMES.core} -> ${NAMES.a2ui}`,
-        `${NAMES.core} -> ${NAMES.a2ui}`,
-        `${NAMES['ag-ui']} -> ${NAMES.core}`,
-        `${NAMES['mcp-apps']} -> ${NAMES['ag-ui']}`,
-        `${NAMES['mcp-apps']} -> ${NAMES.core}`,
-        `${NAMES.tokens} -> ${NAMES.core}`,
-        `${NAMES.tokens} -> ${NAMES.core}`,
-        `${NAMES.tokens} -> ${NAMES.core}`,
+        `packages/a2ui/src/index.ts:1 ${NAMES.a2ui} -> ${NAMES.tokens}`,
+        `packages/a2ui/src/index.ts:2 ${NAMES.a2ui} -> ${NAMES['ag-ui']}`,
+        `packages/ag-ui/src/type-position.ts:1 ${NAMES['ag-ui']} -> ${NAMES.core}`,
+        `packages/core/src/index.ts:1 ${NAMES.core} -> ${NAMES.a2ui}`,
+        `packages/core/src/relative-bypass.ts:1 ${NAMES.core} -> ${NAMES.a2ui}`,
+        `packages/mcp-apps/package.json:manifest ${NAMES['mcp-apps']} -> ${NAMES['ag-ui']}`,
+        `packages/mcp-apps/src/index.ts:1 ${NAMES['mcp-apps']} -> ${NAMES.core}`,
+        `packages/tokens/package.json:manifest ${NAMES.tokens} -> ${NAMES.core}`,
+        `packages/tokens/src/index.ts:1 ${NAMES.tokens} -> ${NAMES.core}`,
+        `packages/tokens/src/index.ts:2 ${NAMES.tokens} -> ${NAMES.core}`,
       ].sort(),
     );
-    // Source violations carry an openable location; manifest ones name the
-    // manifest file and have no line.
-    for (const v of result.violations) {
-      assert.ok(v.file.startsWith('packages/'), v.file);
-      if (v.file.endsWith('package.json')) {
-        assert.equal(v.line, null);
-      } else {
-        assert.ok(v.line >= 1, String(v.line));
-      }
-    }
-    // The topology counts allowed edges too, deduplicated.
     // The topology counts allowed edges too, deduplicated and sorted.
     assert.deepEqual(result.edgePairs, [
       `${NAMES.a2ui} -> ${NAMES['ag-ui']}`,
