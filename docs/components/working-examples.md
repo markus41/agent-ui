@@ -31,6 +31,7 @@ Start with the [working examples](../../catalog/recipes/) when you have a task t
 | Reuse the visual system | Open **Theme colors** on the [tokens page](../../catalog/tokens.html). Copy the CSS after you check ordinary borders, focus, and warning states. |
 | Find a demo or its source | Open **Watch or open a demo**. Filter by format to find the live example, captioned video, stills, comparison, architecture, or starter. |
 | Run the same task through two kinds of host | [Review queue in A2UI and Effect](../effect/review-queue-hosts.md) |
+| Keep document selections across pages and retry failed items | [Bulk review across pages](bulk-review.md) |
 | Deliver a sandboxed, interactive app to an MCP host | [MCP Apps quick start](../mcp-apps/quick-start.md) |
 
 Any approval or send receipt you see in these examples belongs to a fixture. A consumer owns its actual authorization, send, execute, and persistence paths.
