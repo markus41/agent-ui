@@ -34,3 +34,23 @@ it('releases a slotted button when its toolbar is disconnected', async () => {
     italic.remove();
   }
 });
+
+it('resyncs when a button recovers via a property change', async () => {
+  const toolbar = new Toolbar();
+  toolbar.label = 'Actions';
+  const save = button('');
+  toolbar.append(save);
+  document.body.append(toolbar);
+
+  try {
+    await toolbar.updateComplete;
+    await save.updateComplete;
+    expect(save.shadowRoot?.querySelector('button')?.tabIndex).toBe(-1);
+
+    save.label = 'Save';
+    await save.updateComplete;
+    expect(save.shadowRoot?.querySelector('button')?.getAttribute('tabindex')).toBeNull();
+  } finally {
+    toolbar.remove();
+  }
+});

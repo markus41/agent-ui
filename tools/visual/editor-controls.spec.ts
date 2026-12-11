@@ -125,6 +125,43 @@ test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activ
   await page.getByRole('button', { name: 'Before formatting' }).focus();
   await page.keyboard.press('Tab');
   await expect(bold).toBeFocused();
+
+  await group.evaluate((element) => {
+    const moreHost = document.createElement('aui-button');
+    moreHost.setAttribute('label', 'More');
+    moreHost.setAttribute('state', 'ready');
+    element.append(moreHost);
+  });
+  const more = group.getByRole('button', { name: 'More' });
+  await boldHost.evaluate((element) => {
+    element.setAttribute('busy', '');
+  });
+  await expect(bold).toHaveAttribute('tabindex', '-1');
+  await page.keyboard.press('End');
+  await expect(more).toBeFocused();
+
+  const moreHost = group.locator('aui-button[label="More"]');
+  await moreHost.evaluate((element) => {
+    element.setAttribute('busy', '');
+  });
+  await expect(more).toHaveAttribute('tabindex', '-1');
+  await page.keyboard.press('Home');
+  await expect(italic).toBeFocused();
+
+  await group.evaluate((toolbar) => {
+    const dynamicToolbar = document.createElement('aui-toolbar');
+    dynamicToolbar.setAttribute('label', 'Dynamic');
+    const save = document.createElement('aui-button') as HTMLElement & { label: string };
+    save.setAttribute('state', 'ready');
+    dynamicToolbar.append(save);
+    toolbar.after(dynamicToolbar);
+  });
+  const dynamicSave = page.locator('aui-toolbar[label="Dynamic"] aui-button');
+  await expect(dynamicSave).toHaveJSProperty('isConnected', true);
+  await dynamicSave.evaluate((element) => {
+    (element as HTMLElement & { label: string }).label = 'Save';
+  });
+  await expect(dynamicSave.getByRole('button', { name: 'Save' })).toHaveJSProperty('tabIndex', 0);
 });
 
 test('Disclosure uses native keyboard operation and keeps projected values', async ({ page }) => {

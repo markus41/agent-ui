@@ -191,6 +191,7 @@ export class Button extends SurfaceElement {
 
   @state() private accessor toolbarTabStop = true;
   private toolbarOwner: HTMLElement | undefined;
+  private lastCanActivate: boolean | undefined;
 
   /** Whether the action this control started is still running. */
   @property({ type: Boolean, reflect: true }) accessor busy = false;
@@ -253,6 +254,15 @@ export class Button extends SurfaceElement {
     // the roles resolve to the inherited defaults, which is the intended
     // fallback (see tools/guards/palette-contract.test.ts).
     this.setAttribute('data-palette', this.tone);
+    const canActivate = this.canActivate;
+    if (
+      this.lastCanActivate !== undefined &&
+      this.lastCanActivate !== canActivate &&
+      this.toolbarOwner
+    ) {
+      this.dispatchEvent(new CustomEvent('aui-toolbar-item-availability', { bubbles: true }));
+    }
+    this.lastCanActivate = canActivate;
   }
 
   override focus(options?: FocusOptions): void {

@@ -193,6 +193,11 @@
   .root[aria-pressed='true']:not(:disabled) {
     border-color: Highlight;
   }
+
+  :host([variant='outline']) .root[aria-pressed='true']:not(:disabled),
+  :host([variant='ghost']) .root[aria-pressed='true']:not(:disabled) {
+    border-color: Highlight;
+  }
 }
 
 /* Disabled fades the FILL and the label, never the boundary. `opacity` on the

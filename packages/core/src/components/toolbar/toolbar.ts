@@ -42,10 +42,12 @@ export class Toolbar extends SurfaceElement {
       attributes: true,
       attributeFilter: ['busy', 'disabled', 'hidden', 'state'],
     });
+    this.addEventListener('aui-toolbar-item-availability', this.onItemAvailability);
     this.syncButtons();
   }
 
   override disconnectedCallback(): void {
+    this.removeEventListener('aui-toolbar-item-availability', this.onItemAvailability);
     this.observer.disconnect();
     this.restoreDeparted([]);
     this.active = undefined;
@@ -79,6 +81,10 @@ export class Toolbar extends SurfaceElement {
     );
   }
 
+  private readonly onItemAvailability = (): void => {
+    this.syncButtons();
+  };
+
   private readonly onFocusIn = (event: FocusEvent): void => {
     const button = this.directButton(event);
     if (!button) return;
@@ -95,7 +101,8 @@ export class Toolbar extends SurfaceElement {
     const navigation = this.orientation === 'vertical' ? this.navigation.vertical : this.navigation.horizontal;
     const target = navigation.targetFor(event, Math.max(0, index), enabled.length);
     if (target === null) return;
-    const next = index < 0 ? this.active : enabled.at(target);
+    const isBoundaryKey = event.key === 'Home' || event.key === 'End';
+    const next = index < 0 && !isBoundaryKey ? this.active : enabled.at(target);
     next?.focus();
   };
 

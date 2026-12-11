@@ -804,7 +804,11 @@ function slotDemo(entry, slotId, props: ExampleProps = {}) {
   const namedDemo = NAMED_SLOT_DEMOS[entry.name]?.[slotId || 'children'];
   if (namedDemo) {
     const specimen = namedDemo(props);
-    if (specimen) add(specimen);
+    if (specimen instanceof DocumentFragment) {
+      for (const child of Array.from(specimen.children)) add(child);
+    } else if (specimen) {
+      add(specimen);
+    }
     return fragment;
   }
 

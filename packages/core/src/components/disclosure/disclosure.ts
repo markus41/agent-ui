@@ -27,7 +27,11 @@ export class Disclosure extends SurfaceElement {
 
   private readonly onToggle = (event: Event): void => {
     const details = event.currentTarget;
-    if (!(details instanceof HTMLDetailsElement) || details.open === this.open) return;
+    if (
+      !(details instanceof HTMLDetailsElement) ||
+      details !== this.renderRoot.querySelector('details') ||
+      details.open === this.open
+    ) return;
     this.open = details.open;
     this.dispatchEvent(new CustomEvent('aui-disclosure-toggled', {
       bubbles: true,
@@ -81,7 +85,9 @@ export const DisclosureEntry = defineComponent({
   preview: { props: { label: 'Try an example', state: 'ready' } },
   render: ({ props, children, dispatch }) => html`<aui-disclosure .label=${props.label}
     .open=${props.open ?? false} .state=${props.state}
-    @aui-disclosure-toggled=${(event: CustomEvent<{ open: boolean }>) => dispatch?.(event.detail)}
+    @aui-disclosure-toggled=${(event: CustomEvent<{ open: boolean }>) => {
+      if (event.target === event.currentTarget) dispatch?.(event.detail);
+    }}
   >${children('children')}</aui-disclosure>`,
 });
 
