@@ -102,7 +102,7 @@ await test('reverse, skipping and manifest-only imports are reported with a loca
     // no line): an off-by-one or constant line in the scanner fails this.
     assert.deepEqual(
       result.violations
-        .map((v) => `${v.file}:${v.line === null ? 'manifest' : v.line} ${v.fromPackage} -> ${v.toPackage}`)
+        .map((v) => `${v.file}:${v.line ?? 'manifest'} ${v.fromPackage} -> ${v.toPackage}`)
         .sort(),
       [
         `packages/a2ui/src/index.ts:1 ${NAMES.a2ui} -> ${NAMES.tokens}`,
