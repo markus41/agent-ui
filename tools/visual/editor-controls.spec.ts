@@ -17,7 +17,7 @@ test('Icon-only Button keeps its accessible name and falls back to visible text'
     Object.assign(element, {
       label: 'Back',
       accessibleLabel: 'Back to drafts',
-      iconSvg: icon.outerHTML,
+      iconSvg: new XMLSerializer().serializeToString(icon),
       iconOnly: true,
       size: 'lg',
       variant: 'outline',
@@ -151,7 +151,7 @@ test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activ
   await group.evaluate((toolbar) => {
     const dynamicToolbar = document.createElement('aui-toolbar');
     dynamicToolbar.setAttribute('label', 'Dynamic');
-    const save = document.createElement('aui-button') as HTMLElement & { label: string };
+    const save = document.createElement('aui-button');
     save.setAttribute('state', 'ready');
     dynamicToolbar.append(save);
     toolbar.after(dynamicToolbar);
@@ -159,7 +159,7 @@ test('Toolbar roves one Tab stop, skips unavailable buttons, and preserves activ
   const dynamicSave = page.locator('aui-toolbar[label="Dynamic"] aui-button');
   await expect(dynamicSave).toHaveJSProperty('isConnected', true);
   await dynamicSave.evaluate((element) => {
-    (element as HTMLElement & { label: string }).label = 'Save';
+    Object.assign(element, { label: 'Save' });
   });
   await expect(dynamicSave.getByRole('button', { name: 'Save' })).toHaveJSProperty('tabIndex', 0);
 });

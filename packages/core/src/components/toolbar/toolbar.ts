@@ -34,7 +34,7 @@ export class Toolbar extends SurfaceElement {
   };
   private readonly managed = new Set<Button>();
   private readonly observer = new MutationObserver(() => this.syncButtons());
-  private active: Button | undefined;
+  private active: HTMLElement | undefined;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -77,7 +77,7 @@ export class Toolbar extends SurfaceElement {
     const buttons = Array.from(this.children).filter((item): item is Button => item instanceof Button);
     this.restoreDeparted(buttons);
     const enabled = buttons.filter((button) => !button.hidden && button.canActivate);
-    if (!this.active || !enabled.includes(this.active)) this.active = enabled.at(0);
+    if (!(this.active instanceof Button) || !enabled.includes(this.active)) this.active = enabled.at(0);
     for (const button of buttons) {
       this.managed.add(button);
       button.setToolbarTabStop(this, button === this.active);
@@ -85,7 +85,7 @@ export class Toolbar extends SurfaceElement {
     return enabled;
   };
 
-  private directButton(event: Event): Button | undefined {
+  private directButton(event: Event) {
     return event.composedPath().find((item): item is Button =>
       item instanceof Button && item.parentElement === this,
     );
