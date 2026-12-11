@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "5eae4e5",
+  "commit": "102ac6d",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -746,6 +746,21 @@
       ],
       "variants": 2,
       "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Disclosure": {
+      "tagName": "aui-disclosure",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1931,6 +1946,21 @@
       ],
       "variants": 1,
       "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Toolbar": {
+      "tagName": "aui-toolbar",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
       "rulesEvaluated": 87,
       "violations": 0
     },

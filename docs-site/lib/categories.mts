@@ -19,7 +19,7 @@ export const CATEGORIES = [
     id: 'layout',
     label: 'Layout',
     blurb: 'The boxes everything else sits in: the surface shell, containers, stacks, grids, split panes and seams.',
-    members: ['SurfaceShell', 'Container', 'Box', 'Center', 'Flex', 'Stack', 'Grid', 'SimpleGrid', 'Wrap', 'Spacer', 'AspectRatio', 'Section', 'SplitShell', 'ResizeHandle', 'Separator'],
+    members: ['SurfaceShell', 'Container', 'Box', 'Center', 'Flex', 'Stack', 'Grid', 'SimpleGrid', 'Wrap', 'Spacer', 'AspectRatio', 'Section', 'Disclosure', 'SplitShell', 'ResizeHandle', 'Separator'],
   },
   {
     id: 'navigation',
@@ -37,7 +37,7 @@ export const CATEGORIES = [
     id: 'forms',
     label: 'Forms and input',
     blurb: 'Every way a person answers: fields, text, numbers, choices, toggles, sliders, files, filters, the button.',
-    members: ['Field', 'FieldGroup', 'Combobox', 'TextInput', 'Textarea', 'NumberInput', 'DateDurationInput', 'Select', 'Checkbox', 'RadioGroup', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
+    members: ['Field', 'FieldGroup', 'Combobox', 'TextInput', 'Textarea', 'NumberInput', 'DateDurationInput', 'Select', 'Checkbox', 'RadioGroup', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
   },
   {
     id: 'status',
