@@ -125,6 +125,17 @@ test('narrow tables group access details with the person and keep their row acti
   await page.keyboard.press('Enter');
   await expect(component).toHaveAttribute('data-menu-requested', member.id);
 
+  await component.evaluate(element => {
+    element.parentElement?.style.setProperty('display', 'grid');
+    element.parentElement?.style.setProperty('grid-template-columns', 'min-content');
+  });
+  const gridBounds = await component.boundingBox();
+  expect(gridBounds?.width).toBeGreaterThan(0);
+  expect((await table.boundingBox())?.width).toBe(gridBounds?.width);
+  expect(gridBounds && gridBounds.x + gridBounds.width).toBeLessThanOrEqual(390);
+  await expect(action).toBeFocused();
+
+  await component.evaluate(element => element.parentElement?.style.removeProperty('grid-template-columns'));
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(table.getByRole('columnheader')).toHaveCount(4);
   await expect(action).toBeFocused();

@@ -11,6 +11,8 @@
   inline-size: 100%;
   min-inline-size: 0;
   container-type: inline-size;
+  /* Intrinsic tracks need a width contribution when the percentage can't resolve. */
+  contain-intrinsic-inline-size: min(24rem, 100vi);
   font-family: var(--aui-font-sans, system-ui);
   color: var(--aui-text, #f7f9fc);
 }
