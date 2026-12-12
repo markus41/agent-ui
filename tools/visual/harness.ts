@@ -111,7 +111,7 @@ export async function startHarness(name: string): Promise<Harness> {
   // catalog off the built page. Any query works: `window.__CATALOG_NAMES__` is
   // set at module scope in the bundled script, before it even looks at
   // `entry`, so it is there whether or not this query names a real entry.
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.AUI_CHROMIUM_EXECUTABLE || undefined });
   const page = await browser.newPage();
   await page.goto(
     `${pageUrl}?${new URLSearchParams({

@@ -49,12 +49,30 @@ test('native table actions follow the browser keyboard model', async ({ page }) 
   await expect(page.locator('aui-menu')).toHaveCount(0);
 });
 
+function hasReadableWords(element: Element): boolean {
+  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
+  if (!(text instanceof Text)) return false;
+
+  const words = [...text.data.matchAll(/\S+/gu)];
+  const bounds = element.getBoundingClientRect();
+  const range = document.createRange();
+  return words.length > 0 && words.every(word => {
+    range.setStart(text, word.index);
+    range.setEnd(text, word.index + word[0].length);
+    const [rect, nextLine] = range.getClientRects();
+    return Boolean(rect && !nextLine &&
+      rect.left >= Math.max(0, bounds.left) - 1 &&
+      rect.right <= Math.min(innerWidth, bounds.right) + 1 &&
+      rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1);
+  });
+}
+
 test('narrow tables group access details with the person and keep their row action visible', async ({ page }) => {
   const member = {
     id: 'rivera',
     name: 'Alexandria Martínez Rivera',
     email: 'alex.rivera@northwind.example',
-    role: 'Regional operations manager',
+    role: 'Regional operations and compliance manager',
     standing: 'invited',
   };
   await page.setViewportSize({ width: 390, height: 680 });
@@ -69,18 +87,21 @@ test('narrow tables group access details with the person and keep their row acti
     });
   }, member);
   const table = page.getByRole('table', { name: 'People with access' });
-  expect(await table.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
+  const tableBounds = await table.boundingBox();
+  expect(tableBounds?.x).toBeGreaterThanOrEqual(0);
+  expect(tableBounds && tableBounds.x + tableBounds.width).toBeLessThanOrEqual(390);
   const row = table.getByRole('row').filter({ hasText: member.name });
   for (const value of [member.name, member.email, member.role]) {
     const text = row.getByText(value, { exact: true }).filter({ visible: true });
     await expect(text).toBeVisible();
-    expect(await text.evaluate(element => {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const { right } = range.getBoundingClientRect();
-      return range.getClientRects().length === 1 && right <= element.getBoundingClientRect().right + 1;
-    }), `The narrow row should show the entire ${value} on one line`).toBe(true);
+    expect(await text.evaluate(hasReadableWords), `The narrow row should show ${value} without splitting or clipping words`).toBe(true);
   }
+  const role = row.getByText(member.role, { exact: true }).filter({ visible: true });
+  expect(await role.evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getClientRects().length;
+  })).toBeGreaterThan(1);
   await expect(table.getByRole('columnheader')).toHaveCount(2);
   const identity = row.getByRole('cell').first();
   const details = await identity.ariaSnapshot();
@@ -92,6 +113,7 @@ test('narrow tables group access details with the person and keep their row acti
   await expect(action).toBeFocused();
   const bounds = await action.boundingBox();
   expect(bounds?.width).toBeGreaterThanOrEqual(44);
+  expect(bounds?.x).toBeGreaterThanOrEqual(0);
   expect(bounds && bounds.x + bounds.width).toBeLessThanOrEqual(390);
   await page.keyboard.press('Enter');
   await expect(component).toHaveAttribute('data-menu-requested', member.id);
