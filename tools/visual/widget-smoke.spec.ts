@@ -171,19 +171,23 @@ for (const component of ['avatar', 'person-profile', 'user-card']) {
   test(`${component} decodes its preview portrait without an asset server`, async ({ page }) => {
     await page.goto(await withHostCsp(`${component}.html`));
     await page.waitForFunction(tag => customElements.get(tag) !== undefined, `aui-${component}`);
-    await page.evaluate(() => {
+    const setPortrait = (imageUrl: string) => page.evaluate(imageUrl => {
       window.dispatchEvent(new MessageEvent('message', { source: window, data: {
         jsonrpc: '2.0',
         method: 'ui/notifications/tool-result',
         params: { content: [], structuredContent: {
-          state: 'ready', personId: 'maya', name: 'Maya Chen', imageUrl: './avatar-preview.png',
+          state: 'ready', personId: 'maya', name: 'Maya Chen', imageUrl,
         } },
       } }));
-    });
+    }, imageUrl);
+    await setPortrait('./avatar-preview.png#aui-catalog-preview');
 
     const portrait = page.locator('aui-avatar img');
     await expect(portrait).toBeVisible();
     await expect.poll(() => portrait.evaluate(image => image instanceof HTMLImageElement && image.naturalWidth)).toBe(64);
+
+    await setPortrait('./avatar-preview.png');
+    await expect(portrait).toHaveAttribute('src', './avatar-preview.png');
   });
 }
 

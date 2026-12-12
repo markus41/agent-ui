@@ -266,7 +266,7 @@ describe('Avatar entry', () => {
   });
 
   it('previews a same-origin relative picture, so no guard sweep makes a remote request', () => {
-    expect(String(AvatarEntry.preview?.props.imageUrl)).toBe('./avatar-preview.png');
+    expect(String(AvatarEntry.preview?.props.imageUrl)).toBe('./avatar-preview.png#aui-catalog-preview');
   });
 
   it('emits every declared part from its own preview payload', async () => {

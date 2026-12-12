@@ -82,6 +82,10 @@ test('narrow tables group access details with the person and keep their row acti
 
   const component = page.locator('aui-members-table');
   await component.evaluate((element, record) => {
+    const layout = document.createElement('div');
+    layout.style.display = 'flex';
+    element.before(layout);
+    layout.append(element);
     Object.assign(element, { members: [record] });
     element.addEventListener('aui-members-table-menu-requested', event => {
       if (event instanceof CustomEvent) element.setAttribute('data-menu-requested', event.detail.id);
@@ -89,6 +93,8 @@ test('narrow tables group access details with the person and keep their row acti
   }, member);
   const table = page.getByRole('table', { name: 'People with access' });
   const tableBounds = await table.boundingBox();
+  const componentBounds = await component.boundingBox();
+  expect(tableBounds?.width).toBe(componentBounds?.width);
   expect(tableBounds?.x).toBeGreaterThanOrEqual(0);
   expect(tableBounds && tableBounds.x + tableBounds.width).toBeLessThanOrEqual(390);
   const row = table.getByRole('row').filter({ hasText: member.name });
@@ -106,7 +112,7 @@ test('narrow tables group access details with the person and keep their row acti
   await expect(table.getByRole('columnheader')).toHaveCount(2);
   const identity = row.getByRole('cell').first();
   const details = await identity.ariaSnapshot();
-  for (const value of [member.name, member.email, member.role, member.standing]) {
+  for (const value of [member.name, member.email, 'Role:', member.role, 'Status:', member.standing]) {
     expect(details).toContain(value);
   }
   await page.keyboard.press('Tab');

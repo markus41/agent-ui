@@ -9,7 +9,7 @@
  * that have produced a blank page in a real host.
  */
 import { catalogComponentDirectory, WIDGET_URI_PREFIX, type CatalogComponentRecord, type CatalogDocument } from '../packages/core/src/mcp-server/catalog-document.ts';
-import { avatarPreviewMeta, avatarPreviewPath } from '../packages/core/src/components/avatar/preview-image.ts';
+import { avatarPreviewMeta, avatarPreviewPath, avatarPreviewReference } from '../packages/core/src/avatar-preview-image.ts';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -302,7 +302,7 @@ async function main() {
       component: component.name,
       tagName: component.tagName,
       directory: componentDirectory(component),
-      usesAvatarPreview: component.preview?.props.imageUrl === avatarPreviewPath,
+      usesAvatarPreview: component.preview?.props.imageUrl === avatarPreviewReference,
     })),
     {
       id: GENERIC_SURFACE_ID,

@@ -8,6 +8,7 @@
 
 :host {
   display: block;
+  inline-size: 100%;
   min-inline-size: 0;
   container-type: inline-size;
   font-family: var(--aui-font-sans, system-ui);
