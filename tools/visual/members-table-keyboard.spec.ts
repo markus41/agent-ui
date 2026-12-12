@@ -73,7 +73,7 @@ test('narrow tables group access details with the person and keep their row acti
     id: 'rivera',
     name: 'Alexandria Martínez Rivera',
     email: 'alex.rivera@northwind.example',
-    role: 'Regional operations and compliance manager',
+    role: 'Regional operations and regulatory compliance manager',
     standing: 'invited',
   };
   await page.setViewportSize({ width: 390, height: 680 });
@@ -115,6 +115,8 @@ test('narrow tables group access details with the person and keep their row acti
   for (const value of [member.name, member.email, 'Role:', member.role, 'Status:', member.standing]) {
     expect(details).toContain(value);
   }
+  expect(details.indexOf('Status:')).toBeLessThan(details.indexOf('Role:'));
+  expect((await row.boundingBox())?.y).toBe(tableBounds?.y);
   await page.keyboard.press('Tab');
   const action = row.getByRole('button', { name: `Manage ${member.name}` });
   await expect(action).toBeFocused();
