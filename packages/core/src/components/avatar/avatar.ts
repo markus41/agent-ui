@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import { avatarPreviewReference, embeddedAvatarPreview } from '../../avatar-preview-image.js';
+import { avatarPreviewReference, embeddedAvatarPreview } from './preview-image.js';
 import styles from './avatar.css?inline';
 
 const STATE_COPY = {

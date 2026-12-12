@@ -9,7 +9,6 @@ import { formatMessage, getLocaleContext } from '../../localization.js';
 // Bare specifier, never '../avatar/avatar.js': a relative path inlines the
 // avatar into this bundle and @customElement('aui-avatar') runs twice.
 import '@ahling_dev/agent-ui-core/components/avatar';
-import { avatarPreviewReference } from '../../avatar-preview-image.js';
 import styles from './person-profile.css?inline';
 
 const STATE_COPY = {
@@ -468,7 +467,7 @@ export const PersonProfileEntry = defineComponent({
       jobTitle: 'Operations Lead',
       department: 'Client Services',
       email: 'dana@example.com',
-      imageUrl: avatarPreviewReference,
+      imageUrl: './avatar-preview.png#aui-catalog-preview',
       presence: 'available',
       variant: 'expanded',
       contactActions: [

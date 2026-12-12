@@ -13,7 +13,6 @@ import type { SurfaceState } from '../../states.js';
 // and @customElement('aui-avatar') then runs twice -- "already been used with
 // this registry" the moment both modules load.
 import '@ahling_dev/agent-ui-core/components/avatar';
-import { avatarPreviewReference } from '../../avatar-preview-image.js';
 import styles from './user-card.css?inline';
 
 const STATE_COPY = {
@@ -302,7 +301,7 @@ export const UserCardEntry = defineComponent({
       // Ships as tools/preview-assets/avatar-preview.png, staged next to
       // every built catalog page — see Avatar's own preview for the fuller
       // note and tools/visual/page.ts's PREVIEW_ASSETS_DIR.
-      imageUrl: avatarPreviewReference,
+      imageUrl: './avatar-preview.png#aui-catalog-preview',
       // Every optional part turned on, because the catalog sweeps vary enum
       // props only — `email` and `menu` are reachable to them through this
       // payload alone, and a part nobody can observe is a styling contract
