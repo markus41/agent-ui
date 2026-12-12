@@ -158,6 +158,17 @@ export class MembersTable extends SurfaceElement {
     )
       ? (member.standing as MemberStanding)
       : 'active';
+    const role = member.role
+      ? html`<aui-tag part="role" label=${member.role} state="ready"></aui-tag>`
+      : nothing;
+    const status = html`
+      <aui-status-pill
+        part="standing"
+        label=${formatMessage(context, `membersTable.standing.${standing}`, standing)}
+        tone=${this.tone(standing)}
+        state="ready"
+      ></aui-status-pill>
+    `;
 
     return html`
       <tr class="row" part="row">
@@ -175,28 +186,13 @@ export class MembersTable extends SurfaceElement {
               ${member.email
                 ? html`<span class="email" part="email">${member.email}</span>`
                 : nothing}
+              <span class="compact-details">${role}${status}</span>
             </span>
           </span>
         </td>
 
-        <td class="cell cell-role" part="cell">
-          ${member.role
-            ? html`<aui-tag part="role" label=${member.role} state="ready"></aui-tag>`
-            : nothing}
-        </td>
-
-        <td class="cell cell-standing" part="cell">
-          <aui-status-pill
-            part="standing"
-            label=${formatMessage(
-              context,
-              `membersTable.standing.${standing}`,
-              standing,
-            )}
-            tone=${this.tone(standing)}
-            state="ready"
-          ></aui-status-pill>
-        </td>
+        <td class="cell cell-role" part="cell">${role}</td>
+        <td class="cell cell-standing" part="cell">${status}</td>
 
         <td class="cell cell-actions" part="cell">
           <button

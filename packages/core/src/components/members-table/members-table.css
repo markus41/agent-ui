@@ -72,21 +72,22 @@
   white-space: nowrap;
 }
 
-@container (max-width: 32rem) {
-  .cell {
-    padding-inline: var(--aui-space-1, 4px);
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
+.compact-details {
+  display: none;
+}
 
-  .cell-person,
+@container (max-width: 32rem) {
   .cell-role,
   .cell-standing {
-    inline-size: auto;
+    display: none;
   }
 
   .person-layout {
-    gap: var(--aui-space-1, 4px);
+    align-items: flex-start;
+  }
+
+  .cell-actions {
+    vertical-align: top;
   }
 
   .person-layout aui-avatar {
@@ -94,19 +95,22 @@
   }
 
   .name,
-  .email {
+  .email,
+  .compact-details aui-tag::part(label),
+  .compact-details aui-status-pill::part(label) {
     overflow-wrap: anywhere;
     white-space: normal;
   }
 
-  aui-tag::part(label),
-  aui-status-pill::part(label) {
-    max-inline-size: 12ch;
-    overflow-wrap: break-word;
-    white-space: normal;
+  .compact-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--aui-space-2, 8px);
+    margin-block-start: var(--aui-space-2, 8px);
   }
 
-  aui-status-pill {
+  .compact-details aui-status-pill {
     max-inline-size: 100%;
   }
 }
