@@ -45,3 +45,19 @@ test('native table actions follow the browser keyboard model', async ({ page }) 
   ]);
   await expect(page.locator('aui-menu')).toHaveCount(0);
 });
+
+test('narrow tables keep every column and the row action inside the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 680 });
+  await page.goto(PAGE_URL);
+  await page.waitForFunction(() => document.body.dataset.ready === 'true');
+
+  const table = page.getByRole('table', { name: 'People with access' });
+  expect(await table.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
+  for (const heading of ['Name', 'Role', 'Status', 'Actions']) {
+    await expect(table.getByRole('columnheader', { name: heading })).toHaveCount(1);
+  }
+  await page.keyboard.press('Tab');
+  const action = table.getByRole('button', { name: 'Manage Markus Ahling' });
+  await expect(action).toBeFocused();
+  expect(await action.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
+});

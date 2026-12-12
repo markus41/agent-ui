@@ -8,6 +8,8 @@
 
 :host {
   display: block;
+  min-inline-size: 0;
+  container-type: inline-size;
   font-family: var(--aui-font-sans, system-ui);
   color: var(--aui-text, #f7f9fc);
 }
@@ -68,6 +70,45 @@
 .cell-actions {
   inline-size: 1%;
   white-space: nowrap;
+}
+
+@container (max-width: 32rem) {
+  .cell {
+    padding-inline: var(--aui-space-1, 4px);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .cell-person,
+  .cell-role,
+  .cell-standing {
+    inline-size: auto;
+  }
+
+  .person-layout {
+    gap: var(--aui-space-1, 4px);
+  }
+
+  .person-layout aui-avatar {
+    flex: none;
+  }
+
+  .name,
+  .email {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  aui-tag::part(label),
+  aui-status-pill::part(label) {
+    max-inline-size: 12ch;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+
+  aui-status-pill {
+    max-inline-size: 100%;
+  }
 }
 
 .name {

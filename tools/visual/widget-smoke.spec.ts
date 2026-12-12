@@ -167,6 +167,26 @@ test('a tool result binds its structuredContent onto the slotted component', asy
   expect(problems, problems.join('\n')).toEqual([]);
 });
 
+for (const component of ['avatar', 'person-profile', 'user-card']) {
+  test(`${component} decodes its preview portrait without an asset server`, async ({ page }) => {
+    await page.goto(await withHostCsp(`${component}.html`));
+    await page.waitForFunction(tag => customElements.get(tag) !== undefined, `aui-${component}`);
+    await page.evaluate(() => {
+      window.dispatchEvent(new MessageEvent('message', { source: window, data: {
+        jsonrpc: '2.0',
+        method: 'ui/notifications/tool-result',
+        params: { content: [], structuredContent: {
+          state: 'ready', personId: 'maya', name: 'Maya Chen', imageUrl: './avatar-preview.png',
+        } },
+      } }));
+    });
+
+    const portrait = page.locator('aui-avatar img');
+    await expect(portrait).toBeVisible();
+    await expect.poll(() => portrait.evaluate(image => image instanceof HTMLImageElement && image.naturalWidth)).toBe(64);
+  });
+}
+
 test('a recipe app discards its previous view when a replacement result is invalid', async ({ page }) => {
   const server = createServer((_request, response) => {
     response.writeHead(200, { 'Content-Type': 'text/html', 'Content-Security-Policy': buildMcpAppCsp() });
