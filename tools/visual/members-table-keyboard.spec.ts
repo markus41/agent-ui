@@ -59,11 +59,12 @@ function hasReadableWords(element: Element): boolean {
   return words.length > 0 && words.every(word => {
     range.setStart(text, word.index);
     range.setEnd(text, word.index + word[0].length);
-    const [rect, nextLine] = range.getClientRects();
-    return Boolean(rect && !nextLine &&
+    const lineRects = range.getClientRects();
+    const rect = lineRects.item(0);
+    return lineRects.length === 1 && rect !== null &&
       rect.left >= Math.max(0, bounds.left) - 1 &&
       rect.right <= Math.min(innerWidth, bounds.right) + 1 &&
-      rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1);
+      rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1;
   });
 }
 

@@ -158,10 +158,10 @@ export class MembersTable extends SurfaceElement {
     )
       ? (member.standing as MemberStanding)
       : 'active';
-    const role = member.role
+    const roleHtml = member.role
       ? html`<aui-tag part="role" label=${member.role} state="ready"></aui-tag>`
-      : nothing;
-    const status = html`
+      : '';
+    const standingHtml = html`
       <aui-status-pill
         part="standing"
         label=${formatMessage(context, `membersTable.standing.${standing}`, standing)}
@@ -186,13 +186,13 @@ export class MembersTable extends SurfaceElement {
               ${member.email
                 ? html`<span class="email" part="email">${member.email}</span>`
                 : nothing}
-              <span class="compact-details">${role}${status}</span>
+              <span class="compact-details">${roleHtml}${standingHtml}</span>
             </span>
           </span>
         </td>
 
-        <td class="cell cell-role" part="cell">${role}</td>
-        <td class="cell cell-standing" part="cell">${status}</td>
+        <td class="cell cell-role" part="cell">${roleHtml}</td>
+        <td class="cell cell-standing" part="cell">${standingHtml}</td>
 
         <td class="cell cell-actions" part="cell">
           <button
