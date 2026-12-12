@@ -173,13 +173,13 @@ export class MembersTable extends SurfaceElement {
         state="ready"
       ></aui-status-pill>
     `;
-    const compactRole = roleHtml
+    const compactRoleHtml = roleHtml
       ? html`<span class="compact-role">
           <span class=${standing === 'active' ? 'visually-hidden' : 'compact-role-label'}>${defaultCopy(context, this.roleLabel, 'Role', 'membersTable.role')}:</span>
           ${roleHtml}
         </span>`
-      : nothing;
-    const compactStatus = html`
+      : '';
+    const compactStatusHtml = html`
       <span class="visually-hidden">${defaultCopy(context, this.standingLabel, 'Status', 'membersTable.status')}:</span>
       ${standingHtml}
     `;
@@ -201,7 +201,7 @@ export class MembersTable extends SurfaceElement {
                 ? html`<span class="email" part="email">${member.email}</span>`
                 : nothing}
               <span class="compact-details" data-standing=${standing}>
-                ${standing === 'active' ? [compactRole, compactStatus] : [compactStatus, compactRole]}
+                ${standing === 'active' ? [compactRoleHtml, compactStatusHtml] : [compactStatusHtml, compactRoleHtml]}
               </span>
             </span>
           </span>
