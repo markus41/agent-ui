@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "35ec39d",
+  "commit": "82e7e08",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -586,6 +586,21 @@
     },
     "Clipboard": {
       "tagName": "aui-clipboard",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ClipReview": {
+      "tagName": "aui-clip-review",
       "states": [
         "loading",
         "streaming",
@@ -1196,6 +1211,21 @@
       ],
       "variants": 18,
       "surfaces": 108,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "LiveScreen": {
+      "tagName": "aui-live-screen",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -2229,8 +2259,8 @@
         "offline",
         "ready"
       ],
-      "variants": 6,
-      "surfaces": 36,
+      "variants": 8,
+      "surfaces": 48,
       "rulesEvaluated": 87,
       "violations": 0
     },

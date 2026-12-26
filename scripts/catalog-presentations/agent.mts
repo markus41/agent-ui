@@ -272,6 +272,34 @@ export default {
       },
     },
   ],
+  LiveScreen: [
+    {
+      name: 'waiting-for-frame',
+      label: 'Waiting for a frame',
+      description: 'Hold the tile before the first frame arrives.',
+      props: { label: 'Run 5 · Steam Deck', status: 'paused', step: 'Waiting for the first frame' },
+    },
+    {
+      name: 'ended-run',
+      label: 'Ended run',
+      description: 'Keep the last frame on screen after a session stops.',
+      props: { label: 'Run 3 · Legion Go', frameUrl: './run-before.png', frameAlt: 'Player standing on the plaza deck', status: 'ended', step: 'Step 40: plaza complete' },
+    },
+  ],
+  ClipReview: [
+    {
+      name: 'marked-regression',
+      label: 'Marked regression',
+      description: 'Ring the point that changed and say what to look for.',
+      props: { label: 'Plaza deck, run 3 and run 4', beforeUrl: './run-before.png', beforeLabel: 'Run 3', beforeAlt: 'Player standing on the plaza deck', afterUrl: './run-after.png', afterLabel: 'Run 4', afterAlt: 'Player falling through a gap where the deck was', marker: { x: 60, y: 74, label: 'Player falls below the deck' } },
+    },
+    {
+      name: 'without-marker',
+      label: 'Whole-frame comparison',
+      description: 'Compare two frames when no single point matters.',
+      props: { label: 'Plaza lighting, build 12 and build 13', beforeUrl: './run-before.png', beforeLabel: 'Build 12', beforeAlt: 'Plaza with its deck', afterUrl: './run-after.png', afterLabel: 'Build 13', afterAlt: 'Plaza with a gap in its deck' },
+    },
+  ],
   ConversationMap: [
     {
       name: 'outputs-only',
@@ -652,6 +680,34 @@ export default {
         output: null,
         errorText: 'Reconnect the workshop library and repeat the lookup.',
         durationMs: 980,
+      },
+    },
+    {
+      name: 'read-retrying',
+      label: 'Read trying again',
+      description: 'Use when an earlier attempt did not work and the host reports that another is under way.',
+      props: {
+        toolName: 'list_sample_documents',
+        phase: 'retrying',
+        summary: 'Trying the workshop folder again.',
+        input: { folder: 'workshop' },
+        output: null,
+        errorText: '',
+        durationMs: 1900,
+      },
+    },
+    {
+      name: 'read-cancelled',
+      label: 'Read stopped',
+      description: 'Use when the user stopped the run before this read returned a result.',
+      props: {
+        toolName: 'list_sample_documents',
+        phase: 'cancelled',
+        summary: 'Stopped before the workshop folder was read.',
+        input: { folder: 'workshop' },
+        output: null,
+        errorText: '',
+        durationMs: 640,
       },
     },
   ],
